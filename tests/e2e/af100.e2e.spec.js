@@ -26,9 +26,10 @@ test.describe("E2E AF100: Triple-Layer Data Consistency (UI <-> API <-> DB)", ()
 
     if (apiItems.length > 0 && process.env.DB_HOST) {
       try {
-        const dbRes = await db.query("SELECT id, name, coin_price FROM gifts WHERE id = $1 AND deleted_at IS NULL", [
-          apiItems[0].id,
-        ]);
+        const dbRes = await db.query(
+          "SELECT id, name, price FROM gifts WHERE id = $1 AND is_deleted = false AND deleted_at IS NULL",
+          [apiItems[0].id],
+        );
         if (dbRes.rows.length > 0) {
           expect(dbRes.rows[0].name).toBe(apiItems[0].name);
         }

@@ -275,6 +275,7 @@ test.describe("API GET List User Test Suite", () => {
 
         // Lấy bản ghi tương ứng từ DB theo ID
         const dbItem = await db.getUserManagementById(apiItem.user_id);
+        expect(dbItem).not.toBeNull();
         expect(dbItem).toBeDefined();
 
         // 1. Thông tin định danh cơ bản

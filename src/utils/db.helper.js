@@ -1,12 +1,19 @@
 import pg from "pg";
 const { Pool } = pg;
 
+const useSsl =
+  process.env.DB_SSL === "true" ||
+  Number(process.env.DB_PORT) === 15432 ||
+  Number(process.env.DB_PORT) === 15433;
+
 const pool = new Pool({
   user: process.env.DB_USER,
   host: process.env.DB_HOST,
   database: process.env.DB_NAME,
   password: process.env.DB_PASSWORD,
   port: Number(process.env.DB_PORT),
+  connectionTimeoutMillis: 5000,
+  ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
 });
 
 export class DBHelper {
@@ -15,12 +22,16 @@ export class DBHelper {
    * @returns {Promise<boolean>}
    */
   static async isConnected() {
+    if (process.env.SKIP_DB_TESTS === "true") {
+      return false;
+    }
     try {
       const client = await pool.connect();
       client.release();
       return true;
     } catch (e) {
-      console.warn(`⚠️ [DB] Database không khả dụng: ${e.message}`);
+      const msg = e.message || e.errors?.map((err) => err.message).join("; ") || e.code || String(e);
+      console.warn(`⚠️ [DB] Database không khả dụng: ${msg}`);
       return false;
     }
   }
