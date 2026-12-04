@@ -20,19 +20,22 @@ export class CustomApiClient {
   async handleRequest(requestFn) {
     let response = await requestFn();
     let retries = 0;
+    let totalWaited = 0;
+    const MAX_TOTAL_WAIT_MS = 45000;
     // Tự động thử lại với Exponential Backoff + Jitter nếu gặp lỗi mạng tạm thời hoặc rate-limit (429/502/503/504)
     while ([429, 502, 503, 504].includes(response.status()) && retries < 3) {
       retries++;
       const retryAfter = response.headers()['retry-after'];
       const parsedRetryAfter = retryAfter ? parseInt(retryAfter, 10) * 1000 : NaN;
-      if (!Number.isNaN(parsedRetryAfter) && parsedRetryAfter > 10000) {
-        break;
-      }
       const waitTime = !Number.isNaN(parsedRetryAfter)
-        ? Math.max(parsedRetryAfter, 500)
+        ? Math.max(parsedRetryAfter, 500) + 500
         : (response.status() === 429
             ? Math.pow(2, retries) * 1500 + Math.floor(Math.random() * 500)
             : 600 + Math.floor(Math.random() * 300));
+      if (waitTime > MAX_TOTAL_WAIT_MS || totalWaited + waitTime > MAX_TOTAL_WAIT_MS) {
+        break;
+      }
+      totalWaited += waitTime;
       await new Promise((resolve) => setTimeout(resolve, waitTime));
       response = await requestFn();
     }
