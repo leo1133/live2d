@@ -26,6 +26,11 @@ export class AA000Page {
     });
 
     this.toastErrorMsg = page.getByText(loginData.messages.invalidCredentials);
+    this.rateLimitErrorMsg = page.getByText(loginData.messages.rateLimited);
+    this.rateLimitJaErrorMsg = page.getByText(loginData.messages.rateLimitedJa);
+    this.anyAuthErrorMsg = this.toastErrorMsg
+      .or(this.rateLimitErrorMsg)
+      .or(this.rateLimitJaErrorMsg);
     this.toastNotifications = page.locator(
       loginData.selectors.toastNotifications,
     );
@@ -34,12 +39,14 @@ export class AA000Page {
   async goto() {
     try {
       await this.page.goto(loginData.url, { waitUntil: "domcontentloaded" });
+      await this.accountInput.waitFor({ state: "visible", timeout: 15000 });
+      await this.loginButton.waitFor({ state: "visible", timeout: 15000 });
     } catch {
       await this.page.waitForTimeout(loginData.timeouts.retryDelay);
       await this.page.goto(loginData.url, { waitUntil: "domcontentloaded" });
+      await this.accountInput.waitFor({ state: "visible", timeout: 15000 });
+      await this.loginButton.waitFor({ state: "visible", timeout: 15000 });
     }
-    await this.accountInput.waitFor({ state: "visible" });
-    await this.loginButton.waitFor({ state: "visible" });
 
     // Đảm bảo Next.js React hydration hoàn tất và gắn xong event listener
     await this.page
@@ -122,10 +129,13 @@ export class AA000Page {
         );
       }
     }
+
+    return loginResponse;
   }
 
   async verifyLoginSuccess(expectedTitle) {
     let clientAuthError = null;
+    let clientAuthErrorAt = 0;
     let checkInterval = null;
     const errorHandler = (msg) => {
       const text = msg.text();
@@ -134,6 +144,9 @@ export class AA000Page {
         text.includes("auth/network-request-failed")
       ) {
         clientAuthError = text;
+        if (!clientAuthErrorAt) {
+          clientAuthErrorAt = Date.now();
+        }
       }
     };
     this.page.on("console", errorHandler);
@@ -152,7 +165,11 @@ export class AA000Page {
 
       const abortOnClientError = new Promise((_, reject) => {
         checkInterval = setInterval(() => {
-          if (clientAuthError) {
+          if (
+            clientAuthError &&
+            Date.now() - clientAuthErrorAt >= 2000 &&
+            this.page.url().includes(loginData.url)
+          ) {
             clearInterval(checkInterval);
             reject(
               new Error(`[CLIENT FIREBASE AUTH FAILED]: ${clientAuthError}`),

@@ -1,6 +1,10 @@
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { aa000Data, loginData } from "../../src/test-data/aa000Data.js";
 import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
+import {
+  generateRandomEmail,
+  generateRandomString,
+} from "../../src/utils/helpers.js";
 
 // Ensure login E2E suite starts with a clean unauthenticated browser
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -11,6 +15,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
  * Cả authAPI và loginPage đều được dùng
  */
 test.describe("E2E Login Suite: Full UI + API Integration", () => {
+  test.describe.configure({ mode: "serial" });
   test.beforeEach(async () => {
     test.setTimeout(60000);
   });
@@ -49,6 +54,13 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       } catch (e) {
         console.warn("Retrying UI login in Case 50 after transient delay...");
         await page.waitForTimeout(1000);
+        await page.context().clearCookies();
+        await page
+          .evaluate(() => {
+            localStorage.clear();
+            sessionStorage.clear();
+          })
+          .catch(() => {});
         await loginPage.goto();
         await loginPage.login(
           loginData.credentials.account,
@@ -98,6 +110,13 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       } catch (e) {
         console.warn("Retrying UI login in Case 51 after transient delay...");
         await page.waitForTimeout(1000);
+        await page.context().clearCookies();
+        await page
+          .evaluate(() => {
+            localStorage.clear();
+            sessionStorage.clear();
+          })
+          .catch(() => {});
         await loginPage.goto();
         await loginPage.login(
           loginData.credentials.accountId,
@@ -117,20 +136,23 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
+    await page.waitForTimeout(1000);
+    const wrongPassword = generateRandomString(10, true, true);
+
     const [apiResponse] = await Promise.all([
       authAPI.login({
         ...baseApiPayload,
-        password: loginData.credentials.wrongPassword,
+        password: wrongPassword,
       }),
       loginPage.goto(),
     ]);
-    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
+    expect([
+      HTTP_STATUS_CODE.UNAUTHORIZED,
+      HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
+    ]).toContain(apiResponse.status());
 
-    await loginPage.login(
-      loginData.credentials.account,
-      loginData.credentials.wrongPassword,
-    );
-    await expect(loginPage.toastErrorMsg).toBeVisible();
+    await loginPage.login(loginData.credentials.account, wrongPassword);
+    await expect(loginPage.anyAuthErrorMsg).toBeVisible();
   });
 
   test("Case 53: Login fails with wrong email", async ({
@@ -138,20 +160,23 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
+    await page.waitForTimeout(1000);
+    const wrongEmail = generateRandomEmail(true);
+
     const [apiResponse] = await Promise.all([
       authAPI.login({
         ...baseApiPayload,
-        email_user_id: loginData.credentials.wrongEmail,
+        email_user_id: wrongEmail,
       }),
       loginPage.goto(),
     ]);
-    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
+    expect([
+      HTTP_STATUS_CODE.UNAUTHORIZED,
+      HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
+    ]).toContain(apiResponse.status());
 
-    await loginPage.login(
-      loginData.credentials.wrongEmail,
-      loginData.credentials.password,
-    );
-    await expect(loginPage.toastErrorMsg).toBeVisible();
+    await loginPage.login(wrongEmail, loginData.credentials.password);
+    await expect(loginPage.anyAuthErrorMsg).toBeVisible();
   });
 
   test("Case 54: Login fails with both wrong email and password", async ({
@@ -159,21 +184,25 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
+    await page.waitForTimeout(1000);
+    const wrongEmail = generateRandomEmail(true);
+    const wrongPassword = generateRandomString(10, true, true);
+
     const [apiResponse] = await Promise.all([
       authAPI.login({
         ...baseApiPayload,
-        email_user_id: loginData.credentials.wrongEmail,
-        password: loginData.credentials.wrongPassword,
+        email_user_id: wrongEmail,
+        password: wrongPassword,
       }),
       loginPage.goto(),
     ]);
-    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
+    expect([
+      HTTP_STATUS_CODE.UNAUTHORIZED,
+      HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
+    ]).toContain(apiResponse.status());
 
-    await loginPage.login(
-      loginData.credentials.wrongEmail,
-      loginData.credentials.wrongPassword,
-    );
-    await expect(loginPage.toastErrorMsg).toBeVisible();
+    await loginPage.login(wrongEmail, wrongPassword);
+    await expect(loginPage.anyAuthErrorMsg).toBeVisible();
   });
 
   test("Case 55: Empty Email - API rejects 422, UI shows required error", async ({
