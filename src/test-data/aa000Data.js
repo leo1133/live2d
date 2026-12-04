@@ -14,6 +14,8 @@ export const ERROR_MESSAGES = {
   INVALID_BODY:
     "Input should be a valid dictionary or object to extract fields from",
   METHOD_NOT_ALLOWED: "Method Not Allowed",
+  RATE_LIMITED: "Too many failed login attempts. Please try again later.",
+  RATE_LIMITED_JA: "リクエスト回数が上限に達しました。しばらくしてから再度お試しください。",
 };
 
 const createMissingDetail = (field, msg) => ({
@@ -119,6 +121,8 @@ export const loginData = {
     accountRequired: ERROR_MESSAGES.EMAIL_REQUIRED,
     passwordRequired: ERROR_MESSAGES.PASSWORD_REQUIRED,
     invalidCredentials: ERROR_MESSAGES.UNAUTHORIZED,
+    rateLimited: ERROR_MESSAGES.RATE_LIMITED,
+    rateLimitedJa: ERROR_MESSAGES.RATE_LIMITED_JA,
   },
 
   expectedResponses: {

@@ -24,8 +24,12 @@ export class CustomApiClient {
     while ([429, 502, 503, 504].includes(response.status()) && retries < 3) {
       retries++;
       const retryAfter = response.headers()['retry-after'];
-      const waitTime = retryAfter
-        ? parseInt(retryAfter, 10) * 1000
+      const parsedRetryAfter = retryAfter ? parseInt(retryAfter, 10) * 1000 : NaN;
+      if (!Number.isNaN(parsedRetryAfter) && parsedRetryAfter > 10000) {
+        break;
+      }
+      const waitTime = !Number.isNaN(parsedRetryAfter)
+        ? Math.max(parsedRetryAfter, 500)
         : (response.status() === 429
             ? Math.pow(2, retries) * 1500 + Math.floor(Math.random() * 500)
             : 600 + Math.floor(Math.random() * 300));
