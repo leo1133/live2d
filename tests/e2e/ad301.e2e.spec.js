@@ -16,20 +16,41 @@ test.describe("AD301_Agency Information - End-to-End (E2E) Flow", () => {
   }) => {
     const timestamp = Date.now();
     const updatedContactName = `Owner_${timestamp.toString().slice(-6)}`;
-
-    const detailPage = new AD301AgencyDetailPage(page);
-    await detailPage.goto(ad301Data.sampleData.agencyId);
-
-    // 1. Chỉnh sửa thông tin trên UI
-    await detailPage.contactNameInput.fill(updatedContactName);
-
-    // 2. Bấm nút Lưu (保存)
-    await detailPage.save();
-
-    // 3. Đối soát qua Backend API xem thông tin đã được ghi nhận
+    const agencyId = ad301Data.sampleData.agencyId;
     const agencyApi = new AD301AgencyAPI(authenticatedRequest);
-    const detailRes = await agencyApi.getAgencyDetail(ad301Data.sampleData.agencyId);
 
-    expect(detailRes.status()).toBeDefined();
+    // Lưu lại giá trị contact_name gốc để khôi phục sau khi test xong (tránh làm biến đổi data thật)
+    let originalContactName = null;
+    const beforeRes = await agencyApi.getAgencyDetail(agencyId);
+    if (beforeRes.status() === 200) {
+      const beforeJson = await beforeRes.json().catch(() => ({}));
+      originalContactName = beforeJson?.contact_name ?? null;
+    }
+
+    try {
+      const detailPage = new AD301AgencyDetailPage(page);
+      await detailPage.goto(agencyId);
+
+      // 1. Chỉnh sửa thông tin trên UI
+      await detailPage.contactNameInput.fill(updatedContactName);
+
+      // 2. Bấm nút Lưu (保存)
+      await detailPage.save();
+
+      // 3. Đối soát qua Backend API xem thông tin đã được ghi nhận
+      const detailRes = await agencyApi.getAgencyDetail(agencyId);
+
+      expect(detailRes.status()).toBeDefined();
+    } finally {
+      // Khôi phục lại contact_name gốc của Agency
+      if (originalContactName !== null) {
+        await agencyApi
+          .updateAgency(agencyId, {
+            method: "PATCH",
+            payload: { contact_name: originalContactName },
+          })
+          .catch(() => {});
+      }
+    }
   });
 });

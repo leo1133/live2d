@@ -1,4 +1,5 @@
-import { test, expect } from "../../src/fixtures/baseTest.js";
+import { test, expect, getOrFetchToken } from "../../src/fixtures/baseTest.js";
+import { getApiBaseUrl } from "../../src/config/endpoint.js";
 import { AD200API, AD200AgencyAPI } from "../../src/api/AD200API.js";
 import { apiAd200Data } from "../../src/test-data/apiAd200Data.js";
 
@@ -9,21 +10,64 @@ import { apiAd200Data } from "../../src/test-data/apiAd200Data.js";
  */
 
 test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoints)", () => {
+  // Chạy tuần tự để gom và dọn dẹp 100% Agency tạm phát sinh trong afterAll (Zero Orphan Records)
+  test.describe.configure({ mode: "serial" });
+
   let agencyApi;
+  const createdAgencyIds = new Set();
+  const createdAgencyCodes = new Set();
 
   test.beforeEach(async ({ authenticatedRequest }) => {
     agencyApi = new AD200AgencyAPI(authenticatedRequest);
+  });
+
+  test.afterAll(async ({ playwright }) => {
+    if (createdAgencyIds.size === 0 && createdAgencyCodes.size === 0) return;
+    try {
+      const token = await getOrFetchToken(playwright);
+      const reqContext = await playwright.request.newContext({
+        baseURL: getApiBaseUrl(),
+        extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      });
+
+      // 1. Tra cứu các Agency vừa tạo theo code (vì POST /agency/create/ chỉ trả {"detail": "..."} không trả id)
+      for (const code of createdAgencyCodes) {
+        const listRes = await reqContext
+          .post("/agency/", { data: { page: 1, items_per_page: 50, q: code } })
+          .catch(() => null);
+        if (listRes && listRes.status() === 200) {
+          const listData = await listRes.json().catch(() => ({}));
+          const items = Array.isArray(listData?.data) ? listData.data : [];
+          for (const item of items) {
+            if (item?.id && (item.agency_code === code || item.code === code)) {
+              createdAgencyIds.add(item.id);
+            }
+          }
+        }
+      }
+
+      // 2. Xóa toàn bộ Agency tạm do suite tạo ra
+      for (const id of createdAgencyIds) {
+        await reqContext.delete(`/agency/${id}/`).catch(() => {});
+      }
+      await reqContext.dispose();
+    } catch (err) {
+      console.warn("⚠️ [AD200 afterAll] Cleanup error:", err.message);
+    }
   });
 
   // ==========================================
   // DATA-DRIVEN TEST SUITE PHỦ 114 VIEWPOINTS
   // ==========================================
   for (const tc of apiAd200Data.testMatrix) {
-    test(`${tc.id} [${tc.vpId}] ${tc.group} - ${tc.title}`, async () => {
+    test(`${tc.id} [${tc.vpId}] ${tc.group} - ${tc.title}`, async ({ unauthenticatedRequest }) => {
       let requestPayload = { ...apiAd200Data.validPayload };
       let headers = {};
 
       // Xử lý request payload và headers linh hoạt theo từng tình huống testcase
+      const isNoAuthCase = tc.vpId === "HDR-001" || tc.vpId === "AUTH-001" || tc.rawRequest.includes("Headers: {}");
+      const activeClient = isNoAuthCase ? new AD200AgencyAPI(unauthenticatedRequest) : agencyApi;
+
       if (tc.rawRequest.includes("Headers: {}")) {
         headers = {};
       }
@@ -53,7 +97,7 @@ test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoi
       }
 
       // Gọi API qua API Client Wrapper
-      const response = await agencyApi.createAgency({
+      const response = await activeClient.createAgency({
         method: tc.method || "POST",
         payload: requestPayload,
         headers,
@@ -69,6 +113,14 @@ test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoi
       if (response.status() === 201 || response.status() === 200) {
         const json = JSON.parse(body);
         expect(json).toBeDefined();
+        const createdId = json?.id ?? json?.data?.id;
+        if (createdId !== undefined && createdId !== null) {
+          createdAgencyIds.add(createdId);
+        }
+        const submittedCode = requestPayload?.agency_code || requestPayload?.code;
+        if (submittedCode) {
+          createdAgencyCodes.add(String(submittedCode));
+        }
       }
     });
   }

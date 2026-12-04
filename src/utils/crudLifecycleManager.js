@@ -35,6 +35,7 @@ export class CrudLifecycleManager {
     this.deletedIds = new Set();
     this.activeId = null;
     this.lastDeletedId = null;
+    this.suiteCreateAttempted = false;
   }
 
   /**
@@ -104,7 +105,8 @@ export class CrudLifecycleManager {
    * @returns {Promise<number|string|null>}
    */
   async getOrCreateSuiteEntity() {
-    if (!this.activeId && !this.lastDeletedId) {
+    if (!this.activeId && !this.lastDeletedId && !this.suiteCreateAttempted) {
+      this.suiteCreateAttempted = true;
       this.activeId = await this.createEphemeral();
     }
     return this.activeId;
@@ -118,6 +120,34 @@ export class CrudLifecycleManager {
    */
   getTargetId(fallbackId = null) {
     return this.activeId ?? this.lastDeletedId ?? fallbackId;
+  }
+
+  /**
+   * Kiểm tra xem một ID có thực sự do CrudLifecycleManager tạo ra trong phiên chạy này hay không.
+   * Dùng làm chốt chặn bắt buộc trước mọi thao tác phá hủy (DELETE / PATCH / PUT)
+   * để đảm bảo 100% không bao giờ sửa hoặc xóa nhầm dữ liệu thật trong Database.
+   * @param {number|string|null|undefined} id
+   * @returns {boolean}
+   */
+  isManagedId(id) {
+    if (id === undefined || id === null) return false;
+    return this.createdIds.has(id) || this.createdIds.has(Number(id)) || this.createdIds.has(String(id));
+  }
+
+  /**
+   * Trả về ID đang sống do chính CrudLifecycleManager tạo ra (KHÔNG fallback sang data thật).
+   * @returns {number|string|null}
+   */
+  getManagedActiveId() {
+    return this.activeId && this.isManagedId(this.activeId) ? this.activeId : null;
+  }
+
+  /**
+   * Trả về ID đã xóa do chính CrudLifecycleManager tạo ra (KHÔNG fallback sang data thật).
+   * @returns {number|string|null}
+   */
+  getManagedDeletedId() {
+    return this.lastDeletedId && this.isManagedId(this.lastDeletedId) ? this.lastDeletedId : null;
   }
 
   /**
