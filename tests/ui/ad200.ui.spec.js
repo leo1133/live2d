@@ -246,21 +246,40 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
       await expect(createPage.nameInput).toHaveValue("Dirty Form Agency");
     });
 
-    test("[AD200-63] Kiểm tra chống double-click submit (Debounce)", async () => {
-      await createPage.fillForm({
-        name: "Test Double Click",
-        code: "testdouble01",
-        contactName: "Taro",
-        contactPhone: "09012345678",
-        contactEmail: "double@example.com",
-      });
+    test("[AD200-63] Kiểm tra chống double-click submit (Debounce)", async ({ authenticatedRequest }) => {
+      const ts = Date.now();
+      const uniqueCode = `dbl${ts.toString().slice(-8)}`;
+      const uniqueName = `DblClick_${ts.toString().slice(-6)}`;
+      try {
+        await createPage.fillForm({
+          name: uniqueName,
+          code: uniqueCode,
+          contactName: "Taro",
+          contactPhone: "09012345678",
+          contactEmail: `double_${ts}@example.com`,
+        });
 
-      // Bấm nút Đăng ký liên tiếp 2 lần
-      await Promise.all([
-        createPage.submitButton.click(),
-        createPage.submitButton.click().catch(() => {}),
-      ]);
-      await expect(createPage.submitButton).toBeDefined();
+        // Bấm nút Đăng ký liên tiếp 2 lần
+        await Promise.all([
+          createPage.submitButton.click(),
+          createPage.submitButton.click().catch(() => {}),
+        ]);
+        await expect(createPage.submitButton).toBeDefined();
+      } finally {
+        // Thu dọn ngay nếu form đã gửi request tạo Agency tạm vào DB
+        const listRes = await authenticatedRequest
+          .post("/agency/", { data: { page: 1, items_per_page: 50, q: uniqueCode } })
+          .catch(() => null);
+        if (listRes && listRes.status() === 200) {
+          const listData = await listRes.json().catch(() => ({}));
+          const items = Array.isArray(listData?.data) ? listData.data : [];
+          for (const item of items) {
+            if (item?.id && (item.agency_code === uniqueCode || item.code === uniqueCode || item.name === uniqueName)) {
+              await authenticatedRequest.delete(`/agency/${item.id}/`).catch(() => {});
+            }
+          }
+        }
+      }
     });
   });
 });
