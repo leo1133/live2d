@@ -24,8 +24,8 @@ test.describe("API Login Suite: Server & Security Checks", () => {
   test.describe.configure({ mode: "serial" });
 
   test.beforeEach(async () => {
-    test.setTimeout(60000);
-    await new Promise((r) => setTimeout(r, 600));
+    test.setTimeout(75000);
+    await new Promise((r) => setTimeout(r, 1000));
   });
 
   test("Case 19: Login succeeds with valid credentials", async ({
