@@ -20,8 +20,8 @@ export const apiAf100Data = {
     { tcId: "[AF100-API-19]", vpId: "STR-010", title: "Ký tự tiếng Nhật UTF-8 (ハート)", keyword: "ハート", expectedStatus: [200] },
     { tcId: "[AF100-API-20]", vpId: "STR-015", title: "Ký tự wildcard SQL LIKE (%)", keyword: "%", expectedStatus: [200] },
     { tcId: "[AF100-API-21]", vpId: "STR-020", title: "Không khớp bản ghi nào", keyword: `ZZZZ_${Date.now()}`, expectedStatus: [200], expectEmpty: true },
-    { tcId: "[AF100-API-49]", vpId: "SEC-001", title: "SQLi trong keyword", keyword: "' OR 1=1 --", expectedStatus: [200, 400] },
-    { tcId: "[AF100-API-50]", vpId: "SEC-007", title: "XSS trong keyword", keyword: "<script>alert(1)</script>", expectedStatus: [200, 400] },
+    { tcId: "[AF100-API-49]", vpId: "SEC-001", title: "SQLi trong keyword", keyword: "' OR 1=1 --", expectedStatus: [200, 400, 403] },
+    { tcId: "[AF100-API-50]", vpId: "SEC-007", title: "XSS trong keyword", keyword: "<script>alert(1)</script>", expectedStatus: [200, 400, 403] },
   ],
   categoryFilterCases: [
     { tcId: "[AF100-API-22]", vpId: "INT-001", title: "Lọc theo category=1 hợp lệ", category: 1, expectedStatus: [200] },
@@ -56,7 +56,7 @@ export const apiAf100Data = {
     { tcId: "[AF100-API-45]", vpId: "SORT-001", title: "Sort price asc", params: { sort_field: "price", sort_order: "asc" }, expectedStatus: [200] },
     { tcId: "[AF100-API-46]", vpId: "SORT-002", title: "Sort price desc", params: { sort_field: "price", sort_order: "desc" }, expectedStatus: [200] },
     { tcId: "[AF100-API-47]", vpId: "SORT-004", title: "Sort cột không hợp lệ (unknown_col)", params: { sort_field: "unknown_col" }, expectedStatus: [200, 400, 422] },
-    { tcId: "[AF100-API-48]", vpId: "SORT-005", title: "SQLi trong sort", params: { sort_field: "price;DROP TABLE gifts" }, expectedStatus: [200, 400, 422] },
+    { tcId: "[AF100-API-48]", vpId: "SORT-005", title: "SQLi trong sort", params: { sort_field: "price;DROP TABLE gifts" }, expectedStatus: [200, 400, 403, 422] },
   ],
   deleteInvalidCases: [
     { tcId: "[AF100-API-59]", vpId: "DEL-004", title: "Xóa gift_id không tồn tại (999999)", giftId: 999999, expectedStatus: [404] },

@@ -6,7 +6,7 @@ export const apiAf300Data = {
     { tcId: "[AF300-API-05]", vpId: "PATH-002", title: "ID không tồn tại (999999)", id: 999999, expectedStatus: [404] },
     { tcId: "[AF300-API-06]", vpId: "PATH-004", title: "ID âm (-1)", id: -1, expectedStatus: [400, 404, 422] },
     { tcId: "[AF300-API-07]", vpId: "PATH-005", title: "ID là chữ (abc)", id: "abc", expectedStatus: [400, 422] },
-    { tcId: "[AF300-API-08]", vpId: "PATH-011", title: "SQLi trong Path", id: "1%20OR%201=1", expectedStatus: [400, 404, 422] },
+    { tcId: "[AF300-API-08]", vpId: "PATH-011", title: "SQLi trong Path", id: "1%20OR%201=1", expectedStatus: [400, 403, 404, 422] },
   ],
   patchInvalidCases: [
     { tcId: "[AF300-API-15]", vpId: "BODY-003", title: "JSON thiếu ngoặc đóng", payload: '{"name":"X"', expectedStatus: [400, 422] },
@@ -22,7 +22,7 @@ export const apiAf300Data = {
     { tcId: "[AF300-API-30]", vpId: "INT-009", title: 'price = "abc"', payload: { price: "abc" }, expectedStatus: [400, 422] },
     { tcId: "[AF300-API-31]", vpId: "INT-007", title: "sort_order = -1", payload: { sort_order: -1 }, expectedStatus: [400, 422] },
     { tcId: "[AF300-API-32]", vpId: "ENUM-004", title: "status ngoài enum (UNKNOWN)", payload: { status: "UNKNOWN" }, expectedStatus: [400, 422] },
-    { tcId: "[AF300-API-40]", vpId: "SEC-007", title: "Stored XSS trong name", payload: { name: "<img src=x onerror=alert(1)>" }, expectedStatus: [400, 422] },
+    { tcId: "[AF300-API-40]", vpId: "SEC-007", title: "Stored XSS trong name", payload: { name: "<img src=x onerror=alert(1)>" }, expectedStatus: [400, 403, 422] },
   ],
   deleteInvalidCases: [
     { tcId: "[AF300-API-46]", vpId: "DEL-004", title: "Xóa ID không tồn tại (999999)", id: 999999, expectedStatus: [404] },

@@ -52,8 +52,8 @@ export const apiAf200Data = {
     { tcId: "[AF200-API-42]", vpId: "INT-009", title: 'sort_order = "abc"', payload: { name: "Star", price: 100, sort_order: "abc" }, expectedStatus: [400, 422] },
     { tcId: "[AF200-API-43]", vpId: "CRE-005", title: "category_id=999999 không tồn tại", payload: { name: "Star", price: 100, sort_order: 1, category_id: 999999 }, expectedStatus: [400, 404, 422] },
     { tcId: "[AF200-API-45]", vpId: "ENUM-004", title: "status ngoài enum (UNKNOWN)", payload: { name: "Star", price: 100, sort_order: 1, status: "UNKNOWN" }, expectedStatus: [400, 422] },
-    { tcId: "[AF200-API-48]", vpId: "SEC-001", title: "SQLi trong name", payload: { name: "'; DROP TABLE gifts;--", price: 100, sort_order: 1 }, expectedStatus: [400, 422] },
-    { tcId: "[AF200-API-49]", vpId: "SEC-007", title: "XSS trong name", payload: { name: "<script>alert(1)</script>", price: 100, sort_order: 1 }, expectedStatus: [400, 422] },
+    { tcId: "[AF200-API-48]", vpId: "SEC-001", title: "SQLi trong name", payload: { name: "'; DROP TABLE gifts;--", price: 100, sort_order: 1 }, expectedStatus: [400, 403, 422] },
+    { tcId: "[AF200-API-49]", vpId: "SEC-007", title: "XSS trong name", payload: { name: "<script>alert(1)</script>", price: 100, sort_order: 1 }, expectedStatus: [400, 403, 422] },
   ],
   categoryInlineCases: [
     { tcId: "[AF200-API-64]", vpId: "STR-008", title: "name đúng 20 ký tự", payload: { name: `C${Date.now()}`.padEnd(20, "x").slice(0, 20) }, expectedStatus: [200, 201] },

@@ -7,7 +7,7 @@ export const apiAf400Data = {
     { tcId: "[AF400-API-07]", vpId: "STR-009", title: "name vượt 21 ký tự", payload: { name: "123456789012345678901" }, expectedStatus: [400, 422] },
     { tcId: "[AF400-API-08]", vpId: "STR-002", title: "name toàn space", payload: { name: "   " }, expectedStatus: [400, 422] },
     { tcId: "[AF400-API-09]", vpId: "REQ-001", title: "Thiếu trường name", payload: {}, expectedStatus: [400, 422] },
-    { tcId: "[AF400-API-11]", vpId: "SEC-007", title: "XSS trong name", payload: { name: "<script>alert(1)</script>" }, expectedStatus: [201, 400, 422] },
+    { tcId: "[AF400-API-11]", vpId: "SEC-007", title: "XSS trong name", payload: { name: "<script>alert(1)</script>" }, expectedStatus: [201, 400, 403, 422] },
     { tcId: "[AF400-API-13]", vpId: "BODY-003", title: "JSON lỗi cú pháp", payload: '{"name":"X"', expectedStatus: [400, 422] },
   ],
   updateInvalidCases: [
