@@ -1,5 +1,12 @@
+import { HTTP_STATUS_CODE } from "../utils/constants.js";
 import { ad100Data } from "../test-data/ad100Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
+import {
+  SidebarComponent,
+  BreadcrumbComponent,
+  DataTableComponent,
+  PaginationComponent,
+} from "../components/index.js";
 
 /**
  * Page Object Model cho màn hình AD100_Agency List / Search (事務所一覧・検索)
@@ -15,6 +22,12 @@ export class AD100Page {
    */
   constructor(page) {
     this.page = page;
+
+    // Composed Reusable Components
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.tableComponent = new DataTableComponent(page, ad100Data.selectors.columns);
+    this.paginationComponent = new PaginationComponent(page);
 
     // 1. Static Navigation & Breadcrumbs (Khai báo qua biến selectors)
     this.breadcrumb = page
@@ -101,7 +114,7 @@ export class AD100Page {
     this.loadingSpinner = page.locator(ad100Data.selectors.loadingSpinner);
 
     // 5. Pagination Controls
-    this.paginationContainer = page.locator(ad100Data.selectors.paginationContainer);
+    this.paginationContainer = this.paginationComponent.container;
     this.prevPageButton = page
       .getByRole("button", { name: ad100Data.pagination.prevBtn })
       .or(page.locator(ad100Data.selectors.prevPageButton));
@@ -124,7 +137,7 @@ export class AD100Page {
    * Locator động: Lấy button menu Sidebar theo tên linh hoạt
    */
   getSidebarMenu(menuName = ad100Data.labels.sidebarMenu) {
-    return this.page.getByRole("button", { name: menuName });
+    return this.sidebarComponent.getParentMenu(menuName = ad100Data.labels.sidebarMenu);
   }
 
   /**
@@ -193,9 +206,7 @@ export class AD100Page {
    * Locator động: Lấy nút chuyển trang theo số trang
    */
   getPageNumberButton(pageNumber) {
-    return this.paginationContainer
-      .locator(`button[aria-label*="${pageNumber}ページ"], button:has-text("${pageNumber}")`)
-      .first();
+    return this.paginationComponent.getPageButton(pageNumber);
   }
 
   /**
@@ -297,7 +308,7 @@ export class AD100Page {
       .waitForResponse(
         (resp) =>
           resp.url().includes(ENDPOINTS.AGENCY.GET_LIST) &&
-          (resp.status() === 200 || resp.status() === 304),
+          (resp.status() === HTTP_STATUS_CODE.OK || resp.status() === HTTP_STATUS_CODE.NOT_MODIFIED),
         { timeout: ad100Data.timeouts.action }
       )
       .catch(() => {});
@@ -315,7 +326,7 @@ export class AD100Page {
       .waitForResponse(
         (resp) =>
           resp.url().includes(ENDPOINTS.AGENCY.GET_LIST) &&
-          (resp.status() === 200 || resp.status() === 304),
+          (resp.status() === HTTP_STATUS_CODE.OK || resp.status() === HTTP_STATUS_CODE.NOT_MODIFIED),
         { timeout: ad100Data.timeouts.action }
       )
       .catch(() => {});
@@ -333,7 +344,7 @@ export class AD100Page {
       .waitForResponse(
         (resp) =>
           resp.url().includes(ENDPOINTS.AGENCY.GET_LIST) &&
-          (resp.status() === 200 || resp.status() === 304),
+          (resp.status() === HTTP_STATUS_CODE.OK || resp.status() === HTTP_STATUS_CODE.NOT_MODIFIED),
         { timeout: ad100Data.timeouts.action }
       )
       .catch(() => {});
@@ -421,7 +432,7 @@ export class AD100Page {
   async clickStreamerCount(rowIndex = 0) {
     await this.waitForLoadingDetached();
     const streamerCell = this.getTableCell(rowIndex, "streamerCount");
-    const link = streamerCell.locator("a").first();
+    const link = streamerCell.getByRole("link").first();
     await link.waitFor({ state: "visible", timeout: ad100Data.timeouts.action });
     await link.click();
   }

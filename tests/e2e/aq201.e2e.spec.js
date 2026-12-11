@@ -98,7 +98,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     return await response.json();
   }
 
-  test("TC01: Đồng bộ Package Detail & Pity settings giữa UI và API", async () => {
+  test("TC01: Sync Package Detail & Pity settings between UI and API", async () => {
     await ensureLimitedGachaPage();
 
     const apiData = await fetchPackageDetailApi();
@@ -116,7 +116,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     await expect(gachaLimitedPage.giftSoftPityInput).toHaveValue(getExpectedPity(apiData.gift_soft_pity));
   });
 
-  test("TC02: Đồng bộ Total Count & Items Table giữa UI và API", async () => {
+  test("TC02: Sync Total Count & Items Table between UI and API", async () => {
     await ensureLimitedGachaPage();
 
     const itemsData = await fetchPackageItemsApi();
@@ -134,7 +134,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     expect(rowsCount).toBe(itemsData.data.length);
   });
 
-  test("TC03: Đồng bộ dữ liệu từng hàng trong Table Items (UI vs API)", async () => {
+  test("TC03: Sync row-by-row Items Table data (UI vs API)", async () => {
     await ensureLimitedGachaPage();
 
     const itemsData = await fetchPackageItemsApi();
@@ -150,7 +150,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     }
   });
 
-  test("TC04: Cập nhật Pity trên UI và đồng bộ với API", async () => {
+  test("TC04: Update Pity on UI and sync with API", async () => {
     await ensureLimitedGachaPage();
 
     // Lấy giá trị gốc để rollback sau test
@@ -199,7 +199,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     });
   });
 
-  test("TC05: Đồng bộ trạng thái Modal Đăng ký mới Item (新規登録)", async () => {
+  test("TC05: Sync New Item Registration Modal (新規登録) state", async () => {
     await ensureLimitedGachaPage();
 
     await gachaLimitedPage.newItemButton.click();
@@ -208,7 +208,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     await expect(gachaLimitedPage.modalCancelButton).toBeHidden({ timeout: gachaLimitedData.timeouts.modal });
   });
 
-  test("TC06: Mở Preview ảnh Item và kiểm tra hiển thị", async () => {
+  test("TC06: Open Item image Preview and verify display", async () => {
     await ensureLimitedGachaPage();
 
     const previewButtons = gachaLimitedPage.dataTable.getByRole("button", {

@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AF100GiftListAPI } from "../../src/api/AF100API.js";
 import { AF200GiftCreateAPI } from "../../src/api/AF200API.js";
@@ -7,7 +8,7 @@ import { buildGiftPayload } from "../../src/test-data/apiAf200Data.js";
 import { af300Data } from "../../src/test-data/af300Data.js";
 
 test.describe("E2E AF300: Gift Lifecycle (Seed API -> Edit UI -> Verify GET -> Cleanup Delete)", () => {
-  test("[AF300-E2E-01]: Seed quà bằng API -> Mở AF300 sửa giá Coin -> Verify API -> Delete Cleanup", async ({
+  test("[AF300-E2E-01]: Seed gift via API -> Open AF300 & edit Coin price -> Verify API -> Delete Cleanup", async ({
     page,
     authenticatedRequest,
   }) => {
@@ -33,7 +34,7 @@ test.describe("E2E AF300: Gift Lifecycle (Seed API -> Edit UI -> Verify GET -> C
       await detailPage.clickSave();
 
       const getRes = await detailApi.getGiftDetail(giftId);
-      expect(getRes.status()).toBe(200);
+      expect(getRes.status()).toBe(HTTP_STATUS_CODE.OK);
 
       const delRes = await detailApi.deleteGift(giftId);
       expect([200, 204]).toContain(delRes.status());

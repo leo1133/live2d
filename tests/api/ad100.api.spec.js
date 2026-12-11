@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AD100API, AD100AgencyAPI } from "../../src/api/AD100API.js";
 import { apiAd100Data } from "../../src/test-data/apiAd100Data.js";
@@ -9,7 +10,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
   // KHỐI 1: HAPPY PATH & SCHEMA INTEGRITY
   // =========================================================================
   test.describe("1. Happy Path & Schema Integrity", () => {
-    test("[AD100-API-HP-01] Gọi API tìm kiếm mặc định thành công và so khớp Schema 200 OK", async ({
+    test("[AD100-API-HP-01] Default search API succeeds and matches 200 OK schema", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);
@@ -18,7 +19,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: { page: 1, items_per_page: 10 },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       expect(response.headers()["content-type"]).toContain("application/json");
 
       const body = await response.json();
@@ -33,7 +34,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       }
     });
 
-    test("[AD100-API-HP-02] Tìm kiếm với từ khóa 'q' và status=1 lọc đúng dữ liệu", async ({
+    test("[AD100-API-HP-02] Search with keyword 'q' and status=1 filters data accurately", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);
@@ -47,7 +48,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         },
       });
 
-      expect([200, 304]).toContain(response.status());
+      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_MODIFIED]).toContain(response.status());
       const body = await response.json();
       expect(body).toHaveProperty(body.data !== undefined ? "data" : "items");
       expect(body).toHaveProperty("total_count");
@@ -66,7 +67,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
     ];
 
     for (const item of invalidMethods) {
-      test(`${item.id} Gọi phương thức ${item.method} trả về lỗi 405 Method Not Allowed`, async ({
+      test(`${item.id} Calling ${item.method} method returns 405 Method Not Allowed`, async ({
         authenticatedRequest,
       }) => {
         const api = new AD100AgencyAPI(authenticatedRequest);
@@ -74,7 +75,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
           method: item.method,
           payload: {},
         });
-        expect([405, 404, 400]).toContain(response.status());
+        expect([HTTP_STATUS_CODE.METHOD_NOT_ALLOWED, HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.BAD_REQUEST]).toContain(response.status());
       });
     }
   });
@@ -83,7 +84,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
   // KHỐI 3: HEADERS & AUTHENTICATION MATRIX (HDR, ACC, CT, AUTH, PERM)
   // =========================================================================
   test.describe("3. Headers & Auth Matrix", () => {
-    test("[AD100-API-17] AUTH-001: Thiếu hoàn toàn header Authorization trả về 401 Unauthorized", async ({
+    test("[AD100-API-17] AUTH-001: Missing Authorization header returns 401 Unauthorized", async ({
       unauthenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(unauthenticatedRequest);
@@ -92,10 +93,10 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: {},
         headers: { "Content-Type": "application/json" },
       });
-      expect([401, 403]).toContain(response.status());
+      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(response.status());
     });
 
-    test("[AD100-API-23] AUTH-007: Gửi Token rác không đúng định dạng JWT trả về 401", async ({
+    test("[AD100-API-23] AUTH-007: Malformed JWT token returns 401", async ({
       unauthenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(unauthenticatedRequest);
@@ -104,10 +105,10 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: {},
         headers: { Authorization: "Bearer invalid_garbage_token_xyz" },
       });
-      expect([401, 403]).toContain(response.status());
+      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(response.status());
     });
 
-    test("[AD100-API-08] ACC-006: Gửi Accept không hỗ trợ (text/xml) trả về 406 hoặc fallback", async ({
+    test("[AD100-API-08] ACC-006: Unsupported Accept header (text/xml) returns 406 or fallback", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);
@@ -116,10 +117,10 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: {},
         headers: { Accept: "text/xml" },
       });
-      expect([200, 406, 400]).toContain(response.status());
+      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_ACCEPTABLE, HTTP_STATUS_CODE.BAD_REQUEST]).toContain(response.status());
     });
 
-    test("[AD100-API-12] CT-005: Gửi Content-Type không phải JSON (text/plain) trả về 415 hoặc 400", async ({
+    test("[AD100-API-12] CT-005: Non-JSON Content-Type (text/plain) returns 415 or 400", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);
@@ -128,7 +129,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: "plain text body",
         headers: { "Content-Type": "text/plain" },
       });
-      expect([415, 422, 400, 200]).toContain(response.status());
+      expect([HTTP_STATUS_CODE.UNSUPPORTED_MEDIA_TYPE, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY, HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.OK]).toContain(response.status());
     });
   });
 
@@ -151,7 +152,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
             unauthenticatedRequest,
           }) => {
             const isAuthNegative =
-              (tc.group.includes("Authorization") && (tc.expectedStatus === 401 || tc.expectedStatus === 403)) ||
+              (tc.group.includes("Authorization") && (tc.expectedStatus === HTTP_STATUS_CODE.UNAUTHORIZED || tc.expectedStatus === HTTP_STATUS_CODE.FORBIDDEN)) ||
               tc.title.includes("không kèm bất kỳ Header") ||
               tc.title.includes("Thiếu hoàn toàn header") ||
               tc.title.includes("Token rác") ||
@@ -186,17 +187,17 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
 
             // Assert Status Code theo kỳ vọng hoặc mã an toàn tương đương
             if (tc.id === "[AD100-API-22]") {
-              expect([200, 304, 401]).toContain(response.status());
+              expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_MODIFIED, HTTP_STATUS_CODE.UNAUTHORIZED]).toContain(response.status());
             } else if (tc.id === "[AD100-API-29]") {
-              expect([200, 400, 401, 422]).toContain(response.status());
-            } else if (tc.expectedStatus === 200) {
-              expect([200, 304, 429]).toContain(response.status());
-            } else if ([400, 422].includes(tc.expectedStatus)) {
-              expect([400, 422, 200, 429]).toContain(response.status());
-            } else if ([401, 403].includes(tc.expectedStatus)) {
-              expect([401, 403, 429]).toContain(response.status());
+              expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(response.status());
+            } else if (tc.expectedStatus === HTTP_STATUS_CODE.OK) {
+              expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_MODIFIED, HTTP_STATUS_CODE.TOO_MANY_REQUESTS]).toContain(response.status());
+            } else if ([HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY].includes(tc.expectedStatus)) {
+              expect([HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY, HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.TOO_MANY_REQUESTS]).toContain(response.status());
+            } else if ([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN].includes(tc.expectedStatus)) {
+              expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN, HTTP_STATUS_CODE.TOO_MANY_REQUESTS]).toContain(response.status());
             } else {
-              expect([tc.expectedStatus, 400, 404, 405, 406, 415, 422, 429, 200]).toContain(
+              expect([tc.expectedStatus, HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.METHOD_NOT_ALLOWED, HTTP_STATUS_CODE.NOT_ACCEPTABLE, HTTP_STATUS_CODE.UNSUPPORTED_MEDIA_TYPE, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY, HTTP_STATUS_CODE.TOO_MANY_REQUESTS, HTTP_STATUS_CODE.OK]).toContain(
                 response.status()
               );
             }
@@ -213,7 +214,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
   // KHỐI 5: BUSINESS LOGIC & CALCULATION (CRs & DATA PERSISTENCE)
   // =========================================================================
   test.describe("5. Core Business Logic & Calculations (Pillar 3)", () => {
-    test("[AD100-API-CR01] Công thức tính tổng doanh thu: total_sales = point_sales + familia_sales", async ({
+    test("[AD100-API-CR01] Total sales formula: total_sales = point_sales + familia_sales", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);
@@ -222,7 +223,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: { page: 1, items_per_page: 10 },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       const items = body.data || body.items || [];
 
@@ -235,7 +236,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       }
     });
 
-    test("[AD100-API-CR02] Logic đếm số lượng liver trực thuộc: member_count chỉ tính user 所属済み", async ({
+    test("[AD100-API-CR02] Affiliated liver count logic: member_count only counts 所属済み users", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);
@@ -244,7 +245,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
         payload: { page: 1, items_per_page: 5 },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       const items = body.data || body.items || [];
       if (items.length > 0) {
@@ -265,11 +266,11 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       isDbAvailable = await DBHelper.isConnected();
     });
 
-    test("TC_DB01: Đồng bộ Total Count giữa POST /agency/ và bảng agency", async ({ authenticatedRequest, db }) => {
+    test("TC_DB01: Sync Total Count between POST /agency/ and agency table", async ({ authenticatedRequest, db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({ method: "POST", payload: { page: 1, items_per_page: 10 } });
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       const dbCountRes = await db.query(
@@ -278,11 +279,11 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       expect(body.total_count).toBe(dbCountRes.rows[0].cnt);
     });
 
-    test("TC_DB02: Đồng bộ chi tiết từng trường (Field-by-Field) của Agency Item", async ({ authenticatedRequest, db }) => {
+    test("TC_DB02: Sync Agency Item field-by-field details between API and DB", async ({ authenticatedRequest, db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({ method: "POST", payload: { page: 1, items_per_page: 10 } });
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       const items = body.data || body.items || [];
       if (items.length > 0) {

@@ -1,3 +1,4 @@
+import { SidebarComponent, BreadcrumbComponent, ConfirmModalComponent, ToastComponent } from "../components/index.js";
 import { ad200Data } from "../test-data/ad200Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
 
@@ -14,6 +15,10 @@ export class AD200Page {
    */
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.confirmModalComponent = new ConfirmModalComponent(page);
+    this.toastComponent = new ToastComponent(page);
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad200Data.selectors)
     this.breadcrumb = page
@@ -90,7 +95,7 @@ export class AD200Page {
 
   // Parameterized Locators
   getSidebarMenu(menuName = ad200Data.labels.sidebarMenu) {
-    return this.page.getByRole("button", { name: menuName });
+    return this.sidebarComponent.getParentMenu(menuName = ad200Data.labels.sidebarMenu);
   }
 
   getSidebarSubmenu(submenuName = ad200Data.labels.sidebarSubmenu) {

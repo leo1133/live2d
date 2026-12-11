@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AF100GiftListAPI } from "../../src/api/AF100API.js";
 import { apiAf100Data } from "../../src/test-data/apiAf100Data.js";
@@ -9,7 +10,7 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
       test(`[AF100-API-AUTH] ${tc.tcId}: ${tc.title}`, async ({ unauthenticatedRequest }) => {
         const api = new AF100GiftListAPI(unauthenticatedRequest);
         const res = await api.getGiftList({ headers: tc.headers });
-        expect([401, 403]).toContain(res.status());
+        expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
       });
     }
 
@@ -27,7 +28,7 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
       test(`${tc.tcId} (${tc.vpId}): ${tc.title}`, async ({ authenticatedRequest }) => {
         const api = new AF100GiftListAPI(authenticatedRequest);
         const res = await api.getGiftList({ method: tc.method });
-        expect([405, 404, 400]).toContain(res.status());
+        expect([HTTP_STATUS_CODE.METHOD_NOT_ALLOWED, HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.BAD_REQUEST]).toContain(res.status());
       });
     }
 
@@ -46,7 +47,7 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
         const api = new AF100GiftListAPI(authenticatedRequest);
         const res = await api.getGiftList({ queryParams: { keyword: tc.keyword } });
         expect(tc.expectedStatus).toContain(res.status());
-        if (tc.expectEmpty && res.status() === 200) {
+        if (tc.expectEmpty && res.status() === HTTP_STATUS_CODE.OK) {
           const body = await res.json();
           const items = body.data || body.items || [];
           expect(items.length).toBe(0);
@@ -77,6 +78,15 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
         expect(tc.expectedStatus).toContain(res.status());
       });
     }
+    test("[AF100-API-34] (RESP-005): Combined AND filter keyword + category + status + animation_type -> 200", async ({ authenticatedRequest }) => {
+      const api = new AF100GiftListAPI(authenticatedRequest);
+      const res = await api.getGiftList({
+        queryParams: { keyword: "a", category: 1, status: true, animation_type: 1 },
+      });
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
+      const body = await res.json();
+      expect(Array.isArray(body.data || body.items || [])).toBeTruthy();
+    });
   });
 
   test.describe("4. Pagination, Sorting, Delete & Category List", () => {
@@ -88,6 +98,31 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
       });
     }
 
+    test("[AF100-API-42] (PAGE-003): Page 1 & Page 2 have no duplicate record IDs", async ({ authenticatedRequest }) => {
+      const api = new AF100GiftListAPI(authenticatedRequest);
+      const [res1, res2] = await Promise.all([
+        api.getGiftList({ queryParams: { page: 1, items_per_page: 10 } }),
+        api.getGiftList({ queryParams: { page: 2, items_per_page: 10 } }),
+      ]);
+      expect(res1.status()).toBe(HTTP_STATUS_CODE.OK);
+      expect(res2.status()).toBe(HTTP_STATUS_CODE.OK);
+      const items1 = (await res1.json()).data || [];
+      const items2 = (await res2.json()).data || [];
+      const ids1 = new Set(items1.map((i) => i.id));
+      for (const item of items2) {
+        expect(ids1.has(item.id)).toBeFalsy();
+      }
+    });
+
+    test("[AF100-API-52] (NFR-001): GET /gift/ response time meets SLA (< 3000ms)", async ({ authenticatedRequest }) => {
+      const api = new AF100GiftListAPI(authenticatedRequest);
+      const start = Date.now();
+      const res = await api.getGiftList({ queryParams: { page: 1, items_per_page: 10 } });
+      const elapsed = Date.now() - start;
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
+      expect(elapsed).toBeLessThan(3000);
+    });
+
     for (const tc of apiAf100Data.sortCases) {
       test(`${tc.tcId} (${tc.vpId}): ${tc.title}`, async ({ authenticatedRequest }) => {
         const api = new AF100GiftListAPI(authenticatedRequest);
@@ -95,6 +130,18 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
         expect(tc.expectedStatus).toContain(res.status());
       });
     }
+
+    test("[AF100-API-53] (AUTH-001): DELETE /gift/{gift_id}/ missing Authorization -> 401", async ({ unauthenticatedRequest }) => {
+      const api = new AF100GiftListAPI(unauthenticatedRequest);
+      const res = await api.deleteGift(999999);
+      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
+    });
+
+    test("[AF100-API-54] (AUTH-007): DELETE /gift/{gift_id}/ invalid token -> 401", async ({ unauthenticatedRequest }) => {
+      const api = new AF100GiftListAPI(unauthenticatedRequest);
+      const res = await api.deleteGift(999999, { headers: { Authorization: "Bearer invalid_jwt_token" } });
+      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
+    });
 
     for (const tc of apiAf100Data.deleteInvalidCases) {
       test(`${tc.tcId} (${tc.vpId}): ${tc.title}`, async ({ authenticatedRequest }) => {
@@ -104,16 +151,43 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
       });
     }
 
-    test("[AF100-API-62] (AUTH-001): GET /gift/category/ thiếu Authorization -> 401", async ({ unauthenticatedRequest }) => {
-      const api = new AF100GiftListAPI(unauthenticatedRequest);
-      const res = await api.getCategoryList();
-      expect([401, 403]).toContain(res.status());
+    test("[AF100-API-56][AF100-API-58] (DEL-001/DEL-003): Create temp gift -> Delete succeeds (200) -> 2nd delete idempotent (404)", async ({ authenticatedRequest }) => {
+      const { AF200GiftCreateAPI } = await import("../../src/api/AF200API.js");
+      const { buildGiftPayload } = await import("../../src/test-data/apiAf200Data.js");
+      const createApi = new AF200GiftCreateAPI(authenticatedRequest);
+      const listApi = new AF100GiftListAPI(authenticatedRequest);
+
+      const payload = buildGiftPayload();
+      const createRes = await createApi.createGift({ payload });
+      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.CREATED]).toContain(createRes.status());
+      const created = await createRes.json().catch(() => ({}));
+      let createdId = created?.id ?? created?.data?.id;
+
+      if (!createdId) {
+        const searchRes = await listApi.getGiftList({ queryParams: { keyword: payload.name } });
+        const searchBody = await searchRes.json().catch(() => ({}));
+        const found = (searchBody.data || []).find((g) => g.name === payload.name);
+        createdId = found?.id;
+      }
+      expect(createdId).toBeTruthy();
+
+      const del1 = await listApi.deleteGift(createdId);
+      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NO_CONTENT]).toContain(del1.status());
+
+      const del2 = await listApi.deleteGift(createdId);
+      expect([HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.BAD_REQUEST]).toContain(del2.status());
     });
 
-    test("[AF100-API-64] (RESP-001): GET /gift/category/ trả về danh sách category -> 200", async ({ authenticatedRequest }) => {
+    test("[AF100-API-62] (AUTH-001): GET /gift/category/ missing Authorization -> 401", async ({ unauthenticatedRequest }) => {
+      const api = new AF100GiftListAPI(unauthenticatedRequest);
+      const res = await api.getCategoryList();
+      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
+    });
+
+    test("[AF100-API-64] (RESP-001): GET /gift/category/ returns category list -> 200", async ({ authenticatedRequest }) => {
       const api = new AF100GiftListAPI(authenticatedRequest);
       const res = await api.getCategoryList();
-      expect(res.status()).toBe(200);
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
     });
   });
 
@@ -125,11 +199,11 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
       isDbAvailable = await DBHelper.isConnected();
     });
 
-    test("TC_DB01: Đồng bộ Total Count và Field-by-Field giữa GET /gift/ và bảng gifts", async ({ authenticatedRequest, db }) => {
+    test("TC_DB01: Sync Total Count and Field-by-Field between GET /gift/ and gifts table", async ({ authenticatedRequest, db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const api = new AF100GiftListAPI(authenticatedRequest);
       const res = await api.getGiftList({ queryParams: { page: 1, items_per_page: 10 } });
-      expect(res.status()).toBe(200);
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await res.json();
 
       const countRes = await db.query(
@@ -155,12 +229,12 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
       }
     });
 
-    test("TC_DB02: Đồng bộ Total Count khi lọc status=true/false giữa API và DB", async ({ authenticatedRequest, db }) => {
+    test("TC_DB02: Sync Total Count when filtering status=true/false between API and DB", async ({ authenticatedRequest, db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const api = new AF100GiftListAPI(authenticatedRequest);
       for (const st of [true, false]) {
         const res = await api.getGiftList({ queryParams: { status: st, page: 1, items_per_page: 10 } });
-        expect(res.status()).toBe(200);
+        expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
         const body = await res.json();
         const dbCount = await db.query(
           "SELECT COUNT(*)::int AS cnt FROM gifts WHERE status = $1 AND is_deleted = false AND deleted_at IS NULL",

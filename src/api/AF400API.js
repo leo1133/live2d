@@ -1,7 +1,8 @@
+import { HTTP_STATUS_CODE } from "../utils/constants.js";
 import { ENDPOINTS, getApiBaseUrl } from "../config/endpoint.js";
 
 /**
- * API Client cho AF400 (GET/POST/PUT/DELETE /gift/category/ & PUT /gift/category/sort-order/{category_id})
+ * API Client cho AF400 (GET/POST/PATCH/DELETE /gift/category/ & PUT /gift/category/sort-order/{category_id})
  */
 export class AF400API {
   constructor(request) {
@@ -9,8 +10,27 @@ export class AF400API {
     this.baseUrl = getApiBaseUrl();
   }
 
-  async getCategories({ headers = {} } = {}) {
-    return this.request.get(`${this.baseUrl}${ENDPOINTS.GIFT.CATEGORY_LIST}`, { headers });
+  async getCategories({ headers = {}, queryParams = {} } = {}) {
+    return this.request.get(`${this.baseUrl}${ENDPOINTS.GIFT.CATEGORY_LIST}`, {
+      headers,
+      params: queryParams,
+    });
+  }
+
+  async findCategoryIdByName(name) {
+    const trimmed = String(name).trim();
+    let page = 1;
+    while (page <= 20) {
+      const res = await this.getCategories({ queryParams: { page, items_per_page: 100 } });
+      if (res.status() !== HTTP_STATUS_CODE.OK) return null;
+      const body = await res.json().catch(() => ({}));
+      const items = body.data || body.items || (Array.isArray(body) ? body : []);
+      const match = items.find((c) => c.name === trimmed);
+      if (match?.id !== undefined) return match.id;
+      if (!body.has_more || items.length === 0) break;
+      page++;
+    }
+    return null;
   }
 
   async createCategory({ payload, headers = {} } = {}) {

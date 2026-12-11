@@ -1,5 +1,12 @@
+import { HTTP_STATUS_CODE } from "../utils/constants.js";
 import { test as base } from '@playwright/test';
 import { AA000Page as LoginPage } from '../pages/AA000Page.js';
+import {
+  SidebarComponent,
+  BreadcrumbComponent,
+  ToastComponent,
+  ConfirmModalComponent,
+} from '../components/index.js';
 import { AA000API as AuthAPI } from '../api/AA000API.js';
 import { ENDPOINTS, getApiBaseUrl, getApiTokenFile, getEnv, getUiSessionFile } from '../config/endpoint.js';
 import { DataDiscovery } from '../utils/dataDiscovery.js';
@@ -26,13 +33,13 @@ export class CustomApiClient {
       const retryAfter = response.headers()['retry-after'];
       const waitTime = retryAfter
         ? parseInt(retryAfter, 10) * 1000
-        : (response.status() === 429
+        : (response.status() === HTTP_STATUS_CODE.TOO_MANY_REQUESTS
             ? Math.pow(2, retries) * 1500 + Math.floor(Math.random() * 500)
             : 600 + Math.floor(Math.random() * 300));
       await new Promise((resolve) => setTimeout(resolve, waitTime));
       response = await requestFn();
     }
-    if (this.isAuthRequest && (response.status() === 401 || response.status() === 403)) {
+    if (this.isAuthRequest && (response.status() === HTTP_STATUS_CODE.UNAUTHORIZED || response.status() === HTTP_STATUS_CODE.FORBIDDEN)) {
       // Vô hiệu hóa token trong RAM khi gặp lỗi xác thực, tránh xóa file token của các test song song
       inMemoryToken = null;
     }
@@ -136,7 +143,7 @@ export async function getOrFetchToken(playwright) {
       const refreshResponse = await requestContext.post(ENDPOINTS.AUTH.REFRESH_TOKEN, {
         data: { refresh_token: cachedRefreshToken },
       });
-      if (refreshResponse.status() === 200) {
+      if (refreshResponse.status() === HTTP_STATUS_CODE.OK) {
         const body = await refreshResponse.json();
         if (body.access_token) {
           saveTokenToFile({
@@ -153,15 +160,10 @@ export async function getOrFetchToken(playwright) {
     }
   }
 
-  // 4. Full Login
-  const loginPassword =
-    getEnv() === "dev" && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD === "!Ch4ng3Th1sP4ssW0rd!")
-      ? "!Ch4ng3Th1sP4ssW0rd!1"
-      : process.env.ADMIN_PASSWORD;
-
+  // 4. Full Login (100% từ biến môi trường, không hardcode mật khẩu)
   const loginPayload = {
     email_user_id: process.env.ADMIN_EMAIL || process.env.ADMIN_ID,
-    password: loginPassword,
+    password: process.env.ADMIN_PASSWORD,
     login_type:
       process.env.LOGIN_TYPE && !isNaN(parseInt(process.env.LOGIN_TYPE, 10))
         ? parseInt(process.env.LOGIN_TYPE, 10)
@@ -176,7 +178,7 @@ export async function getOrFetchToken(playwright) {
   while ([429, 502, 503, 504].includes(response.status()) && retries < 4) {
     retries++;
     const waitTime =
-      response.status() === 429
+      response.status() === HTTP_STATUS_CODE.TOO_MANY_REQUESTS
         ? Math.pow(2, retries) * 1000 + Math.floor(Math.random() * 800)
         : 800 + Math.floor(Math.random() * 400);
     await new Promise((resolve) => setTimeout(resolve, waitTime));
@@ -185,7 +187,7 @@ export async function getOrFetchToken(playwright) {
     });
   }
 
-  if (response.status() !== 200) {
+  if (response.status() !== HTTP_STATUS_CODE.OK) {
     await requestContext.dispose();
     throw new Error(`Auto-login failed with status ${response.status()}`);
   }
@@ -204,6 +206,22 @@ export async function getOrFetchToken(playwright) {
 export const test = base.extend({
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
+  },
+
+  sidebar: async ({ page }, use) => {
+    await use(new SidebarComponent(page));
+  },
+
+  breadcrumb: async ({ page }, use) => {
+    await use(new BreadcrumbComponent(page));
+  },
+
+  toast: async ({ page }, use) => {
+    await use(new ToastComponent(page));
+  },
+
+  confirmModal: async ({ page }, use) => {
+    await use(new ConfirmModalComponent(page));
   },
   
   authAPI: async ({ playwright }, use) => {

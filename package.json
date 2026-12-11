@@ -78,6 +78,11 @@
     "test:ad:api": "ENV=dev npx playwright test tests/api/ad*.api.spec.js",
     "test:ad:e2e": "ENV=dev npx playwright test tests/e2e/ad*.e2e.spec.js",
     "test:ad:all": "ENV=dev npx playwright test tests/**/ad*",
+    "test:as100": "ENV=dev npx playwright test tests/**/as100.*.spec.js",
+    "test:as100:ui": "ENV=dev npx playwright test tests/ui/as100.ui.spec.js",
+    "test:as100:api": "ENV=dev npx playwright test tests/api/as100.api.spec.js",
+    "test:as100:e2e": "ENV=dev npx playwright test tests/e2e/as100.e2e.spec.js",
+    "test:as100:all": "ENV=dev npx playwright test tests/**/as100.*.spec.js",
     "report": "npx playwright show-report"
   },
   "keywords": [],

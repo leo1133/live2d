@@ -1,11 +1,13 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AF200GiftCreatePage } from "../../src/pages/AF200Page.js";
 import { AF100GiftListAPI } from "../../src/api/AF100API.js";
+import { AF300GiftDetailAPI } from "../../src/api/AF300API.js";
 import { af200Data } from "../../src/test-data/af200Data.js";
 import { ENDPOINTS } from "../../src/config/endpoint.js";
 
-test.describe("E2E AF200: Gift Create -> Verify API & DB Persistence", () => {
-  test("[AF200-E2E-01]: Tạo mới quà từ UI -> Bắt POST /gifts -> Đối soát GET /gifts & DB", async ({
+test.describe("E2E AF200: Gift Create -> Verify API & DB Persistence (Closed-Loop Cleanup)", () => {
+  test("[AF200-E2E-01]: Create gift from UI -> Intercept POST /gifts -> Verify GET /gifts & Cleanup", async ({
     page,
     authenticatedRequest,
   }) => {
@@ -21,7 +23,14 @@ test.describe("E2E AF200: Gift Create -> Verify API & DB Persistence", () => {
     expect([200, 201]).toContain(res.status());
 
     const listApi = new AF100GiftListAPI(authenticatedRequest);
-    const listRes = await listApi.getGiftList({ queryParams: { q: formData.name } });
-    expect(listRes.status()).toBe(200);
+    const detailApi = new AF300GiftDetailAPI(authenticatedRequest);
+    const listRes = await listApi.getGiftList({ queryParams: { keyword: formData.name } });
+    expect(listRes.status()).toBe(HTTP_STATUS_CODE.OK);
+    const listBody = await listRes.json().catch(() => ({}));
+    const createdGift = (listBody.data || []).find((g) => g.name === formData.name);
+    if (createdGift?.id) {
+      const delRes = await detailApi.deleteGift(createdGift.id);
+      expect([200, 204]).toContain(delRes.status());
+    }
   });
 });

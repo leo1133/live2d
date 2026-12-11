@@ -5,6 +5,7 @@
 export const af100Data = {
   routes: {
     giftList: "/gifts",
+    giftCreate: "/gifts/create",
     buildGiftListQuery: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
       return qs ? `/gifts?${qs}` : "/gifts";
@@ -16,21 +17,32 @@ export const af100Data = {
   timeouts: {
     pageLoad: 15000,
     modal: 5000,
-    suiteTimeout: 60000,
+    action: 10000,
+    suiteTimeout: 90000,
   },
   selectors: {
     sidebarMenu: "a[href='/gifts'][data-sidebar='menu-button']",
     breadcrumb: "nav[aria-label='breadcrumb'], .breadcrumb",
+    breadcrumbHome: "nav[aria-label='breadcrumb'] a, .breadcrumb a",
     searchInput: "input[placeholder*='ギフト名']",
     clearSearchIcon: "[data-testid='gift-search-clear']",
     categoryDropdown: "button[role='combobox']:has-text('全てカテゴリー')",
     statusDropdown: "button[role='combobox']:has-text('全てステータス')",
     animationTypeDropdown: "button[role='combobox']:has-text('全て演出種類')",
+    comboboxes: "button[role='combobox']",
+    comboboxIndices: {
+      category: 0,
+      status: 1,
+      animationType: 2,
+    },
+    dropdownOptions: "[role='option']",
     dataTable: "table",
     tableHeaders: "thead th",
     tableRows: "tbody tr",
-    editButton: "button[aria-label*='編集']",
+    tableCell: "td",
+    editButton: "button[aria-label*='編集'], a[href*='/gifts/']",
     deleteButton: "button[aria-label*='削除']",
+    deleteModal: "[role='dialog'], [role='alertdialog']",
     emptyState: "text=一致する検索結果はありません",
     paginationContainer: "nav[aria-label='pagination']",
     columns: {
@@ -57,12 +69,18 @@ export const af100Data = {
     btnSearch: "検索",
     btnClear: "クリア",
     btnCreate: "新規登録",
+    defaultCategory: "全てカテゴリー",
+    defaultStatus: "全てステータス",
+    defaultAnimationType: "全て演出種類",
     emptyState: "一致する検索結果はありません",
     paginationPrev: "<<前",
     paginationNext: "次>>",
     paginationFirst: "<<",
     paginationLast: ">>",
     modalCancel: "キャンセル",
+    priceHeader: "値段",
+    validStatuses: ["公開", "非公開"],
+    validAnimationTypes: ["通常演出", "シャッター演出", "継続演出"],
     errorPermission: "この操作を行う権限がありません。",
     errorServer: "予期しないサーバーエラーが発生しました。",
   },
@@ -72,6 +90,10 @@ export const af100Data = {
     { tcId: "[AF100-44]", name: "ステータス" },
     { tcId: "[AF100-45]", name: "カテゴリ" },
     { tcId: "[AF100-46]", name: "値段" },
+    { tcId: "[AF100-47]", name: "演出種類" },
+    { tcId: "[AF100-48]", name: "作成者" },
+    { tcId: "[AF100-49]", name: "作成日" },
+    { tcId: "[AF100-50]", name: "変更日" },
   ],
   searchInputCases: [
     { tcId: "[AF100-13]", title: "Nhập chữ Nhật (ハート)", value: "ハート" },
@@ -95,6 +117,12 @@ export const af100Data = {
     { tcId: "[AF100-77]", title: "URL Tampering ?page=99999", query: { page: "99999" } },
     { tcId: "[AF100-78]", title: "URL Tampering ?page=abc", query: { page: "abc" } },
   ],
+  sampleKeywords: {
+    deepLinkKeyword: "Heart",
+    deepLinkStatus: "public",
+    reloadKeyword: "Star",
+    pasteKeyword: "Star",
+  },
   dynamicHelpers: {
     nonExistentKeyword: () => `NoGift_${Date.now()}`,
   },

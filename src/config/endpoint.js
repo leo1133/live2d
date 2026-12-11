@@ -81,4 +81,12 @@ export const ENDPOINTS = {
     CATEGORY_DELETE: (id) => `/gift/category/${id}`,
     CATEGORY_SORT_ORDER: (id) => `/gift/category/sort-order/${id}`,
   },
+  SALES_DASHBOARD: {
+    GET_DASHBOARD: "/sales-dashboard",
+    GET_STORE_FEES: "/sales-dashboard/store-fees",
+    UPDATE_STORE_FEE: (platform) => `/sales-dashboard/store-fees/${platform}`,
+    GET_STORE_TRANSACTIONS: "/sales-dashboard/store-transactions",
+    BULK_UPDATE_STORE_FEES: "/sales-dashboard/store-transactions/fees",
+    EXPORT_CSV: "/sales-dashboard/export.csv",
+  },
 };

@@ -40,8 +40,8 @@ test.describe.serial("UI User Management Suite", () => {
     await expect(userPage.tableRows.first()).toBeVisible({ timeout: 15000 });
   }
 
-  test.describe("1. Truy cập màn hình", () => {
-    test(`TC${tcIndex++} - Xác minh điều hướng thành công vào màn hình Quản lý Người dùng (利用者管理)`, async () => {
+  test.describe("1. Screen Access", () => {
+    test(`TC${tcIndex++} - Verify successful navigation to User Management screen (利用者管理)`, async () => {
       await expect(sharedPage).toHaveURL(/\/$/);
       await userPage.navigateToUser();
       await expect(sharedPage).toHaveURL(new RegExp(userData.url));
@@ -52,7 +52,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.userTable).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra chức năng đóng mở Sidebar (Toggle Sidebar)`, async () => {
+    test(`TC${tcIndex++} - Verify Sidebar toggle functionality (Toggle Sidebar)`, async () => {
       await userPage.navigateToUser();
 
       await expect(userPage.toggleSidebarButton).toBeVisible();
@@ -62,7 +62,7 @@ test.describe.serial("UI User Management Suite", () => {
   });
 
   test.describe("2. Breadcrumb", () => {
-    test(`TC${tcIndex++} - Kiểm tra và thao tác với Breadcrumb`, async () => {
+    test(`TC${tcIndex++} - Verify and interact with Breadcrumb`, async () => {
       await userPage.navigateToUser();
       await expect(sharedPage).toHaveURL(new RegExp(userData.url));
 
@@ -80,7 +80,7 @@ test.describe.serial("UI User Management Suite", () => {
     });
   });
 
-  test.describe("3. Tìm kiếm", () => {
+  test.describe("3. Search", () => {
     test.beforeEach(async () => {
       await ensureUserPage();
     });
@@ -103,7 +103,7 @@ test.describe.serial("UI User Management Suite", () => {
       });
     }
 
-    test(`TC${tcIndex++} - Pulldown: Kiểm tra hiển thị mặc định và danh sách dữ liệu`, async () => {
+    test(`TC${tcIndex++} - Pulldown: Verify default display and option list`, async () => {
       await expect(userPage.statusFilterDropdown).toHaveText(
         userData.filterOptions.status[0],
       );
@@ -115,14 +115,14 @@ test.describe.serial("UI User Management Suite", () => {
       );
     });
 
-    test(`TC${tcIndex++} - Pulldown: Chọn 1 giá trị và thực hiện tìm kiếm (Có dữ liệu)`, async () => {
+    test(`TC${tcIndex++} - Pulldown: Select 1 value and search (With data)`, async () => {
       await userPage.searchUsers({
         statusOption: userData.filterOptions.status[1],
       });
       await expect(userPage.tableRows.first()).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Pulldown: Chọn giá trị dẫn đến không có dữ liệu`, async () => {
+    test(`TC${tcIndex++} - Pulldown: Select value resulting in no data`, async () => {
       await userPage.searchUsers({
         usernameOrId: userData.testKeywords.notFoundPulldown,
         statusOption: userData.filterOptions.status[3],
@@ -133,7 +133,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(noDataCell).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Kết hợp: Searchbox + Nhiều Pulldown cùng lúc (Có dữ liệu)`, async () => {
+    test(`TC${tcIndex++} - Combined: Searchbox + Multiple Pulldowns simultaneously (With data)`, async () => {
       await userPage.searchUsers({
         usernameOrId: userData.testKeywords.validAdmin,
         statusOption: userData.filterOptions.status[1],
@@ -143,7 +143,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.tableRows.first()).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Kết hợp: Searchbox + Pulldown (Không có dữ liệu)`, async () => {
+    test(`TC${tcIndex++} - Combined: Searchbox + Pulldown (No data)`, async () => {
       await userPage.searchUsers({
         usernameOrId: userData.searchTestCases[9].input,
         statusOption: userData.filterOptions.status[1],
@@ -154,7 +154,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(noDataCell).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Clear: Không nhập gì và bấm nút`, async () => {
+    test(`TC${tcIndex++} - Clear: Click button without entering any input`, async () => {
       await expect(userPage.searchInput).toBeEmpty();
       await expect(userPage.statusFilterDropdown).toHaveText(
         userData.filterOptions.status[0],
@@ -180,7 +180,7 @@ test.describe.serial("UI User Management Suite", () => {
       );
     });
 
-    test(`TC${tcIndex++} - Clear: Có nhập dữ liệu ở tất cả các trường và bấm nút`, async () => {
+    test(`TC${tcIndex++} - Clear: Enter data in all fields and click button`, async () => {
       await userPage.searchUsers({
         usernameOrId: userData.testKeywords.validAdmin,
         statusOption: userData.filterOptions.status[1],
@@ -235,16 +235,16 @@ test.describe.serial("UI User Management Suite", () => {
         await userPage.clearFilters();
       });
 
-      test(`TC${tcIndex++} - Kiểm tra UI hiển thị`, async () => {
+      test(`TC${tcIndex++} - Verify UI display`, async () => {
         await expect(targetDropdown).toBeVisible();
         await expect(targetDropdown).toBeEnabled();
       });
 
-      test(`TC${tcIndex++} - Kiểm tra giá trị mặc định`, async () => {
+      test(`TC${tcIndex++} - Verify default value`, async () => {
         await expect(targetDropdown).toHaveText(dropdownOptions[0]);
       });
 
-      test(`TC${tcIndex++} - Kiểm tra list dữ liệu`, async () => {
+      test(`TC${tcIndex++} - Verify option list`, async () => {
         await targetDropdown.click();
 
         const expectedOptions = dropdownOptions.slice(1);
@@ -254,7 +254,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(options).toHaveText(expectedOptions);
       });
 
-      test(`TC${tcIndex++} - Kiểm tra scroll trong list dữ liệu`, async () => {
+      test(`TC${tcIndex++} - Verify scrolling in option list`, async () => {
         await targetDropdown.click();
 
         const expectedOptions = dropdownOptions.slice(1);
@@ -265,7 +265,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(lastOption).toBeVisible();
       });
 
-      test(`TC${tcIndex++} - Kiểm tra hover vào từng option`, async () => {
+      test(`TC${tcIndex++} - Verify hovering over each option`, async () => {
         await targetDropdown.click();
 
         const expectedOptions = dropdownOptions.slice(1);
@@ -279,7 +279,7 @@ test.describe.serial("UI User Management Suite", () => {
         }
       });
 
-      test(`TC${tcIndex++} - Kiểm tra khi chọn data`, async () => {
+      test(`TC${tcIndex++} - Verify selecting an option`, async () => {
         await targetDropdown.click();
 
         const targetOptionText = dropdownOptions[1];
@@ -292,7 +292,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(sharedPage.getByRole("listbox")).toBeHidden();
       });
 
-      test(`TC${tcIndex++} - Kiểm tra khi chọn lại option khác`, async () => {
+      test(`TC${tcIndex++} - Verify selecting a different option`, async () => {
         await targetDropdown.click();
         await sharedPage
           .getByRole("option", { name: dropdownOptions[1] })
@@ -307,7 +307,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(targetDropdown).toHaveText(dropdownOptions[2]);
       });
 
-      test(`TC${tcIndex++} - Kiểm tra giá trị hiển thị sau khi re-load`, async () => {
+      test(`TC${tcIndex++} - Verify displayed value after reload`, async () => {
         await targetDropdown.click();
         await sharedPage
           .getByRole("option", { name: dropdownOptions[1] })
@@ -322,7 +322,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(targetDropdown).toHaveText(dropdownOptions[0]);
       });
 
-      test(`TC${tcIndex++} - Kiểm tra khi click ra ngoài pulldown`, async () => {
+      test(`TC${tcIndex++} - Verify clicking outside pulldown`, async () => {
         await targetDropdown.click();
         await expect(sharedPage.getByRole("listbox")).toBeVisible();
 
@@ -335,7 +335,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(sharedPage.getByRole("listbox")).toBeHidden();
       });
 
-      test(`TC${tcIndex++} - Kiểm tra khi điều hướng bằng bàn phím`, async () => {
+      test(`TC${tcIndex++} - Verify keyboard navigation`, async () => {
         await targetDropdown.click();
 
         await sharedPage.keyboard.press("ArrowDown");
@@ -348,12 +348,12 @@ test.describe.serial("UI User Management Suite", () => {
     });
   });
 
-  test.describe("5. Phân trang", () => {
+  test.describe("5. Pagination", () => {
     test.beforeEach(async () => {
       await userPage.navigateToUser();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra hiển thị UI Pagination`, async () => {
+    test(`TC${tcIndex++} - Verify Pagination UI display`, async () => {
       await expect(userPage.paginationNextPageButton).toBeVisible();
       await expect(userPage.paginationLastPageButton).toBeVisible();
 
@@ -361,14 +361,14 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationPrevPageButton).toBeDisabled();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra hiển thị khi đang focus ở trang bất kì`, async () => {
+    test(`TC${tcIndex++} - Verify display when focused on any page`, async () => {
       const activePageBtn = sharedPage.getByRole("button", {
         name: /1ページへ移動|^1$/,
       });
       await expect(activePageBtn).toHaveAttribute("aria-current", "page");
     });
 
-    test(`TC${tcIndex++} - Kiểm tra phân trang với các mốc dữ liệu`, async () => {
+    test(`TC${tcIndex++} - Verify pagination across data thresholds`, async () => {
       await userPage.searchUsers({
         usernameOrId: userData.testKeywords.notFoundForPagination,
       });
@@ -385,7 +385,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationNextPageButton).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra icon < (Previous)`, async () => {
+    test(`TC${tcIndex++} - Verify < (Previous) icon`, async () => {
       await expect(userPage.paginationPrevPageButton).toBeDisabled();
 
       await userPage.paginationNextPageButton.click();
@@ -396,7 +396,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationPrevPageButton).toBeDisabled();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra icon << (First)`, async () => {
+    test(`TC${tcIndex++} - Verify << (First) icon`, async () => {
       await expect(userPage.paginationFirstPageButton).toBeDisabled();
 
       await userPage.paginationNextPageButton.click();
@@ -408,7 +408,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationFirstPageButton).toBeDisabled();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra icon > (Next)`, async () => {
+    test(`TC${tcIndex++} - Verify > (Next) icon`, async () => {
       await expect(userPage.paginationNextPageButton).toBeVisible();
       await expect(userPage.paginationNextPageButton).toBeEnabled();
 
@@ -421,7 +421,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationSummary).toContainText("中 1〜");
     });
 
-    test(`TC${tcIndex++} - Kiểm tra icon >> (Last)`, async () => {
+    test(`TC${tcIndex++} - Verify >> (Last) icon`, async () => {
       await expect(userPage.paginationLastPageButton).toBeVisible();
       await expect(userPage.paginationLastPageButton).toBeEnabled();
 
@@ -434,7 +434,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationSummary).toContainText("中 1〜");
     });
 
-    test(`TC${tcIndex++} - Kiểm tra khi click trang bất kỳ`, async () => {
+    test(`TC${tcIndex++} - Verify clicking any page number`, async () => {
       const page2Btn = sharedPage.getByRole("button", {
         name: /2ページへ移動|^2$/,
       });
@@ -447,7 +447,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(userPage.paginationSummary).toContainText("中 1〜");
     });
 
-    test(`TC${tcIndex++} - Kiểm tra thông tin hiển thị số lượng bản ghi (Pagination Summary)`, async () => {
+    test(`TC${tcIndex++} - Verify record count summary display (Pagination Summary)`, async () => {
       const summaryText = await userPage.paginationSummary.innerText();
 
       const match = summaryText.match(userData.pagination.summaryRegex);
@@ -484,13 +484,13 @@ test.describe.serial("UI User Management Suite", () => {
     });
   });
 
-  test.describe("6. Table (Bảng dữ liệu)", () => {
+  test.describe("6. Table (Data Table)", () => {
     test.beforeEach(async () => {
       await userPage.navigateToUser();
       await userPage.clearFilters();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra hiển thị đủ và đúng thứ tự các cột Table Header`, async () => {
+    test(`TC${tcIndex++} - Verify all Table Header columns display in correct order`, async () => {
       const headers = userPage.userTable.locator("thead th");
       const count = await headers.count();
 
@@ -502,7 +502,7 @@ test.describe.serial("UI User Management Suite", () => {
       }
     });
 
-    test(`TC${tcIndex++} - Kiểm tra hiển thị Data Rows mặc định`, async () => {
+    test(`TC${tcIndex++} - Verify default Data Rows display`, async () => {
       const rowsCount = await userPage.tableRows.count();
       expect(rowsCount).toBeLessThanOrEqual(10);
 
@@ -513,7 +513,7 @@ test.describe.serial("UI User Management Suite", () => {
       }
     });
 
-    test(`TC${tcIndex++} - Kiểm tra hiển thị Empty State khi bảng không có dữ liệu`, async () => {
+    test(`TC${tcIndex++} - Verify Empty State display when table has no data`, async () => {
       await userPage.searchUsers({
         usernameOrId: userData.testKeywords.notFoundForTable,
       });
@@ -525,7 +525,7 @@ test.describe.serial("UI User Management Suite", () => {
       await expect(noDataCell).toBeVisible();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra chức năng ẩn/hiện Nhóm cột 1 (+4)`, async () => {
+    test(`TC${tcIndex++} - Verify show/hide toggle for Column Group 1 (+4)`, async () => {
       await userPage.clearFilters();
       let headers = userPage.userTable.locator("thead th");
 
@@ -552,7 +552,7 @@ test.describe.serial("UI User Management Suite", () => {
       ).toBeHidden();
     });
 
-    test(`TC${tcIndex++} - Kiểm tra chức năng ẩn/hiện Nhóm cột 2 (+6)`, async () => {
+    test(`TC${tcIndex++} - Verify show/hide toggle for Column Group 2 (+6)`, async () => {
       let headers = userPage.userTable.locator("thead th");
 
       const plus6Btn = userPage.userTable

@@ -10,7 +10,7 @@ import { ad303Data } from "../../src/test-data/ad303Data.js";
  */
 
 test.describe("AD303_Revenue Analysis - End-to-End (E2E) Flow", () => {
-  test("[AD303-E2E-01] Luồng thêm khoản thưởng Agency từ Giao diện UI và đối soát cập nhật Doanh thu qua API", async ({
+  test("[AD303-E2E-01] Add Agency bonus flow from UI and revenue update verification via API", async ({
     page,
     authenticatedRequest,
   }) => {

@@ -10,7 +10,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
  * Case 50 - 57: Kết hợp API (verify trạng thái hệ thống) + UI (verify giao diện người dùng)
  * Cả authAPI và loginPage đều được dùng
  */
-test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
+test.describe("E2E Login Suite: Full UI + API Integration", () => {
   test.beforeEach(async () => {
     test.setTimeout(60000);
   });
@@ -21,7 +21,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     login_type: loginData.apiCredentials.login_type,
   };
 
-  test("Case 50: Đăng nhập thành công với Email", async ({
+  test("Case 50: Login succeeds with Email", async ({
     page,
     authAPI,
     loginPage,
@@ -63,7 +63,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     }
   });
 
-  test("Case 51: Đăng nhập thành công với ID", async ({
+  test("Case 51: Login succeeds with ID", async ({
     page,
     authAPI,
     loginPage,
@@ -112,7 +112,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     }
   });
 
-  test("Case 52: Đăng nhập thất bại với sai password", async ({
+  test("Case 52: Login fails with wrong password", async ({
     page,
     authAPI,
     loginPage,
@@ -133,7 +133,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     await expect(loginPage.toastErrorMsg).toBeVisible();
   });
 
-  test("Case 53: Đăng nhập thất bại với sai email", async ({
+  test("Case 53: Login fails with wrong email", async ({
     page,
     authAPI,
     loginPage,
@@ -154,7 +154,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     await expect(loginPage.toastErrorMsg).toBeVisible();
   });
 
-  test("Case 54: Đăng nhập thất bại với sai cả email và password", async ({
+  test("Case 54: Login fails with both wrong email and password", async ({
     page,
     authAPI,
     loginPage,
@@ -176,7 +176,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     await expect(loginPage.toastErrorMsg).toBeVisible();
   });
 
-  test("Case 55: Để trống Email - API từ chối 422, UI hiện lỗi required", async ({
+  test("Case 55: Empty Email - API rejects 422, UI shows required error", async ({
     page,
     authAPI,
     loginPage,
@@ -206,7 +206,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     }).toPass({ timeout: 5000 });
   });
 
-  test("Case 56: Để trống Password - API từ chối 422, UI hiện lỗi required", async ({
+  test("Case 56: Empty Password - API rejects 422, UI shows required error", async ({
     page,
     authAPI,
     loginPage,
@@ -236,7 +236,7 @@ test.describe("E2E Login Suite: Kết hợp toàn diện UI + API", () => {
     }).toPass({ timeout: 5000 });
   });
 
-  test("Case 57: Để trống cả Email và Password - API 422, UI hiện cả 2 lỗi", async ({
+  test("Case 57: Empty Email and Password - API 422, UI shows both errors", async ({
     page,
     authAPI,
     loginPage,

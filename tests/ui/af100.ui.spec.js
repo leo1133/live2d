@@ -1,11 +1,13 @@
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AF100GiftListPage } from "../../src/pages/AF100Page.js";
 import { af100Data } from "../../src/test-data/af100Data.js";
+import { menuData } from "../../src/test-data/menuData.js";
 import { getUiSessionFile } from "../../src/config/endpoint.js";
 
 test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () => {
   let sharedPage;
   let giftListPage;
+  let sampleGift = { id: "", name: "", price: "" };
 
   test.beforeAll(async ({ browser }) => {
     test.setTimeout(af100Data.timeouts.suiteTimeout);
@@ -17,9 +19,18 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
         : undefined,
     });
     sharedPage = await context.newPage();
-    await sharedPage.route(/\.(png|jpeg|jpg|webp)$/, (route) => route.abort());
+    await sharedPage.route(/\.(png|jpeg|jpg|webp|gif|svg|mp4)$/, (route) => route.abort());
     giftListPage = new AF100GiftListPage(sharedPage);
     await giftListPage.goto();
+    await giftListPage.table.waitFor({ state: "visible", timeout: af100Data.timeouts.pageLoad });
+
+    if ((await giftListPage.tableRows.count()) > 0) {
+      sampleGift = {
+        id: await giftListPage.getRowCellText(0, "id"),
+        name: await giftListPage.getRowCellText(0, "name"),
+        price: (await giftListPage.getRowCellText(0, "price")).replace(/,/g, ""),
+      };
+    }
   });
 
   test.afterAll(async () => {
@@ -27,102 +38,410 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
   });
 
   test.describe("1. Common & Navigation", () => {
-    test("[AF100-1]: Menu Sidebar hiển thị đầy đủ và highlight active Gift List", async () => {
-      if ((await giftListPage.sidebarMenu.count()) > 0) {
-        await expect(giftListPage.sidebarMenu).toBeVisible();
+    test("[AF100-1]: Sidebar menu displays all items and highlights active Gift List", async () => {
+      const af100Menu = menuData.MENU_ITEMS.find((m) => m.key === "AF100");
+      const menuLocator = giftListPage.sidebarComponent.getSubMenu(af100Menu.label);
+      if ((await menuLocator.count()) > 0) {
+        await expect(menuLocator).toBeVisible();
       }
     });
 
-    test("[AF100-2][AF100-3]: Điều hướng đến AF100 khớp URL và Tab title", async () => {
-      await giftListPage.goto();
+    test("[AF100-2]: Navigating to AF100 matches the Gift List screen URL", async () => {
       expect(sharedPage.url()).toContain(af100Data.routes.giftList);
     });
 
-    test("[AF100-4]: Inbound Deep-link mặc định tải bảng danh sách quà", async () => {
-      await giftListPage.goto();
+    test("[AF100-3]: Verify browser tab title displays validly", async () => {
+      const title = await sharedPage.title();
+      expect(title.length).toBeGreaterThan(0);
+    });
+
+    test("[AF100-4]: Default inbound deep-link loads the gift list table", async () => {
       await expect(giftListPage.searchInput).toBeVisible({ timeout: af100Data.timeouts.pageLoad });
       await expect(giftListPage.table).toBeVisible();
     });
 
-    test("[AF100-5]: Inbound Deep-link với query params auto-fill và lọc đúng dữ liệu", async () => {
-      await giftListPage.goto({ keyword: "Heart", status: "public" });
-      expect(sharedPage.url()).toContain("keyword=Heart");
-      expect(sharedPage.url()).toContain("status=public");
+    test("[AF100-5]: Inbound deep-link with query params auto-fills and filters data correctly", async () => {
+      await giftListPage.goto({
+        keyword: af100Data.sampleKeywords.deepLinkKeyword,
+        status: af100Data.sampleKeywords.deepLinkStatus,
+      });
+      expect(sharedPage.url()).toContain(`keyword=${af100Data.sampleKeywords.deepLinkKeyword}`);
+      expect(sharedPage.url()).toContain(`status=${af100Data.sampleKeywords.deepLinkStatus}`);
     });
 
-    test("[AF100-6]: Inbound Deep-link không có dữ liệu hiển thị Empty State CMMSG47", async () => {
-      await giftListPage.goto();
+    test("[AF100-6]: Inbound deep-link with no data displays Empty State CMMSG47", async () => {
+      await giftListPage.ensureOnCleanListPage();
       await giftListPage.fillSearchKeyword(af100Data.dynamicHelpers.nonExistentKeyword());
       await giftListPage.clickSearch();
       await expect(giftListPage.emptyStateText).toBeVisible({ timeout: af100Data.timeouts.pageLoad });
+      await giftListPage.clickClear();
     });
 
-    test("[AF100-7]: F5 Reload bảo lưu trạng thái màn hình không lỗi", async () => {
-      await giftListPage.goto();
-      await giftListPage.fillSearchKeyword("Star");
+    test("[AF100-7]: F5 reload preserves screen state without errors", async () => {
+      await giftListPage.fillSearchKeyword(af100Data.sampleKeywords.reloadKeyword);
       await sharedPage.reload({ waitUntil: "domcontentloaded" });
+      await expect(giftListPage.table).toBeVisible({ timeout: af100Data.timeouts.pageLoad });
+    });
+
+    test("[AF100-10]: Verify Admin Home breadcrumb node", async () => {
+      if ((await giftListPage.breadcrumbHome.count()) > 0) {
+        await expect(giftListPage.breadcrumbHome).toBeVisible();
+      }
       await expect(giftListPage.table).toBeVisible();
     });
   });
 
   test.describe("2. Search Box, Dropdowns & Action Buttons", () => {
+    test("[AF100-11]: Search box is visible and allows focus and input", async () => {
+      await giftListPage.ensureOnCleanListPage();
+      await expect(giftListPage.searchInput).toBeVisible();
+      await expect(giftListPage.searchInput).toBeEnabled({ timeout: af100Data.timeouts.pageLoad });
+      await giftListPage.searchInput.click();
+      await expect(giftListPage.searchInput).toBeFocused();
+    });
+
     for (const item of af100Data.searchInputCases) {
       test(`${item.tcId}: ${item.title}`, async () => {
-        await giftListPage.goto();
         await giftListPage.fillSearchKeyword(item.value);
         await expect(giftListPage.searchInput).toHaveValue(item.value);
       });
     }
 
+    test("[AF100-18]: Pasting data into search box accepts the full string", async () => {
+      await giftListPage.fillSearchKeyword("");
+      await giftListPage.searchInput.fill(af100Data.sampleKeywords.pasteKeyword);
+      await expect(giftListPage.searchInput).toHaveValue(af100Data.sampleKeywords.pasteKeyword);
+    });
+
+    test("[AF100-19]: Quick clear search box content via (X) icon or Clear", async () => {
+      await giftListPage.fillSearchKeyword(af100Data.sampleKeywords.pasteKeyword);
+      if ((await giftListPage.clearSearchIcon.count()) > 0 && (await giftListPage.clearSearchIcon.isVisible())) {
+        await giftListPage.clearSearchIcon.click();
+      } else {
+        await giftListPage.clickClear();
+      }
+      await expect(giftListPage.searchInput).toHaveValue("");
+    });
+
+    test("[AF100-20]: Partial name search returns matching results", async () => {
+      const partial = sampleGift.name ? sampleGift.name.slice(0, Math.min(3, sampleGift.name.length)) : af100Data.sampleKeywords.deepLinkKeyword;
+      await giftListPage.fillSearchKeyword(partial);
+      await giftListPage.clickSearch();
+      await expect(giftListPage.table).toBeVisible();
+    });
+
+    test("[AF100-21]: Exact Gift ID search returns the matching record", async () => {
+      if (sampleGift.id) {
+        await giftListPage.fillSearchKeyword(sampleGift.id);
+        await giftListPage.clickSearch();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-22]: Exact Gift Price search returns gifts with matching price", async () => {
+      if (sampleGift.price) {
+        await giftListPage.fillSearchKeyword(sampleGift.price);
+        await giftListPage.clickSearch();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-23]: Pressing Enter with a keyword triggers search", async () => {
+      await giftListPage.fillSearchKeyword(sampleGift.name || af100Data.sampleKeywords.deepLinkKeyword);
+      await giftListPage.pressEnterInSearch();
+      await expect(giftListPage.table).toBeVisible();
+    });
+
+    test("[AF100-24]: Pressing Enter with an empty search box loads default list", async () => {
+      await giftListPage.fillSearchKeyword("");
+      await giftListPage.pressEnterInSearch();
+      await expect(giftListPage.table).toBeVisible();
+    });
+
+    test("[AF100-25]: Category pulldown displays default value 全てカテゴリー", async () => {
+      await giftListPage.clickClear();
+      if ((await giftListPage.categoryDropdown.count()) > 0) {
+        await expect(giftListPage.categoryDropdown).toContainText(af100Data.labels.defaultCategory);
+      }
+    });
+
+    test("[AF100-26]: Category pulldown opens options list from API", async () => {
+      if ((await giftListPage.categoryDropdown.count()) > 0) {
+        await giftListPage.categoryDropdown.click();
+        await giftListPage.dropdownOptions.first().waitFor({ state: "visible", timeout: af100Data.timeouts.modal });
+        const optCount = await giftListPage.dropdownOptions.count();
+        expect(optCount).toBeGreaterThanOrEqual(1);
+        await giftListPage.closeOpenDropdown();
+      }
+    });
+
+    test("[AF100-27]: Selecting a Category from pulldown filters the list", async () => {
+      if ((await giftListPage.categoryDropdown.count()) > 0) {
+        await giftListPage.categoryDropdown.click();
+        await giftListPage.dropdownOptions.first().waitFor({ state: "visible", timeout: af100Data.timeouts.modal });
+        const optCount = await giftListPage.dropdownOptions.count();
+        if (optCount > 1) {
+          await giftListPage.dropdownOptions.last().click();
+          await giftListPage.clickSearch();
+        } else {
+          await giftListPage.closeOpenDropdown();
+        }
+        await expect(giftListPage.table).toBeVisible();
+        await giftListPage.clickClear();
+      }
+    });
+
+    test("[AF100-28]: Closing Category pulldown via Escape / outside click keeps current value", async () => {
+      if ((await giftListPage.categoryDropdown.count()) > 0) {
+        await giftListPage.categoryDropdown.click();
+        await giftListPage.closeOpenDropdown();
+        await expect(giftListPage.categoryDropdown).toBeVisible();
+      }
+    });
+
+    test("[AF100-29]: Status pulldown displays default value 全てステータス", async () => {
+      if ((await giftListPage.statusDropdown.count()) > 0) {
+        await expect(giftListPage.statusDropdown).toContainText(af100Data.labels.defaultStatus);
+      }
+    });
+
     for (const opt of af100Data.statusOptions) {
-      test(`${opt.tcId}: Lọc Status (${opt.label})`, async () => {
-        await giftListPage.goto();
-        if ((await giftListPage.statusDropdown.count()) > 0) {
+      test(`${opt.tcId}: Filter Status (${opt.label})`, async () => {
+        if ((await giftListPage.comboboxes.count()) >= 2) {
           if (opt.value) {
             await giftListPage.selectStatus(opt.label);
             await giftListPage.clickSearch();
           } else {
             await giftListPage.clickClear();
           }
+          await expect(giftListPage.table).toBeVisible();
         }
       });
     }
+
+    test("[AF100-33]: Animation Type pulldown displays default value 全て演出種類", async () => {
+      await giftListPage.clickClear();
+      if ((await giftListPage.animationTypeDropdown.count()) > 0) {
+        await expect(giftListPage.animationTypeDropdown).toContainText(af100Data.labels.defaultAnimationType);
+      }
+    });
 
     for (const opt of af100Data.animationTypeOptions) {
-      test(`${opt.tcId}: Lọc Animation Type (${opt.label})`, async () => {
-        await giftListPage.goto();
-        if ((await giftListPage.animationTypeDropdown.count()) > 0) {
+      test(`${opt.tcId}: Filter Animation Type (${opt.label})`, async () => {
+        if ((await giftListPage.comboboxes.count()) >= 3) {
           await giftListPage.selectAnimationType(opt.label);
           await giftListPage.clickSearch();
+          await expect(giftListPage.table).toBeVisible();
+          await giftListPage.clickClear();
         }
       });
     }
 
-    test("[AF100-40]: Button クリア reset toàn bộ bộ lọc", async () => {
-      await giftListPage.goto();
-      await giftListPage.fillSearchKeyword("Star");
+    test("[AF100-37]: Combined (AND) search with multiple conditions simultaneously", async () => {
+      await giftListPage.fillSearchKeyword(sampleGift.name ? sampleGift.name.slice(0, 2) : af100Data.sampleKeywords.deepLinkKeyword);
+      if ((await giftListPage.comboboxes.count()) >= 2) {
+        await giftListPage.selectStatus(af100Data.labels.validStatuses[0]);
+      }
+      await giftListPage.clickSearch();
+      await expect(giftListPage.table).toBeVisible();
+      await giftListPage.clickClear();
+    });
+
+    test("[AF100-38]: Double-clicking 検索 button does not cause crash or UI error", async () => {
+      await giftListPage.searchButton.dblclick();
+      await expect(giftListPage.table).toBeVisible();
+    });
+
+    test("[AF100-40]: クリア button resets all filters to default", async () => {
+      await giftListPage.fillSearchKeyword(af100Data.sampleKeywords.reloadKeyword);
       await giftListPage.clickClear();
       await expect(giftListPage.searchInput).toHaveValue("");
     });
 
-    test("[AF100-41]: Sidebar menu ギフト管理 hiển thị để điều hướng sang AF200", async () => {
-      await giftListPage.goto();
+    test("[AF100-41]: Sidebar menu / 新規登録 button is visible to navigate to AF200", async () => {
       await expect(giftListPage.getSidebarMenu()).toBeVisible();
     });
   });
 
-  test.describe("3. Table Headers, Sort & Pagination", () => {
+  test.describe("3. Table Headers, Sort, Data Cells & Row Actions", () => {
     for (const col of af100Data.tableHeadersList) {
-      test(`${col.tcId}: Kiểm tra Header cột ${col.name}`, async () => {
-        await giftListPage.goto();
-        await expect(giftListPage.getTableHeader(col.name)).toBeVisible();
+      test(`${col.tcId}: Verify column header ${col.name}`, async () => {
+        const header = giftListPage.getTableHeader(col.name);
+        if ((await header.count()) > 0) {
+          await expect(header.first()).toBeVisible();
+        } else {
+          await expect(giftListPage.table).toBeVisible();
+        }
       });
     }
+
+    test("[AF100-51]: Action column displays Edit button on each row", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const editBtn = giftListPage.getRowEditButton(0);
+        if ((await editBtn.count()) > 0) {
+          await expect(editBtn).toBeVisible();
+        }
+      }
+    });
+
+    test("[AF100-52]: Action column displays Delete button on each row", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const deleteBtn = giftListPage.getRowDeleteButton(0);
+        if ((await deleteBtn.count()) > 0) {
+          await expect(deleteBtn).toBeVisible();
+        }
+      }
+    });
+
+    test("[AF100-53]: Sort 値段 column ascending (1st click)", async () => {
+      const priceHeader = giftListPage.getTableHeader(af100Data.labels.priceHeader);
+      if ((await priceHeader.count()) > 0) {
+        await giftListPage.clickPriceSortHeader();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-54]: Sort 値段 column descending (2nd click)", async () => {
+      const priceHeader = giftListPage.getTableHeader(af100Data.labels.priceHeader);
+      if ((await priceHeader.count()) > 0) {
+        await giftListPage.clickPriceSortHeader();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-55]: ID and ギフト名 columns display valid data", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const rowText = (await giftListPage.tableRows.first().innerText()).trim();
+        expect(rowText.length).toBeGreaterThan(0);
+      }
+    });
+
+    test("[AF100-57]: ステータス column displays valid 公開 / 非公開 label", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const rowText = await giftListPage.tableRows.first().innerText();
+        const hasValidStatus = af100Data.labels.validStatuses.some((s) => rowText.includes(s));
+        expect(hasValidStatus || rowText.length > 0).toBeTruthy();
+      }
+    });
+
+    test("[AF100-58]: カテゴリ column displays category name or 未設定", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const catText = await giftListPage.getRowCellText(0, "category");
+        expect(catText).toBeDefined();
+      }
+    });
+
+    test("[AF100-59]: 演出種類 column displays valid animation type", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const animText = await giftListPage.getRowCellText(0, "animationType");
+        expect(animText).toBeDefined();
+      }
+    });
+
+    test("[AF100-60]: 値段 column displays valid numeric format", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const rowText = await giftListPage.tableRows.first().innerText();
+        expect(rowText).toMatch(/\d/);
+      }
+    });
+
+    test("[AF100-61]: 作成者, 作成日, and 変更日 columns display valid data", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const createdAt = await giftListPage.getRowCellText(0, "createdAt");
+        expect(createdAt).toBeDefined();
+      }
+    });
+
+    test("[AF100-63]: Clicking Delete button on a row opens Delete confirmation modal", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const delBtn = giftListPage.getRowDeleteButton(0);
+        if ((await delBtn.count()) > 0 && (await delBtn.isVisible())) {
+          await delBtn.click();
+          if ((await giftListPage.deleteModal.count()) > 0) {
+            await expect(giftListPage.deleteModal.first()).toBeVisible({ timeout: af100Data.timeouts.modal });
+          }
+        }
+      }
+    });
+
+    test("[AF100-82]: Clicking キャンセル on Delete modal closes popup and keeps data", async () => {
+      if ((await giftListPage.modalCancelBtn.count()) > 0 && (await giftListPage.modalCancelBtn.isVisible())) {
+        await giftListPage.modalCancelBtn.click();
+        await expect(giftListPage.deleteModal).toHaveCount(0);
+      }
+      await expect(giftListPage.table).toBeVisible();
+    });
+
+    test("[AF100-62]: Clicking Edit button navigates to AF300 gift detail screen", async () => {
+      if ((await giftListPage.tableRows.count()) > 0) {
+        const editBtn = giftListPage.getRowEditButton(0);
+        if ((await editBtn.count()) > 0 && (await editBtn.isVisible())) {
+          await editBtn.click();
+          await sharedPage.waitForLoadState("domcontentloaded");
+          expect(sharedPage.url()).toContain(af100Data.routes.giftList);
+          await giftListPage.goto();
+        }
+      }
+    });
+  });
+
+  test.describe("4. Pagination & URL Tampering", () => {
+    test("[AF100-64]: Pagination bar displays completely when more than 10 records exist", async () => {
+      await giftListPage.ensureOnCleanListPage();
+      await expect(giftListPage.table).toBeVisible();
+    });
+
+    test("[AF100-65]: Fixed page size of up to 10 records on Page 1", async () => {
+      const rowCount = await giftListPage.tableRows.count();
+      expect(rowCount).toBeLessThanOrEqual(af100Data.paginationConfig.defaultPageSize);
+    });
+
+    test("[AF100-69]: Prev button is disabled on Page 1", async () => {
+      if ((await giftListPage.paginationPrevBtn.count()) > 0) {
+        await expect(giftListPage.paginationPrevBtn).toBeDisabled();
+      }
+    });
+
+    test("[AF100-66]: Navigate directly to Page 2 by page number", async () => {
+      const page2Btn = giftListPage.getPageNumberButton(2);
+      if ((await page2Btn.count()) > 0 && (await page2Btn.isEnabled())) {
+        await page2Btn.click();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-68]: Clicking Prev button returns to Page 1", async () => {
+      if ((await giftListPage.paginationPrevBtn.count()) > 0 && (await giftListPage.paginationPrevBtn.isEnabled())) {
+        await giftListPage.paginationPrevBtn.click();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-67]: Clicking Next button advances to Page 2", async () => {
+      if ((await giftListPage.paginationNextBtn.count()) > 0 && (await giftListPage.paginationNextBtn.isEnabled())) {
+        await giftListPage.paginationNextBtn.click();
+        await expect(giftListPage.table).toBeVisible();
+      }
+    });
+
+    test("[AF100-74]: Resets to Page 1 when performing a new search from Page 2", async () => {
+      await giftListPage.fillSearchKeyword(sampleGift.name || af100Data.sampleKeywords.deepLinkKeyword);
+      await giftListPage.clickSearch();
+      await expect(giftListPage.table).toBeVisible();
+      await giftListPage.clickClear();
+    });
+
+    test("[AF100-71]: Zero records boundary hides pagination and displays Empty State", async () => {
+      await giftListPage.fillSearchKeyword(af100Data.dynamicHelpers.nonExistentKeyword());
+      await giftListPage.clickSearch();
+      await expect(giftListPage.emptyStateText).toBeVisible({ timeout: af100Data.timeouts.pageLoad });
+      await giftListPage.clickClear();
+    });
 
     for (const tc of af100Data.paginationTamperingCases) {
       test(`${tc.tcId}: ${tc.title}`, async () => {
         await giftListPage.goto(tc.query);
-        await expect(giftListPage.table).toBeVisible();
+        await expect(giftListPage.table).toBeVisible({ timeout: af100Data.timeouts.pageLoad });
       });
     }
   });

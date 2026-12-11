@@ -1,4 +1,11 @@
 import { af100Data } from "../test-data/af100Data.js";
+import {
+  SidebarComponent,
+  BreadcrumbComponent,
+  DataTableComponent,
+  PaginationComponent,
+  ConfirmModalComponent,
+} from "../components/index.js";
 
 /**
  * Page Object Model cho màn hình AF100 — Gift List (ギフト一覧)
@@ -7,8 +14,14 @@ import { af100Data } from "../test-data/af100Data.js";
 export class AF100Page {
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.tableComponent = new DataTableComponent(page, af100Data.selectors.columns);
+    this.paginationComponent = new PaginationComponent(page);
+    this.confirmModalComponent = new ConfirmModalComponent(page);
     this.sidebarMenu = page.locator(af100Data.selectors.sidebarMenu);
     this.breadcrumb = page.locator(af100Data.selectors.breadcrumb);
+    this.breadcrumbHome = page.locator(af100Data.selectors.breadcrumbHome).first();
     this.searchInput = page
       .getByPlaceholder(af100Data.placeholders.searchInput)
       .or(page.locator(af100Data.selectors.searchInput));
@@ -16,6 +29,8 @@ export class AF100Page {
     this.categoryDropdown = page.locator(af100Data.selectors.categoryDropdown);
     this.statusDropdown = page.locator(af100Data.selectors.statusDropdown);
     this.animationTypeDropdown = page.locator(af100Data.selectors.animationTypeDropdown);
+    this.comboboxes = page.locator(af100Data.selectors.comboboxes);
+    this.dropdownOptions = page.locator(af100Data.selectors.dropdownOptions);
     this.searchButton = page.getByRole("button", { name: af100Data.labels.btnSearch, exact: true });
     this.clearButton = page.getByRole("button", { name: af100Data.labels.btnClear, exact: true });
     this.createButton = page
@@ -23,6 +38,7 @@ export class AF100Page {
       .or(page.getByRole("link", { name: af100Data.labels.btnCreate, exact: true }));
     this.table = page.locator(af100Data.selectors.dataTable);
     this.tableRows = this.table.locator(af100Data.selectors.tableRows);
+    this.deleteModal = page.locator(af100Data.selectors.deleteModal);
     this.emptyStateText = page
       .getByText(af100Data.labels.emptyState)
       .or(page.locator(af100Data.selectors.emptyState));
@@ -37,28 +53,27 @@ export class AF100Page {
   }
 
   getSidebarMenu(menuName = af100Data.labels.sidebarParent) {
-    return this.page.getByRole("button", { name: menuName }).or(this.page.getByRole("link", { name: menuName }));
+    return this.sidebarComponent.getParentMenu(menuName);
   }
 
   getTableHeader(headerText) {
-    return this.table.locator(af100Data.selectors.tableHeaders).filter({ hasText: headerText });
+    return this.tableComponent.getHeader(headerText);
   }
 
   getTableCell(rowIndex, columnName) {
-    const colIndex = af100Data.selectors.columns[columnName];
-    return this.tableRows.nth(rowIndex).locator("td").nth(colIndex);
+    return this.tableComponent.getCell(rowIndex, columnName);
   }
 
   getRowEditButton(rowIndex = 0) {
-    return this.getTableCell(rowIndex, "actions").locator(af100Data.selectors.editButton);
+    return this.tableRows.nth(rowIndex).locator(af100Data.selectors.editButton).first();
   }
 
   getRowDeleteButton(rowIndex = 0) {
-    return this.getTableCell(rowIndex, "actions").locator(af100Data.selectors.deleteButton);
+    return this.tableRows.nth(rowIndex).locator(af100Data.selectors.deleteButton).first();
   }
 
   getPageNumberButton(pageNumber) {
-    return this.paginationContainer.getByRole("button", { name: String(pageNumber), exact: true });
+    return this.paginationComponent.getPageButton(pageNumber);
   }
 
   async goto(params = {}) {
@@ -66,8 +81,20 @@ export class AF100Page {
     await this.page.goto(url, { waitUntil: "domcontentloaded", timeout: af100Data.timeouts.pageLoad });
   }
 
+  async ensureOnCleanListPage() {
+    const currentUrl = this.page.url();
+    if (!currentUrl.endsWith(af100Data.routes.giftList)) {
+      await this.goto();
+    }
+    await this.table.waitFor({ state: "visible", timeout: af100Data.timeouts.pageLoad });
+  }
+
   async fillSearchKeyword(keyword) {
     await this.searchInput.fill(keyword);
+  }
+
+  async pressEnterInSearch() {
+    await this.searchInput.press("Enter");
   }
 
   async clickSearch() {
@@ -79,18 +106,41 @@ export class AF100Page {
   }
 
   async selectStatus(statusLabel) {
-    await this.statusDropdown.click();
+    const target = (await this.statusDropdown.count()) > 0
+      ? this.statusDropdown
+      : this.comboboxes.nth(af100Data.selectors.comboboxIndices.status);
+    await target.click();
     await this.page.getByRole("option", { name: statusLabel, exact: true }).click();
   }
 
   async selectCategory(categoryLabel) {
-    await this.categoryDropdown.click();
+    const target = (await this.categoryDropdown.count()) > 0
+      ? this.categoryDropdown
+      : this.comboboxes.first();
+    await target.click();
     await this.page.getByRole("option", { name: String(categoryLabel), exact: true }).click();
   }
 
   async selectAnimationType(animationLabel) {
-    await this.animationTypeDropdown.click();
+    const target = (await this.animationTypeDropdown.count()) > 0
+      ? this.animationTypeDropdown
+      : this.comboboxes.last();
+    await target.click();
     await this.page.getByRole("option", { name: animationLabel, exact: true }).click();
+  }
+
+  async closeOpenDropdown() {
+    await this.page.keyboard.press("Escape");
+  }
+
+  async clickPriceSortHeader() {
+    await this.getTableHeader(af100Data.labels.priceHeader).click();
+  }
+
+  async getRowCellText(rowIndex, columnName) {
+    const cell = this.getTableCell(rowIndex, columnName);
+    if ((await cell.count()) === 0) return "";
+    return (await cell.innerText()).trim();
   }
 
   async clickCreate() {

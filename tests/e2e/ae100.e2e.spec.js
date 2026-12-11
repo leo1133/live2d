@@ -4,7 +4,7 @@ import { ae100Data, userData } from "../../src/test-data/ae100Data.js";
 import { ENDPOINTS, getUiSessionFile } from "../../src/config/endpoint.js";
 import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 
-test.describe("E2E User List Suite: Kết hợp UI + API", () => {
+test.describe("E2E User List Suite: UI + API Integration", () => {
   let sharedPage;
   let userPage;
 
@@ -30,7 +30,7 @@ test.describe("E2E User List Suite: Kết hợp UI + API", () => {
     if (sharedPage) await sharedPage.close();
   });
 
-  test("TC_E2E_01: Kiểm tra tính đồng bộ tổng số lượng bản ghi (Total Count) giữa UI và API", async ({
+  test("TC_E2E_01: Verify Total Count sync between UI and API", async ({
     authenticatedRequest,
   }) => {
     const summaryText = await userPage.paginationSummary.innerText();

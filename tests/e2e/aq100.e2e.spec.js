@@ -75,7 +75,7 @@ test.describe.serial("E2E Gacha Management", () => {
     return actionResult;
   }
 
-  test("TC01: Đồng bộ Total Count & Table Rows (UI vs API)", async () => {
+  test("TC01: Sync Total Count & Table Rows (UI vs API)", async () => {
     await ensureGachaPage();
 
     const body = await fetchGachaApi();
@@ -92,7 +92,7 @@ test.describe.serial("E2E Gacha Management", () => {
     await expect(gachaPage.tableRows).toHaveCount(body.data.length);
   });
 
-  test("TC02: Đồng bộ dữ liệu từng hàng trong Table (UI vs API)", async () => {
+  test("TC02: Sync row-by-row Table data (UI vs API)", async () => {
     await ensureGachaPage();
 
     const body = await fetchGachaApi();
@@ -115,7 +115,7 @@ test.describe.serial("E2E Gacha Management", () => {
     }
   });
 
-  test("TC03: Tìm kiếm Keyword đồng bộ (UI vs API)", async () => {
+  test("TC03: Sync Keyword search (UI vs API)", async () => {
     await ensureGachaPage();
 
     const listBody = await fetchGachaApi();
@@ -136,7 +136,7 @@ test.describe.serial("E2E Gacha Management", () => {
     }
   });
 
-  test("TC04: Lọc Status đồng bộ (UI vs API)", async () => {
+  test("TC04: Sync Status filter (UI vs API)", async () => {
     await ensureGachaPage();
 
     await gachaPage.statusFilterDropdown.click();
@@ -154,7 +154,7 @@ test.describe.serial("E2E Gacha Management", () => {
     await expect(gachaPage.tableRows).toHaveCount(publicBody.data.length);
   });
 
-  test("TC05: Tìm kiếm No Data đồng bộ (UI vs API)", async () => {
+  test("TC05: Sync No Data search (UI vs API)", async () => {
     await ensureGachaPage();
 
     const invalidKeyword = apiGachaData.filterParams.keyword.invalid;
@@ -171,7 +171,7 @@ test.describe.serial("E2E Gacha Management", () => {
     ).toBeVisible();
   });
 
-  test("TC06: Clear Filter khôi phục dữ liệu đồng bộ (UI vs API)", async () => {
+  test("TC06: Clear Filter restores synced data (UI vs API)", async () => {
     await ensureGachaPage();
 
     await gachaPage.searchInput.fill(apiGachaData.filterParams.keyword.invalid);

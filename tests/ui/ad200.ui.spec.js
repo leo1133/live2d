@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AD200Page, AD200AgencyCreatePage } from "../../src/pages/AD200Page.js";
 import { ad200Data } from "../../src/test-data/ad200Data.js";
@@ -41,12 +42,12 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
   // I. COMMON & NAVIGATION
   // ==========================================
   test.describe("1. Common & Navigation Controls", () => {
-    test("[AD200-1][AD200-2] Kiểm tra hiển thị tiêu đề trang và URL khi truy cập", async () => {
+    test("[AD200-1][AD200-2] Verify page title and URL on access", async () => {
       await expect(sharedPage).toHaveURL(new RegExp(ad200Data.routes.create));
       await expect(createPage.pageTitle).toBeVisible();
     });
 
-    test("[AD200-4] Kiểm tra Screen Lifecycle khi F5 Reload trang", async () => {
+    test("[AD200-4] Verify Screen Lifecycle on F5 page reload", async () => {
       await createPage.nameInput.fill("Temporary Text");
       await sharedPage.reload({ waitUntil: "domcontentloaded" });
       await sharedPage.waitForLoadState("networkidle").catch(() => {});
@@ -54,7 +55,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
       await expect(createPage.nameInput).toBeVisible();
     });
 
-    test("[AD200-5][AD200-6] Kiểm tra hiển thị Breadcrumbs", async () => {
+    test("[AD200-5][AD200-6] Verify Breadcrumbs display", async () => {
       await expect(createPage.breadcrumb).toBeVisible();
     });
   });
@@ -63,7 +64,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
   // II. FORM LAYOUT & FIELD VALIDATIONS
   // ==========================================
   test.describe("2. Main Form Controls & Validation", () => {
-    test("[AD200-7] Kiểm tra hiển thị đầy đủ 6 trường dữ liệu và nhãn bắt buộc", async () => {
+    test("[AD200-7] Verify all 6 form fields and required labels are displayed", async () => {
       await expect(createPage.nameInput).toBeVisible();
       await expect(createPage.codeInput).toBeVisible();
       await expect(createPage.contactNameInput).toBeVisible();
@@ -73,17 +74,17 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 1. Trường 事務所名 (Name)
-    test.describe("Trường 事務所名 (Agency Name)", () => {
-      test("[AD200-8] Kiểm tra placeholder của ô nhập tên Agency", async () => {
+    test.describe("Field 事務所名 (Agency Name)", () => {
+      test("[AD200-8] Verify Agency Name input placeholder", async () => {
         await expect(createPage.nameInput).toHaveAttribute("placeholder", ad200Data.placeholders.name);
       });
 
-      test("[AD200-9][AD200-10] Nhập tên hợp lệ bằng chữ Kanji/Katakana và ký tự đặc biệt", async () => {
+      test("[AD200-9][AD200-10] Enter valid name with Kanji/Katakana and special characters", async () => {
         await createPage.nameInput.fill("テスト事務所 & Co. #1");
         await expect(createPage.nameInput).toHaveValue("テスト事務所 & Co. #1");
       });
 
-      test("[AD200-11][AD200-12] Kiểm tra giá trị biên Min 1 và Max 20 ký tự", async () => {
+      test("[AD200-11][AD200-12] Verify boundary values Min 1 and Max 20 characters", async () => {
         await createPage.nameInput.fill(ad200Data.boundaryCases.nameMin);
         await expect(createPage.nameInput).toHaveValue(ad200Data.boundaryCases.nameMin);
 
@@ -91,7 +92,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         await expect(createPage.nameInput).toHaveValue(ad200Data.boundaryCases.nameMax);
       });
 
-      test("[AD200-13] Kiểm tra khi nhập vượt quá 20 ký tự (21 ký tự)", async () => {
+      test("[AD200-13] Verify entering more than 20 characters (21 characters)", async () => {
         await createPage.nameInput.fill(ad200Data.boundaryCases.nameOver);
         const val = await createPage.nameInput.inputValue();
         if (val.length > 20) {
@@ -102,7 +103,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-14] Báo lỗi khi để trống trường 事務所名 và submit", async () => {
+      test("[AD200-14] Show error when submitting with empty 事務所名 field", async () => {
         await createPage.nameInput.fill("");
         await createPage.submit();
         await expect(createPage.nameError.or(createPage.toastNotification)).toContainText(ad200Data.messages.nameRequired);
@@ -110,13 +111,13 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 2. Trường 事務所ID (Code)
-    test.describe("Trường 事務所ID (Agency Code)", () => {
-      test("[AD200-17] Kiểm tra placeholder và text hướng dẫn định dạng ID", async () => {
+    test.describe("Field 事務所ID (Agency Code)", () => {
+      test("[AD200-17] Verify placeholder and ID format helper text", async () => {
         await expect(createPage.codeInput).toHaveAttribute("placeholder", ad200Data.placeholders.code);
         await expect(createPage.codeHint).toBeVisible();
       });
 
-      test("[AD200-18][AD200-19] Nhập ID hợp lệ và kiểm tra biên Min 3, Max 20 ký tự", async () => {
+      test("[AD200-18][AD200-19] Enter valid ID and verify Min 3, Max 20 character boundaries", async () => {
         await createPage.codeInput.fill(ad200Data.boundaryCases.codeMin);
         await expect(createPage.codeInput).toHaveValue(ad200Data.boundaryCases.codeMin);
 
@@ -124,13 +125,13 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         await expect(createPage.codeInput).toHaveValue(ad200Data.boundaryCases.codeMax);
       });
 
-      test("[AD200-20] Báo lỗi khi nhập ID ít hơn 3 ký tự (2 ký tự)", async () => {
+      test("[AD200-20] Show error when entering ID shorter than 3 characters (2 characters)", async () => {
         await createPage.codeInput.fill(ad200Data.boundaryCases.codeUnder);
         await createPage.submit();
         await expect(createPage.codeError.or(createPage.toastNotification)).toContainText(ad200Data.messages.tooShortCode);
       });
 
-      test("[AD200-22][AD200-23] Báo lỗi khi nhập ký tự đặc biệt hoặc chữ tiếng Nhật vào ô ID", async () => {
+      test("[AD200-22][AD200-23] Show error when entering special characters or Japanese text in ID field", async () => {
         for (const invalidCode of ad200Data.boundaryCases.invalidCodes) {
           await createPage.codeInput.fill(invalidCode);
           await createPage.submit();
@@ -138,7 +139,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-25] Báo lỗi khi để trống trường 事務所ID và submit", async () => {
+      test("[AD200-25] Show error when submitting with empty 事務所ID field", async () => {
         await createPage.codeInput.fill("");
         await createPage.submit();
         await expect(createPage.codeError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -146,12 +147,12 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 3. Trường 連絡先 オーナー名 (Contact Owner Name)
-    test.describe("Trường 連絡先 オーナー名 (Contact Owner Name)", () => {
-      test("[AD200-35] Kiểm tra placeholder ô nhập tên người đại diện", async () => {
+    test.describe("Field 連絡先 オーナー名 (Contact Owner Name)", () => {
+      test("[AD200-35] Verify Contact Owner Name input placeholder", async () => {
         await expect(createPage.contactNameInput).toHaveAttribute("placeholder", ad200Data.placeholders.contactName);
       });
 
-      test("[AD200-36][AD200-37] Nhập tên đại diện hợp lệ và kiểm tra biên Min 1, Max 20", async () => {
+      test("[AD200-36][AD200-37] Enter valid owner name and verify Min 1, Max 20 boundaries", async () => {
         await createPage.contactNameInput.fill(ad200Data.boundaryCases.contactNameMin);
         await expect(createPage.contactNameInput).toHaveValue(ad200Data.boundaryCases.contactNameMin);
 
@@ -159,7 +160,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         await expect(createPage.contactNameInput).toHaveValue(ad200Data.boundaryCases.contactNameMax);
       });
 
-      test("[AD200-40] Báo lỗi khi để trống trường 連絡先 オーナー名", async () => {
+      test("[AD200-40] Show error when 連絡先 オーナー名 field is empty", async () => {
         await createPage.contactNameInput.fill("");
         await createPage.submit();
         await expect(createPage.contactNameError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -167,12 +168,12 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 4. Trường 電話番号 (Phone)
-    test.describe("Trường 電話番号 (Phone Number)", () => {
-      test("[AD200-41] Kiểm tra placeholder ô nhập số điện thoại", async () => {
+    test.describe("Field 電話番号 (Phone Number)", () => {
+      test("[AD200-41] Verify Phone Number input placeholder", async () => {
         await expect(createPage.contactPhoneInput).toHaveAttribute("placeholder", ad200Data.placeholders.contactPhone);
       });
 
-      test("[AD200-42][AD200-43] Nhập số điện thoại hợp lệ và kiểm tra biên Min 5, Max 20 ký tự", async () => {
+      test("[AD200-42][AD200-43] Enter valid phone number and verify Min 5, Max 20 character boundaries", async () => {
         await createPage.contactPhoneInput.fill(ad200Data.boundaryCases.phoneMin);
         await expect(createPage.contactPhoneInput).toHaveValue(ad200Data.boundaryCases.phoneMin);
 
@@ -180,13 +181,13 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         await expect(createPage.contactPhoneInput).toHaveValue(ad200Data.boundaryCases.phoneMax);
       });
 
-      test("[AD200-44] Báo lỗi khi nhập số điện thoại ít hơn 5 ký tự", async () => {
+      test("[AD200-44] Show error when entering phone number shorter than 5 characters", async () => {
         await createPage.contactPhoneInput.fill(ad200Data.boundaryCases.phoneUnder);
         await createPage.submit();
         await expect(createPage.contactPhoneError.or(createPage.toastNotification)).toContainText(ad200Data.messages.tooShortPhone);
       });
 
-      test("[AD200-47] Báo lỗi khi nhập ký tự chữ cái vào trường số điện thoại", async () => {
+      test("[AD200-47] Show error when entering alphabetic characters in phone number field", async () => {
         await createPage.contactPhoneInput.fill("090-ABCD-1234");
         await createPage.submit();
         const hasError = await createPage.contactPhoneError.isVisible();
@@ -198,7 +199,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-49] Báo lỗi khi để trống trường 電話番号", async () => {
+      test("[AD200-49] Show error when 電話番号 field is empty", async () => {
         await createPage.contactPhoneInput.fill("");
         await createPage.submit();
         await expect(createPage.contactPhoneError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -206,17 +207,17 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 5. Trường メールアドレス (Email)
-    test.describe("Trường メールアドレス (Email Address)", () => {
-      test("[AD200-50] Kiểm tra placeholder ô nhập Email", async () => {
+    test.describe("Field メールアドレス (Email Address)", () => {
+      test("[AD200-50] Verify Email input placeholder", async () => {
         await expect(createPage.contactEmailInput).toHaveAttribute("placeholder", ad200Data.placeholders.contactEmail);
       });
 
-      test("[AD200-51] Nhập email đúng chuẩn CMR42", async () => {
+      test("[AD200-51] Enter valid email conforming to CMR42", async () => {
         await createPage.contactEmailInput.fill("valid_owner@example.jp");
         await expect(createPage.contactEmailInput).toHaveValue("valid_owner@example.jp");
       });
 
-      test("[AD200-54] Báo lỗi định dạng email không đúng chuẩn a@b.c", async () => {
+      test("[AD200-54] Show error for invalid email format not matching a@b.c", async () => {
         for (const invalidEmail of ad200Data.boundaryCases.invalidEmails) {
           await createPage.contactEmailInput.fill(invalidEmail);
           await createPage.submit();
@@ -224,7 +225,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-55] Báo lỗi khi để trống trường メールアドレス", async () => {
+      test("[AD200-55] Show error when メールアドレス field is empty", async () => {
         await createPage.contactEmailInput.fill("");
         await createPage.submit();
         await expect(createPage.contactEmailError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -236,7 +237,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
   // III. BUTTONS & FORM LIFECYCLE
   // ==========================================
   test.describe("3. Action Buttons & Confirmation Modal", () => {
-    test("[AD200-58][AD200-59] Nhấn [キャンセル] khi form có dữ liệu -> Hiện Modal MSG67 và hủy bỏ modal", async () => {
+    test("[AD200-58][AD200-59] Clicking [キャンセル] with form data shows MSG67 modal and cancels modal", async () => {
       await createPage.nameInput.fill("Dirty Form Agency");
       await createPage.cancelButton.click();
       await expect(createPage.cancelModal).toBeVisible();
@@ -246,21 +247,40 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
       await expect(createPage.nameInput).toHaveValue("Dirty Form Agency");
     });
 
-    test("[AD200-63] Kiểm tra chống double-click submit (Debounce)", async () => {
-      await createPage.fillForm({
-        name: "Test Double Click",
-        code: "testdouble01",
-        contactName: "Taro",
-        contactPhone: "09012345678",
-        contactEmail: "double@example.com",
-      });
+    test("[AD200-63] Verify double-click submit prevention (Debounce)", async ({ authenticatedRequest }) => {
+      const ts = Date.now();
+      const uniqueCode = `dbl${ts.toString().slice(-8)}`;
+      const uniqueName = `DblClick_${ts.toString().slice(-6)}`;
+      try {
+        await createPage.fillForm({
+          name: uniqueName,
+          code: uniqueCode,
+          contactName: "Taro",
+          contactPhone: "09012345678",
+          contactEmail: `double_${ts}@example.com`,
+        });
 
-      // Bấm nút Đăng ký liên tiếp 2 lần
-      await Promise.all([
-        createPage.submitButton.click(),
-        createPage.submitButton.click().catch(() => {}),
-      ]);
-      await expect(createPage.submitButton).toBeDefined();
+        // Bấm nút Đăng ký liên tiếp 2 lần
+        await Promise.all([
+          createPage.submitButton.click(),
+          createPage.submitButton.click().catch(() => {}),
+        ]);
+        await expect(createPage.submitButton).toBeDefined();
+      } finally {
+        // Thu dọn ngay nếu form đã gửi request tạo Agency tạm vào DB
+        const listRes = await authenticatedRequest
+          .post("/agency/", { data: { page: 1, items_per_page: 50, q: uniqueCode } })
+          .catch(() => null);
+        if (listRes && listRes.status() === HTTP_STATUS_CODE.OK) {
+          const listData = await listRes.json().catch(() => ({}));
+          const items = Array.isArray(listData?.data) ? listData.data : [];
+          for (const item of items) {
+            if (item?.id && (item.agency_code === uniqueCode || item.code === uniqueCode || item.name === uniqueName)) {
+              await authenticatedRequest.delete(`/agency/${item.id}/`).catch(() => {});
+            }
+          }
+        }
+      }
     });
   });
 });

@@ -41,22 +41,22 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
   // I. COMMON & NAVIGATION CONTROLS
   // ==========================================
   test.describe("1. Common & Navigation Controls", () => {
-    test("[AD302-1][AD302-3] Kiểm tra hiển thị tiêu đề và URL màn hình AD302", async () => {
+    test("[AD302-1][AD302-3] Verify AD302 screen title and URL", async () => {
       await expect(sharedPage).toHaveURL(new RegExp(`/agencies/detail/${ad302Data.sampleData.agencyId}`));
       await expect(liverPage.pageTitle).toBeVisible();
     });
 
-    test("[AD302-5] Kiểm tra Screen Lifecycle khi F5 Reload trang", async () => {
+    test("[AD302-5] Verify Screen Lifecycle on F5 page reload", async () => {
       await sharedPage.reload({ waitUntil: "domcontentloaded" });
       await expect(liverPage.pageTitle).toBeVisible();
       await expect(liverPage.table).toBeVisible();
     });
 
-    test("[AD302-7] Kiểm tra hiển thị Breadcrumbs", async () => {
+    test("[AD302-7] Verify Breadcrumbs display", async () => {
       await expect(liverPage.breadcrumb).toBeVisible();
     });
 
-    test("[AD302-9] Kiểm tra Tab ライバー一覧 được highlight active", async () => {
+    test("[AD302-9] Verify Tab ライバー一覧 is highlighted active", async () => {
       await expect(liverPage.tabLiverList).toBeVisible();
     });
   });
@@ -65,39 +65,39 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
   // II. SEARCH & FILTER CONTROLS
   // ==========================================
   test.describe("2. Search & Filter Controls", () => {
-    test("[AD302-10] Kiểm tra ô tìm kiếm hiển thị đúng placeholder", async () => {
+    test("[AD302-10] Verify search box displays correct placeholder", async () => {
       await expect(liverPage.searchInput).toHaveAttribute("placeholder", ad302Data.placeholders.searchInput);
     });
 
-    test("[AD302-11] Tìm kiếm streamer theo từ khóa tên", async () => {
+    test("[AD302-11] Search streamer by name keyword", async () => {
       await liverPage.search({ keyword: ad302Data.sampleData.searchKeywordName });
       await expect(liverPage.searchInput).toHaveValue(ad302Data.sampleData.searchKeywordName);
     });
 
-    test("[AD302-12] Tìm kiếm streamer theo User UID", async () => {
+    test("[AD302-12] Search streamer by User UID", async () => {
       await liverPage.search({ keyword: ad302Data.sampleData.searchKeywordUid });
       await expect(liverPage.searchInput).toHaveValue(ad302Data.sampleData.searchKeywordUid);
     });
 
-    test("[AD302-13] Tìm kiếm kích hoạt bằng phím Enter", async () => {
+    test("[AD302-13] Trigger search using Enter key", async () => {
       await liverPage.searchInput.fill("Sakura");
       await liverPage.searchInput.press("Enter");
       await expect(liverPage.table).toBeVisible();
     });
 
-    test("[AD302-14] Xóa nhanh từ khóa trong ô tìm kiếm", async () => {
+    test("[AD302-14] Quickly clear keyword in search box", async () => {
       await liverPage.searchInput.fill("TempText");
       await liverPage.searchInput.fill("");
       await expect(liverPage.searchInput).toHaveValue("");
     });
 
-    test("[AD302-15][AD302-16] Kiểm tra Pulldown trạng thái tài khoản User và danh sách option", async () => {
+    test("[AD302-15][AD302-16] Verify User account status pulldown and option list", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await expect(liverPage.statusDropdown).toBeVisible();
       }
     });
 
-    test("[AD302-17] Lọc streamer theo trạng thái tài khoản 利用中", async () => {
+    test("[AD302-17] Filter streamers by account status 利用中", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await liverPage.statusDropdown.selectOption("1");
         await liverPage.searchButton.click();
@@ -105,7 +105,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-18] Lọc streamer theo trạng thái tài khoản 停止中", async () => {
+    test("[AD302-18] Filter streamers by account status 停止中", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await liverPage.statusDropdown.selectOption("2");
         await liverPage.searchButton.click();
@@ -113,7 +113,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-19] Lọc streamer theo trạng thái tài khoản 退会済み", async () => {
+    test("[AD302-19] Filter streamers by account status 退会済み", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await liverPage.statusDropdown.selectOption("3");
         await liverPage.searchButton.click();
@@ -121,13 +121,13 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-20][AD302-21] Kiểm tra Pulldown trạng thái trực thuộc Agency", async () => {
+    test("[AD302-20][AD302-21] Verify Agency affiliation status pulldown", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await expect(liverPage.agencyStatusDropdown).toBeVisible();
       }
     });
 
-    test("[AD302-22] Lọc streamer theo trạng thái trực thuộc 所属済み", async () => {
+    test("[AD302-22] Filter streamers by affiliation status 所属済み", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("1");
         await liverPage.searchButton.click();
@@ -135,7 +135,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-23] Lọc streamer theo trạng thái 申請中 (Chờ duyệt gia nhập)", async () => {
+    test("[AD302-23] Filter streamers by status 申請中 (Pending Join Approval)", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("3");
         await liverPage.searchButton.click();
@@ -143,7 +143,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-24] Lọc streamer theo trạng thái 退所申請中 (Chờ duyệt rời)", async () => {
+    test("[AD302-24] Filter streamers by status 退所申請中 (Pending Leave Approval)", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("5");
         await liverPage.searchButton.click();
@@ -151,7 +151,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-25] Lọc streamer theo trạng thái 退所済み", async () => {
+    test("[AD302-25] Filter streamers by status 退所済み", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("6");
         await liverPage.searchButton.click();
@@ -159,7 +159,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-28][AD302-29] Nhấn nút [クリア] -> Xóa toàn bộ từ khóa và reset bộ lọc", async () => {
+    test("[AD302-28][AD302-29] Clicking [クリア] clears all keywords and resets filters", async () => {
       await liverPage.searchInput.fill("TestClear");
       await liverPage.clear();
       await expect(liverPage.searchInput).toHaveValue("");
@@ -170,15 +170,15 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
   // III. TABLE & COLUMNS EXPANSION
   // ==========================================
   test.describe("3. Data Table & Columns Expansion", () => {
-    test("[AD302-30] Bảng dữ liệu Liver hiển thị", async () => {
+    test("[AD302-30] Liver data table is displayed", async () => {
       await expect(liverPage.table).toBeVisible();
     });
 
-    test("[AD302-31] Kiểm tra các cột dữ liệu chính trong bảng", async () => {
+    test("[AD302-31] Verify main data columns in table", async () => {
       await expect(liverPage.table.locator("thead")).toBeVisible();
     });
 
-    test("[AD302-34][AD302-35] Kiểm tra nút mở rộng/thu gọn nhóm cột nâng cao [»] / [«]", async () => {
+    test("[AD302-34][AD302-35] Verify expand/collapse button for advanced column group [»] / [«]", async () => {
       if (await liverPage.toggleColumnsButton.isVisible()) {
         await liverPage.toggleColumns();
         await expect(liverPage.table).toBeVisible();
@@ -186,13 +186,13 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-37] Kiểm tra hiển thị thanh phân trang bảng dữ liệu", async () => {
+    test("[AD302-37] Verify data table pagination bar display", async () => {
       if (await liverPage.paginationContainer.isVisible()) {
         await expect(liverPage.paginationContainer).toBeVisible();
       }
     });
 
-    test("[AD302-39] Kiểm tra các nút chuyển trang Next / Prev", async () => {
+    test("[AD302-39] Verify Next / Prev pagination buttons", async () => {
       if (await liverPage.nextPageButton.isVisible()) {
         await expect(liverPage.nextPageButton).toBeEnabled();
       }
@@ -203,13 +203,13 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
   // IV. APPROVAL ACTIONS
   // ==========================================
   test.describe("4. Streamer Join/Leave Approval Actions", () => {
-    test("[AD302-50] Nút phê duyệt gia nhập hiển thị khi có yêu cầu", async () => {
+    test("[AD302-50] Approve join button is visible when request exists", async () => {
       if (await liverPage.approveButton.first().isVisible()) {
         await expect(liverPage.approveButton.first()).toBeVisible();
       }
     });
 
-    test("[AD302-51] Nút từ chối phê duyệt hiển thị khi có yêu cầu", async () => {
+    test("[AD302-51] Reject approval button is visible when request exists", async () => {
       if (await liverPage.rejectButton.first().isVisible()) {
         await expect(liverPage.rejectButton.first()).toBeVisible();
       }

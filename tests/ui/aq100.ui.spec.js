@@ -46,24 +46,24 @@ test.describe.serial("UI Gacha Management", () => {
 
   // ==================== 1. Sidebar & Breadcrumb ====================
   test.describe("1. Sidebar & Breadcrumb", () => {
-    test(`${padTc()}: Hiển thị Sidebar menu`, async () => {
+    test(`${padTc()}: Display Sidebar menu`, async () => {
       await gachaPage.navigateToGachaList();
       await expect(gachaPage.toggleSidebarButton).toBeVisible();
       await expect(gachaPage.gachaListLink).toBeVisible();
     });
 
-    test(`${padTc()}: Điều hướng tới trang Gacha`, async () => {
+    test(`${padTc()}: Navigate to Gacha page`, async () => {
       await expect(sharedPage).toHaveURL(new RegExp(gachaData.url));
       await expect(gachaPage.pageHeading).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị Breadcrumb`, async () => {
+    test(`${padTc()}: Display Breadcrumb`, async () => {
       await expect(gachaPage.breadcrumbNav).toContainText(
         gachaData.labels.pageHeading,
       );
     });
 
-    test(`${padTc()}: Click Breadcrumb Home về Dashboard`, async () => {
+    test(`${padTc()}: Click Home Breadcrumb to return to Dashboard`, async () => {
       await Promise.all([
         sharedPage.waitForURL(/\/$/, { waitUntil: "domcontentloaded" }),
         gachaPage.clickBreadcrumbHome(),
@@ -79,7 +79,7 @@ test.describe.serial("UI Gacha Management", () => {
       await ensureGachaPage();
     });
 
-    test(`${padTc()}: Hiển thị search box`, async () => {
+    test(`${padTc()}: Display search box`, async () => {
       await expect(gachaPage.searchInput).toBeVisible();
       await expect(gachaPage.searchInput).toHaveAttribute(
         "placeholder",
@@ -88,13 +88,13 @@ test.describe.serial("UI Gacha Management", () => {
     });
 
     for (const t of gachaData.searchTestCases) {
-      test(`${padTc()}: Nhập ${t.type}`, async () => {
+      test(`${padTc()}: Input ${t.type}`, async () => {
         await gachaPage.searchInput.fill(t.val);
         await expect(gachaPage.searchInput).toHaveValue(t.val);
       });
     }
 
-    test(`${padTc()}: Xóa dữ liệu search box`, async () => {
+    test(`${padTc()}: Clear search box input`, async () => {
       await gachaPage.searchInput.fill(gachaData.testInputs.textToDelete);
       await gachaPage.searchInput.clear();
       await expect(gachaPage.searchInput).toBeEmpty();
@@ -111,7 +111,7 @@ test.describe.serial("UI Gacha Management", () => {
       await ensureGachaPage();
     });
 
-    test(`${padTc()}: Giá trị mặc định là "${gachaData.filterOptions.status[0]}"`, async () => {
+    test(`${padTc()}: Default value is "${gachaData.filterOptions.status[0]}"`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await expect(statusDropdown).toBeVisible();
       await expect(statusDropdown).toHaveText(
@@ -119,7 +119,7 @@ test.describe.serial("UI Gacha Management", () => {
       );
     });
 
-    test(`${padTc()}: Chọn "${gachaData.filterOptions.status[1]}"`, async () => {
+    test(`${padTc()}: Select "${gachaData.filterOptions.status[1]}"`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
       await sharedPage.waitForTimeout(300);
@@ -132,7 +132,7 @@ test.describe.serial("UI Gacha Management", () => {
       );
     });
 
-    test(`${padTc()}: Chọn "${gachaData.filterOptions.status[2]}"`, async () => {
+    test(`${padTc()}: Select "${gachaData.filterOptions.status[2]}"`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
       await sharedPage.waitForTimeout(300);
@@ -147,7 +147,7 @@ test.describe.serial("UI Gacha Management", () => {
   });
 
   // ==================== 4. Button Tìm kiếm ====================
-  test.describe("4. Button Tìm kiếm (検索)", () => {
+  test.describe("4. Search Button (検索)", () => {
     test.beforeEach(async () => {
       await ensureGachaPage();
     });
@@ -156,7 +156,7 @@ test.describe.serial("UI Gacha Management", () => {
       await gachaPage.clearFilters();
     });
 
-    test(`${padTc()}: Kiểm tra khi di chuyển con trỏ chuột vào button`, async () => {
+    test(`${padTc()}: Verify hover state on button`, async () => {
       await gachaPage.searchButton.hover();
       await expect(gachaPage.searchButton).toBeVisible();
       const cursor = await gachaPage.searchButton.evaluate(
@@ -165,18 +165,18 @@ test.describe.serial("UI Gacha Management", () => {
       expect(cursor).toBe("pointer");
     });
 
-    test(`${padTc()}: Kiểm tra trạng thái button`, async () => {
+    test(`${padTc()}: Verify button state`, async () => {
       await expect(gachaPage.searchButton).toBeVisible();
       await expect(gachaPage.searchButton).toBeEnabled();
     });
 
-    test(`${padTc()}: Kiểm tra khi không nhập dữ liệu`, async () => {
+    test(`${padTc()}: Verify search with empty input`, async () => {
       await gachaPage.clearFilters();
       await gachaPage.searchButton.click();
       await expect(gachaPage.tableRows.first()).toBeVisible();
     });
 
-    test(`${padTc()}: Kiểm tra khi nhập gần đúng tên model`, async () => {
+    test(`${padTc()}: Verify search with partial model name`, async () => {
       const firstRowName = await gachaPage.getCellText(
         0,
         gachaData.columnIndices.modelName,
@@ -191,7 +191,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra khi nhập chính xác tên model`, async () => {
+    test(`${padTc()}: Verify search with exact model name`, async () => {
       const firstRowName = await gachaPage.getCellText(
         0,
         gachaData.columnIndices.modelName,
@@ -207,14 +207,14 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra khi nhập tên model không tồn tại trên DB`, async () => {
+    test(`${padTc()}: Verify search with non-existent model name`, async () => {
       await gachaPage.searchModel(gachaData.testInputs.invalidModelName);
       await expect(
         sharedPage.getByText(gachaData.labels.noDataMessage),
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Kiểm tra khi chọn status = 全て`, async () => {
+    test(`${padTc()}: Verify search with status = 全て`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
       await sharedPage.waitForTimeout(300);
@@ -226,7 +226,7 @@ test.describe.serial("UI Gacha Management", () => {
       await expect(gachaPage.tableRows.first()).toBeVisible();
     });
 
-    test(`${padTc()}: Kiểm tra khi chọn status = 公開`, async () => {
+    test(`${padTc()}: Verify search with status = 公開`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
       await sharedPage.waitForTimeout(300);
@@ -247,7 +247,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra khi chọn status = 非公開`, async () => {
+    test(`${padTc()}: Verify search with status = 非公開`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
       await sharedPage.waitForTimeout(300);
@@ -268,7 +268,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra khi kết hợp với status`, async () => {
+    test(`${padTc()}: Verify combined search with status`, async () => {
       await gachaPage.searchInput.fill(gachaData.testInputs.invalidModelName);
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
@@ -290,7 +290,7 @@ test.describe.serial("UI Gacha Management", () => {
       await ensureGachaPage();
     });
 
-    test(`${padTc()}: Xóa dữ liệu search về mặc định`, async () => {
+    test(`${padTc()}: Reset search filters to default`, async () => {
       await gachaPage.searchInput.fill(gachaData.testInputs.textToDelete);
       await gachaPage.clearFilters();
       await expect(gachaPage.searchInput).toBeEmpty();
@@ -303,40 +303,40 @@ test.describe.serial("UI Gacha Management", () => {
       await ensureGachaPage();
     });
 
-    test(`${padTc()}: Hiển thị cột ID`, async () => {
+    test(`${padTc()}: Display ID column`, async () => {
       await gachaPage.searchButton.click();
       await expect(
         sharedPage.getByText(gachaData.labels.idColumn, { exact: true }),
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị cột モデル名`, async () => {
+    test(`${padTc()}: Display モデル名 column`, async () => {
       await gachaPage.searchButton.click();
       await expect(
         sharedPage.getByText(gachaData.labels.modelNameColumn, { exact: true }),
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị cột ステータス`, async () => {
+    test(`${padTc()}: Display ステータス column`, async () => {
       await gachaPage.searchButton.click();
       await expect(gachaPage.columnStatus).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị cột ${gachaData.labels.limitedColumn}`, async () => {
+    test(`${padTc()}: Display ${gachaData.labels.limitedColumn} column`, async () => {
       await gachaPage.searchButton.click();
       await expect(
         sharedPage.getByText(gachaData.labels.limitedColumn, { exact: true }),
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị cột ${gachaData.labels.normalColumn}`, async () => {
+    test(`${padTc()}: Display ${gachaData.labels.normalColumn} column`, async () => {
       await gachaPage.searchButton.click();
       await expect(
         sharedPage.getByText(gachaData.labels.normalColumn, { exact: true }),
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị icon Edit tại cột ${gachaData.labels.limitedColumn} và ${gachaData.labels.normalColumn}`, async () => {
+    test(`${padTc()}: Display Edit icon in ${gachaData.labels.limitedColumn} and ${gachaData.labels.normalColumn} columns`, async () => {
       await gachaPage.searchButton.click();
       if ((await gachaPage.tableRows.count()) > 0) {
         const firstRow = gachaPage.tableRows.first();
@@ -360,7 +360,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Click icon Edit cột ${gachaData.labels.limitedColumn} - mở màn hình chỉnh sửa`, async () => {
+    test(`${padTc()}: Click Edit icon in ${gachaData.labels.limitedColumn} column to open edit screen`, async () => {
       await gachaPage.searchButton.click();
       const rows = gachaPage.tableRows;
       const count = await rows.count();
@@ -392,7 +392,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Click icon Edit cột ${gachaData.labels.normalColumn} - mở màn hình chỉnh sửa`, async () => {
+    test(`${padTc()}: Click Edit icon in ${gachaData.labels.normalColumn} column to open edit screen`, async () => {
       await gachaPage.searchButton.click();
       const rows = gachaPage.tableRows;
       const count = await rows.count();
@@ -426,7 +426,7 @@ test.describe.serial("UI Gacha Management", () => {
   });
 
   // ==================== 7. Phân trang (Pagination) ====================
-  test.describe("7. Phân trang (Pagination)", () => {
+  test.describe("7. Pagination", () => {
     const pageSize = gachaData.pagination.defaultPageSize || 10;
 
     test.beforeEach(async () => {
@@ -438,7 +438,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra hiển thị thông tin phân trang (Pagination Summary)`, async () => {
+    test(`${padTc()}: Verify Pagination Summary display`, async () => {
       const summary = gachaPage.paginationSummary;
       await expect(summary).toBeVisible();
 
@@ -457,12 +457,12 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra số lượng bản ghi hiển thị trên 1 trang mặc định (<= ${pageSize})`, async () => {
+    test(`${padTc()}: Verify default records per page (<= ${pageSize})`, async () => {
       const rowsCount = await gachaPage.tableRows.count();
       expect(rowsCount).toBeLessThanOrEqual(pageSize);
     });
 
-    test(`${padTc()}: Chuyển sang trang tiếp theo (Next Page)`, async () => {
+    test(`${padTc()}: Navigate to Next Page`, async () => {
       const summaryText = await gachaPage.paginationSummary.innerText();
       const match = summaryText.match(gachaData.pagination.summaryRegex);
 
@@ -487,7 +487,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Chuyển về trang trước đó (Previous Page)`, async () => {
+    test(`${padTc()}: Navigate to Previous Page`, async () => {
       const summaryText = await gachaPage.paginationSummary.innerText();
       const match = summaryText.match(gachaData.pagination.summaryRegex);
 
@@ -514,7 +514,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Chuyển đến trang cuối cùng (Last Page)`, async () => {
+    test(`${padTc()}: Navigate to Last Page`, async () => {
       const summaryText = await gachaPage.paginationSummary.innerText();
       const match = summaryText.match(gachaData.pagination.summaryRegex);
 
@@ -536,7 +536,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Chuyển về trang đầu tiên (First Page)`, async () => {
+    test(`${padTc()}: Navigate to First Page`, async () => {
       const summaryText = await gachaPage.paginationSummary.innerText();
       const match = summaryText.match(gachaData.pagination.summaryRegex);
 
@@ -563,7 +563,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra tính logic giữa Tổng số bản ghi (全 X 件) và số lượng nút số trang`, async () => {
+    test(`${padTc()}: Verify consistency between Total records (全 X 件) and page number buttons`, async () => {
       const summaryText = await gachaPage.paginationSummary.innerText();
       const match = summaryText.match(gachaData.pagination.summaryRegex);
 
@@ -587,7 +587,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra Tổng số bản ghi cập nhật chính xác khi Tìm kiếm theo Keyword`, async () => {
+    test(`${padTc()}: Verify Total records updates accurately when searching by Keyword`, async () => {
       const firstRowName = await gachaPage.getCellText(
         0,
         gachaData.columnIndices.modelName,
@@ -613,7 +613,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Kiểm tra Tổng số bản ghi khôi phục lại ban đầu khi Clear Filters`, async () => {
+    test(`${padTc()}: Verify Total records restores to initial count when clearing filters`, async () => {
       // 1. Lấy tổng số bản ghi ban đầu
       const initialSummaryText = await gachaPage.paginationSummary.innerText();
       const initialMatch = initialSummaryText.match(
