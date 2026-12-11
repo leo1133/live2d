@@ -1,3 +1,4 @@
+import { SidebarComponent, BreadcrumbComponent, ConfirmModalComponent, ToastComponent } from "../components/index.js";
 import { ad301Data } from "../test-data/ad301Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
 
@@ -14,6 +15,10 @@ export class AD301Page {
    */
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.confirmModalComponent = new ConfirmModalComponent(page);
+    this.toastComponent = new ToastComponent(page);
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad301Data.selectors)
     this.breadcrumb = page
@@ -107,7 +112,7 @@ export class AD301Page {
 
   // Parameterized Locators
   getSidebarMenu(menuName = ad301Data.labels.sidebarMenu) {
-    return this.page.getByRole("button", { name: menuName });
+    return this.sidebarComponent.getParentMenu(menuName = ad301Data.labels.sidebarMenu);
   }
 
   getSidebarSubmenu(submenuName) {

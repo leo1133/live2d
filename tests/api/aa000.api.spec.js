@@ -1,65 +1,94 @@
-import { test, expect } from '../../src/fixtures/baseTest.js';
-import { aa000Data, loginData, invalidContentTypePayloads, missingFieldCases, invalidValueCases, headerTestCases } from '../../src/test-data/aa000Data.js';
-import { generateRandomString, generateRandomEmail, generateOtherMethodNotChoose } from '../../src/utils/helpers.js';
-import { METHODS, HTTP_STATUS_CODE } from '../../src/utils/constants.js';
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
+import { test, expect } from "../../src/fixtures/baseTest.js";
+import {
+  loginData,
+  invalidContentTypePayloads,
+  missingFieldCases,
+  invalidValueCases,
+  headerTestCases,
+} from "../../src/test-data/aa000Data.js";
+import {
+  generateRandomString,
+  generateRandomEmail,
+  generateOtherMethodNotChoose,
+} from "../../src/utils/helpers.js";
+import { METHODS } from "../../src/utils/constants.js";
 
 /**
  * API LOGIN SUITE
  * Case 14 - 44: Chỉ gọi HTTP requests, không mở browser
  * Không cần loginPage
  */
-test.describe('API Login Suite: Kiểm tra Server & Security', () => {
+test.describe("API Login Suite: Server & Security Checks", () => {
   // Chạy tuần tự để chống rate-limit (HTTP 429) do cơ chế bảo vệ của endpoint Login
-  test.describe.configure({ mode: 'serial' });
+  test.describe.configure({ mode: "serial" });
 
   test.beforeEach(async () => {
     test.setTimeout(60000);
     await new Promise((r) => setTimeout(r, 600));
   });
 
-  test('Case 19: Login thành công với credentials hợp lệ', async ({ authAPI }) => {
+  test("Case 19: Login succeeds with valid credentials", async ({
+    authAPI,
+  }) => {
     const response = await authAPI.login(loginData.apiCredentials);
-    const { status, contentType, body: expectedBody } = loginData.expectedResponses.success;
+    const {
+      status,
+      contentType,
+      body: expectedBody,
+    } = loginData.expectedResponses.success;
 
     expect(response.status()).toBe(status);
-    expect(response.headers()['content-type']).toContain(contentType);
+    expect(response.headers()["content-type"]).toContain(contentType);
 
     const body = await response.json();
     expect(body.access_token).toBeDefined();
     expect(typeof body.access_token).toBe(expectedBody.access_token);
-    expect(body.access_token).not.toBe('');
+    expect(body.access_token).not.toBe("");
 
     expect(body.refresh_token).toBeDefined();
     expect(typeof body.refresh_token).toBe(expectedBody.refresh_token);
 
     expect(body.firebase_access_token).toBeDefined();
-    expect(typeof body.firebase_access_token).toBe(expectedBody.firebase_access_token);
+    expect(typeof body.firebase_access_token).toBe(
+      expectedBody.firebase_access_token,
+    );
 
     expect(typeof body.is_agency).toBe(expectedBody.is_agency);
     expect(body.is_agency).toBe(false);
   });
 
-  test('Case 20: Login thất bại với sai password', async ({ authAPI }) => {
+  test("Case 20: Login fails with wrong password", async ({ authAPI }) => {
     const response = await authAPI.login({
       ...loginData.apiCredentials,
       password: generateRandomString(10, true, true),
     });
-    const { status, contentType, body: expectedBody } = loginData.expectedResponses.unauthorized;
+    const {
+      status,
+      contentType,
+      body: expectedBody,
+    } = loginData.expectedResponses.unauthorized;
     expect(response.status()).toBe(status);
-    expect(response.headers()['content-type']).toContain(contentType);
+    expect(response.headers()["content-type"]).toContain(contentType);
 
     const body = await response.json();
     expect(body).toEqual(expectedBody);
   });
 
-  test('Case 21: Login thất bại với sai tài khoản (email)', async ({ authAPI }) => {
+  test("Case 21: Login fails with wrong account (email)", async ({
+    authAPI,
+  }) => {
     const response = await authAPI.login({
       ...loginData.apiCredentials,
       email_user_id: generateRandomEmail(true),
     });
-    const { status, contentType, body: expectedBody } = loginData.expectedResponses.unauthorized;
+    const {
+      status,
+      contentType,
+      body: expectedBody,
+    } = loginData.expectedResponses.unauthorized;
     expect(response.status()).toBe(status);
-    expect(response.headers()['content-type']).toContain(contentType);
+    expect(response.headers()["content-type"]).toContain(contentType);
 
     const body = await response.json();
     expect(body).toEqual(expectedBody);
@@ -68,12 +97,18 @@ test.describe('API Login Suite: Kiểm tra Server & Security', () => {
   const invalidMethods = generateOtherMethodNotChoose(METHODS.POST);
 
   invalidMethods.forEach((method, index) => {
-    test(`Case ${22 + index}: Login từ chối phương thức ${method}`, async ({ authAPI }) => {
+    test(`Case ${22 + index}: Login rejects ${method} method`, async ({
+      authAPI,
+    }) => {
       const response = await authAPI.loginWithMethod(method);
-      const { status, contentType, body: expectedBody } = loginData.expectedResponses.invalidMethod;
+      const {
+        status,
+        contentType,
+        body: expectedBody,
+      } = loginData.expectedResponses.invalidMethod;
 
       expect(response.status()).toBe(status);
-      expect(response.headers()['content-type']).toContain(contentType);
+      expect(response.headers()["content-type"]).toContain(contentType);
 
       const body = await response.json();
       expect(body.detail).toBe(expectedBody.detail);
@@ -81,25 +116,30 @@ test.describe('API Login Suite: Kiểm tra Server & Security', () => {
   });
 
   invalidContentTypePayloads.forEach(({ type, payload }, index) => {
-    test(`Case ${26 + index}: Login thất bại - Sai Content-Type: ${type}`, async ({ authAPI }) => {
-      const response = await authAPI.login(payload, { 'Content-Type': type });
-      const { status, contentType } = loginData.expectedResponses.invalidBodyFormat;
+    test(`Case ${26 + index}: Login fails - Invalid Content-Type: ${type}`, async ({
+      authAPI,
+    }) => {
+      const response = await authAPI.login(payload, { "Content-Type": type });
+      const { status, contentType } =
+        loginData.expectedResponses.invalidBodyFormat;
 
-      if (type === 'application/xml') {
+      if (type === "application/xml") {
         expect([status, 403]).toContain(response.status());
-        if (response.status() === 403) return;
+        if (response.status() === HTTP_STATUS_CODE.FORBIDDEN) return;
       } else {
         expect(response.status()).toBe(status);
       }
 
-      expect(response.headers()['content-type']).toContain(contentType);
+      expect(response.headers()["content-type"]).toContain(contentType);
 
       const body = await response.json();
-      expect(body).toHaveProperty('detail');
+      expect(body).toHaveProperty("detail");
     });
   });
 
-  test('Case 29: Login thất bại khi thiếu tất cả fields', async ({ authAPI }) => {
+  test("Case 29: Login fails when all fields are missing", async ({
+    authAPI,
+  }) => {
     const response = await authAPI.login({});
     const { status, detail } = loginData.expectedResponses.missingAllFields;
 
@@ -110,24 +150,27 @@ test.describe('API Login Suite: Kiểm tra Server & Security', () => {
       expect.arrayContaining([
         expect.objectContaining(detail[0]),
         expect.objectContaining(detail[1]),
-      ])
+      ]),
     );
   });
 
-  missingFieldCases.forEach(({ field, title, expectedStatus, isOptional }, index) => {
-    test(`Case ${30 + index}: ${title}`, async ({ authAPI }) => {
-      const { [field]: omitted, ...payloadWithoutField } = loginData.apiCredentials;
-      const response = await authAPI.login(payloadWithoutField);
+  missingFieldCases.forEach(
+    ({ field, title, expectedStatus, isOptional }, index) => {
+      test(`Case ${30 + index}: ${title}`, async ({ authAPI }) => {
+        const { [field]: omitted, ...payloadWithoutField } =
+          loginData.apiCredentials;
+        const response = await authAPI.login(payloadWithoutField);
 
-      expect(response.status()).toBe(expectedStatus);
+        expect(response.status()).toBe(expectedStatus);
 
-      if (!isOptional) {
-        await expect(response.json()).resolves.toMatchObject({
-          detail: [{ type: 'missing', loc: ['body', field] }],
-        });
-      }
-    });
-  });
+        if (!isOptional) {
+          await expect(response.json()).resolves.toMatchObject({
+            detail: [{ type: "missing", loc: ["body", field] }],
+          });
+        }
+      });
+    },
+  );
 
   invalidValueCases.forEach(({ title, override, expectedStatus }, index) => {
     test(`Case ${33 + index}: ${title}`, async ({ authAPI }) => {
@@ -144,7 +187,6 @@ test.describe('API Login Suite: Kiểm tra Server & Security', () => {
       expect(response.status()).toBe(expectedStatus);
     });
   });
-
 });
 
 test.describe("Database Verification (API vs DB) - AA000", () => {
@@ -155,12 +197,14 @@ test.describe("Database Verification (API vs DB) - AA000", () => {
     isDbAvailable = await DBHelper.isConnected();
   });
 
-  test("TC_DB01: Tài khoản Admin đăng nhập tồn tại hợp lệ và active trong bảng users", async ({ db }) => {
+  test("TC_DB01: Admin login account exists, is valid, and active in users table", async ({
+    db,
+  }) => {
     test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
     const email = loginData.apiCredentials.email;
     const res = await db.query(
       "SELECT id, email, is_superuser, status, is_deleted FROM users WHERE email = $1 AND is_deleted = false",
-      [email]
+      [email],
     );
     expect(res.rows.length).toBe(1);
     expect(res.rows[0].email).toBe(email);

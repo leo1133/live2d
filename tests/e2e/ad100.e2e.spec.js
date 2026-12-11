@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AD100Page, AD100AgencyListPage } from "../../src/pages/AD100Page.js";
 import { AD100API, AD100AgencyAPI } from "../../src/api/AD100API.js";
@@ -15,7 +16,7 @@ test.describe("E2E AD100: Triple-Layer Data Consistency (UI <-> API)", () => {
   });
 
   // @tc: [AD100-E2E-01]
-  test("TC_E2E_01: Đối chiếu tính nhất quán dữ liệu danh sách Agency giữa API Backend và Giao diện UI", async ({
+  test("TC_E2E_01: Reconcile Agency list data consistency between Backend API and UI", async ({
     page,
     authenticatedRequest,
   }) => {
@@ -26,7 +27,7 @@ test.describe("E2E AD100: Triple-Layer Data Consistency (UI <-> API)", () => {
       payload: { page: 1, items_per_page: 10 },
     });
 
-    expect(apiResponse.status()).toBe(200);
+    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.OK);
     const apiData = await apiResponse.json();
 
     // 2. Mở màn hình danh sách AD100 trên UI
@@ -61,7 +62,7 @@ test.describe("E2E AD100: Triple-Layer Data Consistency (UI <-> API)", () => {
   });
 
   // @tc: [AD100-E2E-02]
-  test("TC_E2E_02: Tìm kiếm từ khóa trên UI kích hoạt đúng tham số payload lên API", async ({
+  test("TC_E2E_02: Keyword search on UI triggers matching API payload parameters", async ({
     page,
   }) => {
     await agencyPage.goto();

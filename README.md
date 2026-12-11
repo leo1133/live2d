@@ -71,12 +71,15 @@ live2d/
 ├── src/                              # Framework Core & Page Objects
 │   ├── api/                          # [API Object Model] Xử lý gọi API HTTP
 │   │   └── <ScreenCode>API.js        # Ví dụ: AA000API.js, AD100API.js
+│   ├── components/                   # [Reusable Components] Thành phần UI dùng chung
+│   │   └── SidebarComponent.js       # Điều hướng Sidebar động (Parameterized Locators)
 │   ├── pages/                        # [Page Object Model] Chứa selector & hành động UI
 │   │   └── <ScreenCode>Page.js       # Ví dụ: AA000Page.js, AD100Page.js
-│   ├── fixtures/                     # Custom test fixtures (tự động inject auth, page, db)
+│   ├── fixtures/                     # Custom test fixtures (tự động inject auth, sidebar, page, db)
 │   │   └── baseTest.js
 │   ├── test-data/                    # Dữ liệu kiểm thử
 │   │   ├── <screenCode>Data.js       # Dữ liệu tĩnh, payload mẫu, selector config
+│   │   ├── menuData.js               # Cấu hình Data-Driven cho Sidebar Menu (MENU_ITEMS)
 │   │   └── csv/                      # File CSV phục vụ Data-Driven Testing (nếu có)
 │   └── utils/                        # Thư viện dùng chung: dataDiscovery.js, db.helper.js, csvHelper.js, constants.js
 │
@@ -140,13 +143,14 @@ ENV=dev npx playwright test tests/ui/ad100.ui.spec.js --debug
 
 Khi bạn được phân công viết test cho một màn hình mới (ví dụ có mã `XX999`):
 
-### Bước 1: Tạo Page Object và/hoặc API Client
-- **Nếu có UI**: Tạo `src/pages/XX999Page.js` kế thừa locator và thao tác của màn hình.
-- **Nếu có API**: Tạo `src/api/XX999API.js` khai báo các phương thức gọi endpoint.
+### Bước 1: Khai báo Endpoint & Test Data
+- Thêm API endpoint mới vào `src/config/endpoint.js` (nếu có API mới).
+- Tạo `src/test-data/xx999Data.js` chứa selector, dữ liệu test, thông báo lỗi kỳ vọng và export trong `src/test-data/index.js`.
+- *(Nếu màn hình có trên Sidebar)*: Thêm 1 object vào mảng `MENU_ITEMS` trong `src/test-data/menuData.js` (không cần sửa `SidebarComponent.js`).
 
-### Bước 2: Tạo Test Data
-- Tạo `src/test-data/xx999Data.js` chứa selector, dữ liệu test, thông báo lỗi kỳ vọng.
-- Export trong `src/test-data/index.js` để tiện import ở mọi nơi.
+### Bước 2: Tạo Page Object và/hoặc API Client
+- **Nếu có UI**: Tạo `src/pages/XX999Page.js` chứa locator và thao tác của màn hình.
+- **Nếu có API**: Tạo `src/api/XX999API.js` khai báo các phương thức gọi endpoint.
 
 ### Bước 3: Viết Kịch bản Kiểm thử
 Tạo file test trong thư mục tương ứng (`tests/ui/`, `tests/api/`, hoặc `tests/e2e/`):

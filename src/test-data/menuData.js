@@ -1,0 +1,109 @@
+/**
+ * Dữ liệu tĩnh & cấu hình tập trung cho Sidebar Navigation (Menu) - Admin CMS
+ * Tuân thủ Guardrail #9: Zero-Hardcode Selectors & Data-Driven Configuration.
+ *
+ * Chỉ liệt kê các màn hình đã có trong project live2d.
+ * Khi phát triển thêm màn hình mới, chỉ cần thêm 1 object vào MENU_ITEMS.
+ */
+
+export const menuData = {
+  selectors: {
+    sidebarContainer: 'aside, nav[aria-label="Sidebar"], [data-slot="sidebar"], [data-testid="sidebar"]',
+    collapseToggle: 'button[data-slot="sidebar-trigger"], button[aria-label="Toggle Sidebar"], [data-testid="sidebar-toggle"]',
+    activeItem: '[aria-current="page"], [data-active="true"], .active',
+    expandedParent: '[aria-expanded="true"], [data-state="open"]',
+    logoutButton: 'button:has-text("ログアウト"), button:has-text("Logout"), [data-testid="logout-btn"]',
+  },
+
+  timeouts: {
+    navigation: 15000,
+    visibility: 5000,
+  },
+
+  /**
+   * Danh sách các mục Menu tương ứng với các màn hình hiện có trong project live2d.
+   */
+  MENU_ITEMS: [
+    // Agency Management (AD)
+    {
+      key: "AD100",
+      group: "Agency",
+      parent: "事務所管理",
+      label: "事務所一覧",
+      href: "/agencies",
+      urlPattern: /\/agencies$/,
+      roles: ["SUPER_ADMIN"],
+    },
+    {
+      key: "AD200",
+      group: "Agency",
+      parent: "事務所管理",
+      label: "事務所登録",
+      href: "/agencies/create",
+      urlPattern: /\/agencies\/create/,
+      roles: ["SUPER_ADMIN"],
+    },
+
+    // User Management (AE)
+    {
+      key: "AE100",
+      group: "User",
+      parent: "利用者管理",
+      label: "利用者一覧",
+      href: "/users",
+      urlPattern: /\/users/,
+      roles: ["SUPER_ADMIN"],
+    },
+
+    // Gift Management (AF)
+    {
+      key: "AF100",
+      group: "Gift",
+      parent: "ギフト管理",
+      label: "ギフト一覧",
+      href: "/gifts",
+      urlPattern: /\/gifts$/,
+      roles: ["SUPER_ADMIN"],
+    },
+    {
+      key: "AF200",
+      group: "Gift",
+      parent: "ギフト管理",
+      label: "ギフト登録",
+      href: "/gifts/create",
+      urlPattern: /\/gifts\/create/,
+      roles: ["SUPER_ADMIN"],
+    },
+    {
+      key: "AF400",
+      group: "Gift",
+      parent: "ギフト管理",
+      label: "ギフトカテゴリ",
+      href: "/gifts/categories",
+      urlPattern: /\/gifts\/categories/,
+      roles: ["SUPER_ADMIN"],
+    },
+
+    // Gacha Management (AQ)
+    {
+      key: "AQ100",
+      group: "Gacha",
+      parent: "ガチャ管理",
+      label: "アバターガチャ",
+      href: "/gachas/avatar-list",
+      urlPattern: /\/gachas\/avatar-list/,
+      roles: ["SUPER_ADMIN"],
+    },
+
+    // Sales Analysis Dashboard (AS)
+    {
+      key: "AS100",
+      group: "Sales",
+      parent: "売上管理",
+      label: "売上管理",
+      href: "/sales/analysis-dashboard",
+      urlPattern: /\/sales\/analysis-dashboard/,
+      roles: ["SUPER_ADMIN"],
+    },
+  ],
+};

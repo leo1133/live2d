@@ -47,7 +47,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       api = new GachaLimitedAPI(authenticatedRequest);
     });
 
-    test("TC01: Lấy chi tiết Limited Gacha Package thành công (type=2) & Schema Integrity", async () => {
+    test("TC01: Fetch Limited Gacha Package details successfully (type=2) & Schema Integrity", async () => {
       const response = await api.getPackageDetail({
         modelId,
         queryParams: { type: apiGachaLimitedData.packageTypes.LIMITED },
@@ -67,7 +67,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       expect(body.gift_soft_pity).toBeGreaterThanOrEqual(0);
     });
 
-    test("TC02: Lấy danh sách Items của Limited Gacha Package thành công & Schema Integrity", async () => {
+    test("TC02: Fetch Limited Gacha Package Items list successfully & Schema Integrity", async () => {
       const queryParams = apiGachaLimitedData.defaultParams;
 
       const response = await api.getPackageItems({
@@ -97,7 +97,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       }
     });
 
-    test("TC03: Lấy thông tin chi tiết của Gacha Item theo itemId thành công", async () => {
+    test("TC03: Fetch Gacha Item details by itemId successfully", async () => {
       const response = await api.getItem({ itemId });
 
       expect(response.status()).toBe(apiGachaLimitedData.expectedResponses.itemDetailSuccess.status);
@@ -108,7 +108,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       expect(body.id).toBe(itemId);
     });
 
-    test("TC04: Lấy danh sách Sub-model phục vụ cài đặt Gacha (type=2)", async () => {
+    test("TC04: Fetch Sub-model list for Gacha settings (type=2)", async () => {
       const response = await api.getSubModelList({
         packageId,
         queryParams: { type: apiGachaLimitedData.packageTypes.LIMITED },
@@ -134,7 +134,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
     const invalidMethodsForGet = generateOtherMethodNotChoose(METHODS.GET);
 
     invalidMethodsForGet.forEach((method, index) => {
-      test(`Case 2.${index + 1}: Từ chối method ${method} trên Package Detail (405)`, async () => {
+      test(`Case 2.${index + 1}: Reject ${method} method on Package Detail (405)`, async () => {
         const response = await api.getPackageDetail({
           modelId,
           method,
@@ -148,7 +148,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
     });
 
     invalidMethodsForGet.forEach((method, index) => {
-      test(`Case 2.b.${index + 1}: Từ chối method ${method} trên Package Items (405)`, async () => {
+      test(`Case 2.b.${index + 1}: Reject ${method} method on Package Items (405)`, async () => {
         const response = await api.getPackageItems({
           packageId,
           method,
@@ -244,7 +244,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
           if (queryParams.items_per_page !== undefined && queryParams.items_per_page !== null && !isNaN(Number(queryParams.items_per_page)) && Number(queryParams.items_per_page) >= 1) {
             expect(body.items_per_page).toBe(Number(queryParams.items_per_page));
           }
-        } else if (expectedStatus === 422) {
+        } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
           const body = await response.json();
           expect(body.detail).toBeDefined();
           expect(Array.isArray(body.detail)).toBeTruthy();
@@ -264,7 +264,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       api = new GachaLimitedAPI(authenticatedRequest);
     });
 
-    test("TC_PITY_01: Cập nhật thông số Pity thành công và khôi phục giá trị ban đầu", async () => {
+    test("TC_PITY_01: Update Pity settings successfully and restore original values", async () => {
       // 1. Cập nhật giá trị pity mới
       const updatePayload = apiGachaLimitedData.pityPayloads.validUpdate;
       const patchResponse = await api.updatePity({
@@ -297,7 +297,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       expect(rollbackResponse.status()).toBe(HTTP_STATUS_CODE.OK);
     });
 
-    test("TC_PITY_02: Từ chối cập nhật Pity khi giá trị âm (422)", async () => {
+    test("TC_PITY_02: Reject Pity update with negative value (422)", async () => {
       const response = await api.updatePity({
         packageId,
         payload: apiGachaLimitedData.pityPayloads.negative,
@@ -310,7 +310,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       expect(body.detail[0].msg).toContain(ERROR_MESSAGES.MIN_VALUE_ZERO);
     });
 
-    test("TC_PITY_03: Từ chối cập nhật Pity khi giá trị không phải số (422)", async () => {
+    test("TC_PITY_03: Reject Pity update with non-numeric value (422)", async () => {
       const response = await api.updatePity({
         packageId,
         payload: apiGachaLimitedData.pityPayloads.invalidType,
@@ -334,7 +334,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       api = new GachaLimitedAPI(authenticatedRequest);
     });
 
-    test("TC_ITEM_01: Cập nhật cấu hình của Item thành công (PATCH)", async () => {
+    test("TC_ITEM_01: Update Item configuration successfully (PATCH)", async () => {
       const response = await api.updateItem({
         itemId,
         payload: apiGachaLimitedData.itemPayloads.validUpdate,
@@ -345,7 +345,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       expect(body.detail).toBe(apiGachaLimitedData.expectedResponses.itemUpdateSuccess.body.detail);
     });
 
-    test("TC_ITEM_02: Từ chối cập nhật Item khi fragment_count âm (422)", async () => {
+    test("TC_ITEM_02: Reject Item update with negative fragment_count (422)", async () => {
       const response = await api.updateItem({
         itemId,
         payload: apiGachaLimitedData.itemPayloads.invalidNegative,
@@ -356,7 +356,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       expect(body.detail).toBeDefined();
     });
 
-    test("TC_ITEM_03: Trả về lỗi khi truy vấn Item không tồn tại", async () => {
+    test("TC_ITEM_03: Return error when querying non-existent Item", async () => {
       const nonExistentItemId = apiGachaLimitedData.nonExistentItemId;
       const response = await api.getItem({ itemId: nonExistentItemId });
 
@@ -372,7 +372,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       isDbAvailable = await DBHelper.isConnected();
     });
 
-    test("TC_DB01: Đồng bộ thông số Package & số lượng Items Limited Gacha giữa API và DB", async ({ authenticatedRequest, db }) => {
+    test("TC_DB01: Sync Limited Gacha Package settings & Item count between API and DB", async ({ authenticatedRequest, db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const gachaApi = new GachaLimitedAPI(authenticatedRequest);
       const dbPkg = await db.query(
@@ -382,7 +382,7 @@ test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
       if (dbPkg.rows.length === 0) return;
 
       const itemsRes = await gachaApi.getPackageItems({ packageId });
-      expect(itemsRes.status()).toBe(200);
+      expect(itemsRes.status()).toBe(HTTP_STATUS_CODE.OK);
       const itemsBody = await itemsRes.json();
       const apiItems = Array.isArray(itemsBody) ? itemsBody : (itemsBody.data || itemsBody.items || []);
 

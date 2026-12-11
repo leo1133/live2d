@@ -1,9 +1,14 @@
+import { SidebarComponent, DataTableComponent, PaginationComponent, ConfirmModalComponent } from "../components/index.js";
 import { aq201Data, gachaLimitedData } from "../test-data/aq201Data.js";
 import { aq100Data, gachaData } from "../test-data/aq100Data.js";
 
 export class AQ201Page {
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.tableComponent = new DataTableComponent(page);
+    this.paginationComponent = new PaginationComponent(page);
+    this.confirmModalComponent = new ConfirmModalComponent(page);
 
     // Tiêu đề trang
     this.pageHeading = page.getByRole("heading", {
@@ -48,8 +53,8 @@ export class AQ201Page {
     });
 
     // Bảng Item trong Gacha
-    this.dataTable = page.locator("table");
-    this.tableRows = page.locator("table tbody tr");
+    this.dataTable = this.tableComponent.table;
+    this.tableRows = this.tableComponent.rows;
     this.colId = page.getByText(gachaLimitedData.table.columns.id, {
       exact: true,
     });

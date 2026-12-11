@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AQ100API, AQ100GachaAPI, GachaAPI } from "../../src/api/AQ100API.js";
 import { apiAq100Data, apiGachaData } from "../../src/test-data/apiAq100Data.js";
@@ -18,7 +19,7 @@ test.describe("API Gacha List", () => {
       gachaApi = new GachaAPI(authenticatedRequest);
     });
 
-    test("TC01: Lấy danh sách thành công (Full Schema & Data Integrity)", async () => {
+    test("TC01: Fetch list successfully (Full Schema & Data Integrity)", async () => {
       const queryParams = apiGachaData.defaultParams;
 
       const response = await gachaApi.getGachas({
@@ -66,7 +67,7 @@ test.describe("API Gacha List", () => {
     const invalidMethods = generateOtherMethodNotChoose(METHODS.GET);
 
     invalidMethods.forEach((method, index) => {
-      test(`Case ${index + 1}: Từ chối method ${method} (405)`, async () => {
+      test(`Case ${index + 1}: Reject ${method} method (405)`, async () => {
         const response = await gachaApi.getGachas({
           method,
           queryParams: apiGachaData.defaultParams,
@@ -211,7 +212,7 @@ test.describe("API Gacha List", () => {
             ) {
               expect(body.items_per_page).toBe(Number(queryParams.items_per_page));
             }
-          } else if (expectedStatus === 422) {
+          } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
             const body = await response.json();
             expect(body.detail[0]).toMatchObject({
               loc: ["query", expect.any(String)],
@@ -243,7 +244,7 @@ test.describe("API Gacha List", () => {
       gachaApi = new GachaAPI(authenticatedRequest);
     });
 
-    test("TC_DB01: Đồng bộ Total Count và số lượng items giữa API và DB", async ({ db }) => {
+    test("TC_DB01: Sync Total Count and item count between API and DB", async ({ db }) => {
       const queryParams = { page: 1, items_per_page: 10 };
 
       const response = await gachaApi.getGachas({
@@ -251,7 +252,7 @@ test.describe("API Gacha List", () => {
         queryParams,
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       // Truy vấn DB tương ứng
@@ -264,13 +265,13 @@ test.describe("API Gacha List", () => {
       expect(body.data.length).toBe(dbResult.rows.length);
     });
 
-    test("TC_DB02: Đồng bộ chi tiết từng trường dữ liệu (Field-by-Field) của Gacha Item", async ({ db }) => {
+    test("TC_DB02: Sync Gacha Item field-by-field details", async ({ db }) => {
       const response = await gachaApi.getGachas({
         method: METHODS.GET,
         queryParams: { page: 1, items_per_page: 10 },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       if (body.data.length > 0) {
@@ -298,7 +299,7 @@ test.describe("API Gacha List", () => {
       }
     });
 
-    test("TC_DB03: Đồng bộ dữ liệu khi lọc theo Status (公開 / 非公開)", async ({ db }) => {
+    test("TC_DB03: Sync data when filtering by Status (公開 / 非公開)", async ({ db }) => {
       const targetStatus = apiGachaData.filterParams.status.public; // 1: Public
 
       const response = await gachaApi.getGachas({
@@ -309,7 +310,7 @@ test.describe("API Gacha List", () => {
         },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       const dbResult = await db.getGachaList({
@@ -331,7 +332,7 @@ test.describe("API Gacha List", () => {
       }
     });
 
-    test("TC_DB04: Đồng bộ dữ liệu khi tìm kiếm theo Keyword", async ({ db }) => {
+    test("TC_DB04: Sync data when searching by Keyword", async ({ db }) => {
       // Lấy 1 tên gacha mẫu từ DB hoặc test data
       const defaultDbData = await db.getGachaList({ page: 1, itemsPerPage: 1 });
       const keyword = defaultDbData.rows.length > 0 ? defaultDbData.rows[0].name : "test";
@@ -346,7 +347,7 @@ test.describe("API Gacha List", () => {
         },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       const dbResult = await db.getGachaList({

@@ -1,3 +1,4 @@
+import { SidebarComponent, BreadcrumbComponent, DataTableComponent, ConfirmModalComponent, ToastComponent, DatePickerComponent } from "../components/index.js";
 import { ad303Data } from "../test-data/ad303Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
 
@@ -16,6 +17,12 @@ export class AD303Page {
    */
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.tableComponent = new DataTableComponent(page);
+    this.confirmModalComponent = new ConfirmModalComponent(page);
+    this.toastComponent = new ToastComponent(page);
+    this.datePickerComponent = new DatePickerComponent(page);
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad303Data.selectors)
     this.breadcrumb = page
@@ -82,7 +89,7 @@ export class AD303Page {
   }
 
   getSidebarMenu(menuName = ad303Data.labels.sidebarMenu) {
-    return this.page.getByRole("button", { name: menuName });
+    return this.sidebarComponent.getParentMenu(menuName = ad303Data.labels.sidebarMenu);
   }
 
   getTab(tabName) {

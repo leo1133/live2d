@@ -1,3 +1,4 @@
+import { SidebarComponent, BreadcrumbComponent, DataTableComponent, PaginationComponent } from "../components/index.js";
 import { expect } from "@playwright/test";
 import { ae100Data, userData } from "../test-data/ae100Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
@@ -8,6 +9,10 @@ export class AE100Page {
    */
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.tableComponent = new DataTableComponent(page);
+    this.paginationComponent = new PaginationComponent(page);
 
     this.userLink = page.getByRole("link", {
       name: userData.labels.menuLink,

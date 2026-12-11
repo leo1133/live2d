@@ -1,3 +1,4 @@
+import { SidebarComponent, BreadcrumbComponent, DataTableComponent, PaginationComponent, ToastComponent } from "../components/index.js";
 import { ad302Data } from "../test-data/ad302Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
 
@@ -15,6 +16,11 @@ export class AD302Page {
    */
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.tableComponent = new DataTableComponent(page);
+    this.paginationComponent = new PaginationComponent(page);
+    this.toastComponent = new ToastComponent(page);
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad302Data.selectors)
     this.breadcrumb = page
@@ -63,7 +69,7 @@ export class AD302Page {
     this.toastNotification = page.locator(ad302Data.selectors.toastNotification);
 
     // 6. Pagination Controls
-    this.paginationContainer = page.locator(ad302Data.selectors.paginationContainer);
+    this.paginationContainer = this.paginationComponent.container;
     this.nextPageButton = page.locator(ad302Data.selectors.nextPageButton);
     this.prevPageButton = page.locator(ad302Data.selectors.prevPageButton);
   }
@@ -79,7 +85,7 @@ export class AD302Page {
   }
 
   getSidebarMenu(menuName = ad302Data.labels.sidebarMenu) {
-    return this.page.getByRole("button", { name: menuName });
+    return this.sidebarComponent.getParentMenu(menuName = ad302Data.labels.sidebarMenu);
   }
 
   getOption(optionLabel) {

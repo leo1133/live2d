@@ -10,7 +10,7 @@ import { ad302Data } from "../../src/test-data/ad302Data.js";
  */
 
 test.describe("AD302_Agency Streamer List - End-to-End (E2E) Flow", () => {
-  test("[AD302-E2E-01] Luồng tìm kiếm streamer trên Giao diện UI và đối soát dữ liệu với Backend API", async ({
+  test("[AD302-E2E-01] Streamer search flow on UI and data reconciliation with Backend API", async ({
     page,
     authenticatedRequest,
   }) => {

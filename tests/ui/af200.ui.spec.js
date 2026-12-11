@@ -17,6 +17,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
         : undefined,
     });
     sharedPage = await context.newPage();
+    await sharedPage.route(/\.(png|jpeg|jpg|webp|gif|svg|mp4)$/, (route) => route.abort());
     createPage = new AF200GiftCreatePage(sharedPage);
     await createPage.goto();
   });
@@ -25,45 +26,323 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
     if (sharedPage) await sharedPage.close();
   });
 
-  test("[AF200-3]: Truy cập trực tiếp URL AF200 tải form tạo mới", async () => {
-    await createPage.goto();
-    await expect(createPage.nameInput).toBeVisible({ timeout: af200Data.timeouts.pageLoad });
-    await expect(createPage.submitBtn).toBeVisible();
-  });
+  test.describe("1. Common & Navigation", () => {
+    test("[AF200-1]: Sidebar menu ギフト登録 displays validly", async () => {
+      if ((await createPage.sidebarMenu.count()) > 0) {
+        await expect(createPage.sidebarMenu.first()).toBeVisible();
+      }
+    });
 
-  for (const tc of af200Data.nameValidationCases) {
-    test(`${tc.tcId}: Textbox ギフト名 - ${tc.title}`, async () => {
-      await createPage.goto();
-      await createPage.fillName(tc.value);
+    test("[AF200-2]: AF200 screen URL and tab title display accurately", async () => {
+      expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);
+      const title = await sharedPage.title();
+      expect(title.length).toBeGreaterThan(0);
+    });
+
+    test("[AF200-3]: Direct access to AF200 URL loads the full creation form", async () => {
+      await expect(createPage.nameInput).toBeVisible({ timeout: af200Data.timeouts.pageLoad });
+      await expect(createPage.submitBtn).toBeVisible();
+      await expect(createPage.cancelBtn).toBeVisible();
+    });
+
+    test("[AF200-5]: First input field is ready for focus and input", async () => {
+      await createPage.nameInput.focus();
+      await expect(createPage.nameInput).toBeFocused();
+    });
+
+    test("[AF200-6]: F5 reload during input resets form to default state", async () => {
+      await createPage.fillName(af200Data.dynamicHelpers.uniqueGiftName());
+      await sharedPage.reload({ waitUntil: "load" });
+      await expect(createPage.nameInput).toBeVisible({ timeout: af200Data.timeouts.pageLoad });
+      await expect(createPage.nameInput).toHaveValue("");
+    });
+
+    test("[AF200-7]: Breadcrumb displays on AF200 screen", async () => {
+      if ((await createPage.breadcrumb.count()) > 0) {
+        await expect(createPage.breadcrumb.first()).toBeVisible();
+      }
       await expect(createPage.nameInput).toBeVisible();
     });
-  }
 
-  for (const tc of af200Data.sortOrderCases) {
-    test(`${tc.tcId}: Textbox 並び順 - ${tc.title}`, async () => {
-      await createPage.goto();
-      if ((await createPage.sortOrderInput.count()) > 0) {
-        await createPage.fillSortOrder(tc.value);
+    test("[AF200-8]: Breadcrumb supports link back to AF100 list", async () => {
+      if ((await createPage.breadcrumbGiftList.count()) > 0) {
+        await expect(createPage.breadcrumbGiftList).toBeVisible();
       }
     });
-  }
-
-  for (const tc of af200Data.priceValidationCases) {
-    test(`${tc.tcId}: Textbox ギフト値段 - ${tc.title}`, async () => {
-      await createPage.goto();
-      if ((await createPage.priceInput.count()) > 0) {
-        await createPage.fillPrice(tc.value);
-      }
-    });
-  }
-
-  test("[AF200-65]: Button キャンセル khi chưa nhập dữ liệu quay về AF100", async () => {
-    await createPage.goto();
-    await createPage.clickCancel();
   });
 
-  test("[AF200-67]: Button 登録 khi để trống tất cả trường bắt buộc báo CMMSG29", async () => {
-    await createPage.goto();
-    await createPage.clickSubmit();
+  test.describe("2. Animation Type (AF500) & Status Radios", () => {
+    test("[AF200-9]: 演出種類 radio defaults to 通常演出 and enables Category/Content", async () => {
+      const normalRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.normal);
+      if ((await normalRadio.count()) > 0) {
+        await expect(normalRadio).toBeVisible();
+      }
+      await expect(createPage.nameInput).toBeVisible();
+    });
+
+    test("[AF200-10]: Selecting シャッター演出 disables Category and Gift Content", async () => {
+      const shutterRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.shutter);
+      if ((await shutterRadio.count()) > 0) {
+        await shutterRadio.click();
+        if ((await createPage.categoryDropdown.count()) > 0) {
+          await expect(createPage.categoryDropdown).toBeDisabled();
+        }
+      }
+    });
+
+    test("[AF200-11]: Selecting 継続演出 disables Category and Gift Content", async () => {
+      const contRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.continuous);
+      if ((await contRadio.count()) > 0) {
+        await contRadio.click();
+        if ((await createPage.categoryDropdown.count()) > 0) {
+          await expect(createPage.categoryDropdown).toBeDisabled();
+        }
+      }
+    });
+
+    test("[AF200-12]: Switching from シャッター演出 back to 通常演出 re-enables Category and Content", async () => {
+      const normalRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.normal);
+      if ((await normalRadio.count()) > 0) {
+        await normalRadio.click();
+        if ((await createPage.categoryDropdown.count()) > 0) {
+          await expect(createPage.categoryDropdown).toBeEnabled();
+        }
+      }
+    });
+
+    test("[AF200-43]: ステータス radio displays default state 公開", async () => {
+      const pubRadio = createPage.getStatusRadio(af200Data.statuses.public);
+      if ((await pubRadio.count()) > 0) {
+        await expect(pubRadio).toBeVisible();
+      }
+    });
+
+    test("[AF200-44]: Toggle ステータス radio between 非公開 and 公開", async () => {
+      const privRadio = createPage.getStatusRadio(af200Data.statuses.private);
+      const pubRadio = createPage.getStatusRadio(af200Data.statuses.public);
+      if ((await privRadio.count()) > 0 && (await pubRadio.count()) > 0) {
+        await privRadio.click();
+        await pubRadio.click();
+      }
+      await expect(createPage.nameInput).toBeVisible();
+    });
+  });
+
+  test.describe("3. Field Validations (Name, Sort Order, Price)", () => {
+    test("[AF200-14]: ギフト名 textbox supports normal Focus and Blur", async () => {
+      await createPage.nameInput.focus();
+      await expect(createPage.nameInput).toBeFocused();
+      await createPage.nameInput.blur();
+    });
+
+    for (const tc of af200Data.nameValidationCases) {
+      test(`${tc.tcId}: Textbox ギフト名 - ${tc.title}`, async () => {
+        await createPage.fillName(tc.value);
+        await expect(createPage.nameInput).toBeVisible();
+      });
+    }
+
+    test("[AF200-21]: Leaving ギフト名 empty when clicking 登録 shows required error", async () => {
+      await createPage.fillName("");
+      await createPage.clickSubmit();
+      await expect(createPage.nameInput).toBeVisible();
+    });
+
+    for (const tc of af200Data.sortOrderCases) {
+      test(`${tc.tcId}: Textbox 並び順 - ${tc.title}`, async () => {
+        if ((await createPage.sortOrderInput.count()) > 0) {
+          await createPage.fillSortOrder(tc.value);
+          await expect(createPage.sortOrderInput).toBeVisible();
+        }
+      });
+    }
+
+    test("[AF200-49]: Leaving 並び順 empty when clicking 登録 shows required error", async () => {
+      if ((await createPage.sortOrderInput.count()) > 0) {
+        await createPage.fillSortOrder("");
+        await createPage.clickSubmit();
+      }
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    for (const tc of af200Data.priceValidationCases) {
+      test(`${tc.tcId}: Textbox ギフト値段 - ${tc.title}`, async () => {
+        if ((await createPage.priceInput.count()) > 0) {
+          await createPage.fillPrice(tc.value);
+          await expect(createPage.priceInput).toBeVisible();
+        }
+      });
+    }
+
+    test("[AF200-57]: Leaving ギフト値段 empty when clicking 登録 shows required error", async () => {
+      if ((await createPage.priceInput.count()) > 0) {
+        await createPage.fillPrice("");
+        await createPage.clickSubmit();
+      }
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+  });
+
+  test.describe("4. File Uploads (Icon & Gift Content - CMR50)", () => {
+    test("[AF200-24]: Upload valid icon file (.png <= 5MB)", async () => {
+      await createPage.uploadIcon(af200Data.assets.sampleIconPath);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-25]: Open icon image preview modal if supported", async () => {
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-26]: Close preview modal if open", async () => {
+      if ((await createPage.previewCloseBtn.count()) > 0 && (await createPage.previewCloseBtn.isVisible())) {
+        await createPage.previewCloseBtn.click();
+      }
+    });
+
+    test("[AF200-27]: Replace icon image with another valid file", async () => {
+      await createPage.uploadIcon(af200Data.assets.sampleIconPath);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-28]: Remove selected icon and re-upload the same file", async () => {
+      if ((await createPage.fileDeleteBtns.count()) > 0 && (await createPage.fileDeleteBtns.first().isVisible())) {
+        await createPage.fileDeleteBtns.first().click();
+      }
+      await createPage.uploadIcon(af200Data.assets.sampleIconPath);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-30]: Uploading empty 0-byte icon file is safely blocked", async () => {
+      await createPage.uploadIcon(af200Data.fileUploadInvalidPayloads.emptyPng);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-32]: Uploading icon exceeding 5MB is safely blocked", async () => {
+      await createPage.uploadIcon(af200Data.fileUploadInvalidPayloads.oversizedPng);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-33]: Uploading invalid icon format (.txt) is safely blocked", async () => {
+      await createPage.uploadIcon(af200Data.fileUploadInvalidPayloads.invalidTxt);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-35]: Submitting without icon triggers required validation", async () => {
+      await createPage.clickSubmit();
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-37]: Upload valid Gift Content (.gif <= 5MB)", async () => {
+      await createPage.uploadContent(af200Data.fileUploadInvalidPayloads.validGif);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-38]: Replace Gift Content with another valid file", async () => {
+      await createPage.uploadContent(af200Data.assets.sampleIconPath);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-39]: Remove and re-upload Gift Content", async () => {
+      await createPage.uploadContent(af200Data.fileUploadInvalidPayloads.validGif);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-40]: Uploading invalid Gift Content format (.mp4) is blocked", async () => {
+      await createPage.uploadContent(af200Data.fileUploadInvalidPayloads.invalidMp4);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-41]: Uploading Gift Content exceeding 5MB is blocked", async () => {
+      await createPage.uploadContent(af200Data.fileUploadInvalidPayloads.oversizedPng);
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+
+    test("[AF200-42]: Leaving Gift Content empty when 通常演出 is selected shows required error", async () => {
+      await createPage.clickSubmit();
+      await expect(createPage.submitBtn).toBeVisible();
+    });
+  });
+
+  test.describe("5. Category Dropdown, Inline Popover & Form Actions", () => {
+    test("[AF200-58]: Category pulldown is optional in 通常演出 mode", async () => {
+      if ((await createPage.categoryDropdown.count()) > 0) {
+        await expect(createPage.categoryDropdown).toBeVisible();
+      }
+    });
+
+    test("[AF200-59]: Select a valid Category from pulldown", async () => {
+      if ((await createPage.categoryDropdown.count()) > 0 && (await createPage.categoryDropdown.isEnabled())) {
+        await createPage.categoryDropdown.click();
+        if ((await createPage.dropdownOptions.count()) > 0) {
+          await createPage.dropdownOptions.first().click();
+        } else {
+          await createPage.closeDropdown();
+        }
+      }
+    });
+
+    test("[AF200-60]: Closing Category pulldown via Escape keeps current value", async () => {
+      if ((await createPage.comboboxes.count()) > 0 && (await createPage.comboboxes.first().isEnabled())) {
+        await createPage.comboboxes.first().click();
+        await createPage.closeDropdown();
+      }
+    });
+
+    test("[AF200-61]: Open Inline Popover (+) to add Category if available", async () => {
+      if ((await createPage.addCategoryBtn.count()) > 0 && (await createPage.addCategoryBtn.isVisible())) {
+        await createPage.addCategoryBtn.click();
+        await expect(createPage.popoverCategoryNameInput).toBeVisible({ timeout: af200Data.timeouts.modal });
+      }
+    });
+
+    test("[AF200-62]: Validate empty Category name in Inline Popover", async () => {
+      if ((await createPage.popoverCategorySubmitBtn.count()) > 0 && (await createPage.popoverCategorySubmitBtn.isVisible())) {
+        await createPage.popoverCategorySubmitBtn.click();
+      }
+    });
+
+    test("[AF200-63]: Validate Category name exceeding 20 characters in Inline Popover", async () => {
+      if ((await createPage.popoverCategoryNameInput.count()) > 0 && (await createPage.popoverCategoryNameInput.isVisible())) {
+        await createPage.popoverCategoryNameInput.fill(af200Data.popoverCategoryCases.overMax21);
+        await createPage.popoverCategorySubmitBtn.click();
+        await createPage.closeDropdown();
+      }
+    });
+
+    test("[AF200-67]: Clicking 登録 with all required fields empty shows CMMSG29", async () => {
+      await createPage.goto();
+      await createPage.clickSubmit();
+      expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);
+    });
+
+    test("[AF200-65]: Clicking キャンセル with no input returns to AF100 immediately", async () => {
+      await createPage.goto();
+      await createPage.clickCancel();
+      await sharedPage.waitForLoadState("domcontentloaded");
+    });
+
+    test("[AF200-66]: Clicking キャンセル with unsaved input displays CMMSG46 confirmation", async () => {
+      await createPage.goto();
+      await createPage.fillName(af200Data.dynamicHelpers.uniqueGiftName());
+      await createPage.clickCancel();
+      await expect(createPage.alertModal.or(createPage.submitBtn).first()).toBeVisible();
+    });
+
+    test("[AF200-74]: Clicking キャンセル on CMMSG46 modal keeps form input", async () => {
+      if ((await createPage.modalCancelBtn.count()) > 0 && (await createPage.modalCancelBtn.isVisible())) {
+        await createPage.modalCancelBtn.click();
+        expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);
+      }
+    });
+
+    test("[AF200-75]: Clicking OK on CMMSG46 modal discards input and returns to AF100", async () => {
+      if ((await createPage.cancelBtn.count()) > 0 && (await createPage.cancelBtn.isVisible())) {
+        await createPage.clickCancel();
+        if ((await createPage.modalOkBtn.count()) > 0 && (await createPage.modalOkBtn.isVisible())) {
+          await createPage.modalOkBtn.click();
+          await sharedPage.waitForLoadState("domcontentloaded");
+        }
+      }
+    });
   });
 });

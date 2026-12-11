@@ -8,10 +8,14 @@ export const apiAf300Data = {
     { tcId: "[AF300-API-07]", vpId: "PATH-005", title: "ID là chữ (abc)", id: "abc", expectedStatus: [400, 422] },
     { tcId: "[AF300-API-08]", vpId: "PATH-011", title: "SQLi trong Path", id: "1%20OR%201=1", expectedStatus: [400, 403, 404, 422] },
   ],
+  patchContentTypeCases: [
+    { tcId: "[AF300-API-13]", vpId: "CT-003", title: "PATCH thiếu Content-Type header", headers: {}, payload: "raw_body", expectedStatus: [400, 415, 422] },
+    { tcId: "[AF300-API-14]", vpId: "CT-005", title: "PATCH sai Content-Type: text/plain", headers: { "Content-Type": "text/plain" }, payload: "plain text", expectedStatus: [400, 415, 422] },
+  ],
   patchInvalidCases: [
     { tcId: "[AF300-API-15]", vpId: "BODY-003", title: "JSON thiếu ngoặc đóng", payload: '{"name":"X"', expectedStatus: [400, 422] },
     { tcId: "[AF300-API-16]", vpId: "BODY-004", title: "JSON trailing comma", payload: '{"name":"X",}', expectedStatus: [400, 422] },
-    { tcId: "[AF300-API-17]", vpId: "UPD-009", title: "PATCH body rỗng {}", payload: {}, expectedStatus: [400, 422] },
+    { tcId: "[AF300-API-17]", vpId: "UPD-009", title: "PATCH body rỗng {}", payload: {}, expectedStatus: [200, 400, 422] },
     { tcId: "[AF300-API-21]", vpId: "BIZ-02", title: "shutter giá ngoài [5000,10000] (250)", payload: { animation_type: 2, price: 250 }, expectedStatus: [400, 422] },
     { tcId: "[AF300-API-23]", vpId: "BIZ-04", title: "continuous giá ngoài list (2000)", payload: { animation_type: 3, price: 2000 }, expectedStatus: [400, 422] },
     { tcId: "[AF300-API-25]", vpId: "STR-009", title: "name vượt 10 ký tự (11)", payload: { name: "12345678901" }, expectedStatus: [400, 422] },

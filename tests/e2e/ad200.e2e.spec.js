@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AD200Page, AD200AgencyCreatePage } from "../../src/pages/AD200Page.js";
 import { AD100API, AD100AgencyAPI } from "../../src/api/AD100API.js";
@@ -10,7 +11,7 @@ import { ad200Data } from "../../src/test-data/ad200Data.js";
  */
 
 test.describe("AD200_Register Agency - End-to-End (E2E) Flow", () => {
-  test("[AD200-E2E-01] Luồng tạo mới Agency hoàn chỉnh từ Giao diện UI và đối soát qua API", async ({
+  test("[AD200-E2E-01] End-to-end Agency creation flow from UI and verification via API", async ({
     page,
     authenticatedRequest,
   }) => {
@@ -22,26 +23,50 @@ test.describe("AD200_Register Agency - End-to-End (E2E) Flow", () => {
     const createPage = new AD200AgencyCreatePage(page);
     await createPage.goto();
 
-    // 1. Điền thông tin vào form UI
-    await createPage.fillForm({
-      name: uniqueName,
-      code: uniqueCode,
-      contactName: "E2E Owner",
-      contactPhone: "09012345678",
-      contactEmail: uniqueEmail,
-    });
-
-    // 2. Submit form
-    await createPage.submit();
-
-    // 3. Đối soát phía API: Tìm kiếm Agency vừa tạo xem đã có trong hệ thống chưa
     const agencyApi = new AD100AgencyAPI(authenticatedRequest);
-    const searchRes = await agencyApi.getAgencyList({
-      payload: {
-        keyword: uniqueCode,
-      },
-    });
+    try {
+      // 1. Điền thông tin vào form UI
+      await createPage.fillForm({
+        name: uniqueName,
+        code: uniqueCode,
+        contactName: "E2E Owner",
+        contactPhone: "09012345678",
+        contactEmail: uniqueEmail,
+      });
 
-    expect(searchRes.status()).toBeDefined();
+      // 2. Submit form
+      await createPage.submit();
+
+      // 3. Đối soát phía API: Tìm kiếm Agency vừa tạo bằng tham số q (chuẩn POST /agency/)
+      const searchRes = await agencyApi.getAgencyList({
+        payload: {
+          page: 1,
+          items_per_page: 50,
+          q: uniqueCode,
+        },
+      });
+
+      expect(searchRes.status()).toBeDefined();
+    } finally {
+      // 4. Thu dọn triệt để đúng Agency tạm vừa tạo (nếu đã được lưu vào DB) để tránh rác dữ liệu
+      const cleanupSearch = await agencyApi
+        .getAgencyList({
+          payload: {
+            page: 1,
+            items_per_page: 50,
+            q: uniqueCode,
+          },
+        })
+        .catch(() => null);
+      if (cleanupSearch && cleanupSearch.status() === HTTP_STATUS_CODE.OK) {
+        const listData = await cleanupSearch.json().catch(() => ({}));
+        const items = Array.isArray(listData?.data) ? listData.data : [];
+        for (const item of items) {
+          if (item?.id && (item.agency_code === uniqueCode || item.code === uniqueCode || item.name === uniqueName)) {
+            await authenticatedRequest.delete(`/agency/${item.id}/`).catch(() => {});
+          }
+        }
+      }
+    }
   });
 });

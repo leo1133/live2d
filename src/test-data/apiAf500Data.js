@@ -2,6 +2,20 @@
  * API Test Data cho AF500 — animation_type trên POST /gift/, PATCH /gift/{id}/ & GET /gift/
  */
 export const apiAf500Data = {
+  createValidCases: [
+    { tcId: "[AF500-API-03]", vpId: "CRE-001", title: "Tạo gift normal (1) giá 350", overrides: { animation_type: 1, price: 350 } },
+    { tcId: "[AF500-API-04]", vpId: "BIZ-01", title: "Tạo gift shutter (2) giá 5000", overrides: { animation_type: 2, price: 5000, category_id: null } },
+    { tcId: "[AF500-API-05]", vpId: "BIZ-01", title: "Tạo gift shutter (2) giá 10000", overrides: { animation_type: 2, price: 10000, category_id: null } },
+    { tcId: "[AF500-API-09]", vpId: "BIZ-03", title: "Tạo gift continuous (3) giá 1000", overrides: { animation_type: 3, price: 1000, category_id: null } },
+    { tcId: "[AF500-API-10]", vpId: "BIZ-03", title: "Tạo gift continuous (3) giá 3000", overrides: { animation_type: 3, price: 3000, category_id: null } },
+    { tcId: "[AF500-API-11]", vpId: "BIZ-03", title: "Tạo gift continuous (3) giá 5000", overrides: { animation_type: 3, price: 5000, category_id: null } },
+    { tcId: "[AF500-API-12]", vpId: "BIZ-03", title: "Tạo gift continuous (3) giá 10000", overrides: { animation_type: 3, price: 10000, category_id: null } },
+  ],
+  createBoundaryCases: [
+    { tcId: "[AF500-API-15]", vpId: "BIZ-05", title: "Cố tình gửi category_id cho shutter", overrides: { animation_type: 2, price: 5000, category_id: 22 }, expectedStatus: [200, 201, 400, 422] },
+    { tcId: "[AF500-API-16]", vpId: "BIZ-06", title: "Cố tình gửi image cho shutter", overrides: { animation_type: 2, price: 5000, category_id: null, image: "gift_data/image/Logo_MDC_20260423023820905635.png" }, expectedStatus: [200, 201, 400, 422] },
+    { tcId: "[AF500-API-17]", vpId: "BIZ-07", title: "Cố tình gửi category_id cho continuous", overrides: { animation_type: 3, price: 1000, category_id: 22 }, expectedStatus: [200, 201, 400, 422] },
+  ],
   createInvalidPriceCases: [
     { tcId: "[AF500-API-06]", vpId: "BIZ-02", title: "shutter giá 1000", animation_type: 2, price: 1000, expectedStatus: [400, 422] },
     { tcId: "[AF500-API-07]", vpId: "BIZ-02", title: "shutter giá 3000", animation_type: 2, price: 3000, expectedStatus: [400, 422] },

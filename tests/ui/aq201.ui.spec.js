@@ -37,15 +37,15 @@ test.describe
   });
 
   // ==================== 1. Điều hướng & Tiêu đề ====================
-  test.describe("1. Điều hướng & Tiêu đề", () => {
-    test(`${padTc()}: Điều hướng từ danh sách Avatar vào màn hình Gacha Limited`, async () => {
+  test.describe("1. Navigation & Title", () => {
+    test(`${padTc()}: Navigate from Avatar list to Gacha Limited screen`, async () => {
       await gachaLimitedPage.navigateToFirstAvailableLimitedGacha();
       await expect(gachaLimitedPage.pageHeading).toBeVisible({
         timeout: gachaLimitedData.timeouts.pageLoad,
       });
     });
 
-    test(`${padTc()}: Kiểm tra nội dung tiêu đề trang khớp định dạng Gacha Limited`, async () => {
+    test(`${padTc()}: Verify page heading matches Gacha Limited format`, async () => {
       await expect(gachaLimitedPage.pageHeading).toHaveText(
         gachaLimitedData.headings.limitedGachaRegex,
       );
@@ -54,25 +54,25 @@ test.describe
 
   // ==================== 2. Khu vực Banner ====================
   test.describe("2. Banner Gacha", () => {
-    test(`${padTc()}: Hiển thị tiêu đề vùng tải Banner kèm đánh dấu bắt buộc (*)`, async () => {
+    test(`${padTc()}: Display Banner upload section title with required marker (*)`, async () => {
       await expect(gachaLimitedPage.bannerTitle).toBeVisible();
     });
 
-    test(`${padTc()}: Hiển thị nút tải ảnh Banner (画像をアップロード)`, async () => {
+    test(`${padTc()}: Display Banner image upload button (画像をアップロード)`, async () => {
       await expect(gachaLimitedPage.bannerUploadButton).toBeVisible();
     });
   });
 
   // ==================== 3. Cài đặt Bảo hiểm (Pity / Ceiling) ====================
-  test.describe("3. Cài đặt Bảo hiểm (Pity Settings)", () => {
-    test(`${padTc()}: Hiển thị đầy đủ 4 trường thiết lập bảo hiểm (Hard/Soft Pity & Gift Pity)`, async () => {
+  test.describe("3. Pity Settings", () => {
+    test(`${padTc()}: Display all 4 pity setting fields (Hard/Soft Pity & Gift Pity)`, async () => {
       await expect(gachaLimitedPage.hardPityInput).toBeVisible();
       await expect(gachaLimitedPage.softPityInput).toBeVisible();
       await expect(gachaLimitedPage.giftHardPityInput).toBeVisible();
       await expect(gachaLimitedPage.giftSoftPityInput).toBeVisible();
     });
 
-    test(`${padTc()}: Cho phép nhập giá trị số hợp lệ vào các trường bảo hiểm`, async () => {
+    test(`${padTc()}: Allow valid numeric input in pity setting fields`, async () => {
       await gachaLimitedPage.fillPitySettings({
         hardPity: gachaLimitedData.testValues.hardPity,
         softPity: gachaLimitedData.testValues.softPity,
@@ -94,20 +94,20 @@ test.describe
       );
     });
 
-    test(`${padTc()}: Hiển thị nút Lưu cấu hình (保存)`, async () => {
+    test(`${padTc()}: Display Save configuration button (保存)`, async () => {
       await expect(gachaLimitedPage.saveButton).toBeVisible();
       await expect(gachaLimitedPage.saveButton).toBeEnabled();
     });
   });
 
   // ==================== 4. Modal Đăng ký mới Item (新規登録) ====================
-  test.describe("4. Đăng ký Item mới (新規登録)", () => {
-    test(`${padTc()}: Hiển thị nút Đăng ký mới (新規登録)`, async () => {
+  test.describe("4. Register New Item (新規登録)", () => {
+    test(`${padTc()}: Display Register New button (新規登録)`, async () => {
       await expect(gachaLimitedPage.newItemButton).toBeVisible();
       await expect(gachaLimitedPage.newItemButton).toBeEnabled();
     });
 
-    test(`${padTc()}: Click nút 新規登録 mở modal và đóng an toàn bằng nút キャンセル`, async () => {
+    test(`${padTc()}: Click 新規登録 button to open modal and close safely via キャンセル`, async () => {
       await gachaLimitedPage.newItemButton.click();
       await expect(gachaLimitedPage.modalCancelButton).toBeVisible({
         timeout: gachaLimitedData.timeouts.modal,
@@ -120,8 +120,8 @@ test.describe
   });
 
   // ==================== 5. Danh sách Item trong Gacha ====================
-  test.describe("5. Bảng danh sách Item", () => {
-    test(`${padTc()}: Hiển thị đầy đủ các cột thông tin của bảng Item`, async () => {
+  test.describe("5. Item List Table", () => {
+    test(`${padTc()}: Display all columns of the Item table`, async () => {
       await expect(gachaLimitedPage.colId).toBeVisible();
       await expect(gachaLimitedPage.colCategory).toBeVisible();
       await expect(gachaLimitedPage.colItemName).toBeVisible();
@@ -129,12 +129,12 @@ test.describe
       await expect(gachaLimitedPage.colType).toBeVisible();
     });
 
-    test(`${padTc()}: Bảng có ít nhất một dòng dữ liệu Item hiển thị`, async () => {
+    test(`${padTc()}: Table displays at least one Item data row`, async () => {
       const rowCount = await gachaLimitedPage.tableRows.count();
       expect(rowCount).toBeGreaterThan(0);
     });
 
-    test(`${padTc()}: Xem trước ảnh Item (画像をプレビュー) và đóng popup`, async () => {
+    test(`${padTc()}: Preview Item image (画像をプレビュー) and close popup`, async () => {
       const previewButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.preview,
       });
@@ -151,7 +151,7 @@ test.describe
       }
     });
 
-    test(`${padTc()}: Mở modal chỉnh sửa Item (編集) và đóng modal an toàn`, async () => {
+    test(`${padTc()}: Open Edit Item modal (編集) and close modal safely`, async () => {
       const editButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.edit,
       });
@@ -169,7 +169,7 @@ test.describe
       }
     });
 
-    test(`${padTc()}: Mở xác nhận xóa Item (削除) và hủy bỏ bằng nút キャンセル`, async () => {
+    test(`${padTc()}: Open Delete Item confirmation (削除) and cancel via キャンセル`, async () => {
       const deleteButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.delete,
       });
@@ -187,14 +187,14 @@ test.describe
   });
 
   // ==================== 6. Phân trang (Pagination) ====================
-  test.describe("6. Phân trang", () => {
-    test(`${padTc()}: Hiển thị chuỗi tổng kết số lượng bản ghi Item`, async () => {
+  test.describe("6. Pagination", () => {
+    test(`${padTc()}: Display Item total records summary string`, async () => {
       if (await gachaLimitedPage.paginationSummary.isVisible()) {
         await expect(gachaLimitedPage.paginationSummary).toBeVisible();
       }
     });
 
-    test(`${padTc()}: Hiển thị các nút điều hướng phân trang`, async () => {
+    test(`${padTc()}: Display pagination navigation buttons`, async () => {
       if (await gachaLimitedPage.paginationSummary.isVisible()) {
         await expect(gachaLimitedPage.paginationPrev).toBeVisible();
         await expect(gachaLimitedPage.paginationNext).toBeVisible();

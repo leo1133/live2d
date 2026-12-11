@@ -1,6 +1,7 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
-import { AE100API, AE100UserAPI, UserAPI } from "../../src/api/AE100API.js";
-import { apiAe100Data, userData } from "../../src/test-data/apiAe100Data.js";
+import { UserAPI } from "../../src/api/AE100API.js";
+import { userData } from "../../src/test-data/apiAe100Data.js";
 import { loadUserListCsvCases } from "../../src/utils/csvHelper.js";
 import { METHODS } from "../../src/utils/constants.js";
 import { generateOtherMethodNotChoose } from "../../src/utils/helpers.js";
@@ -136,7 +137,7 @@ test.describe("API GET List User Test Suite", () => {
               headers,
             });
 
-            // Assert Status Code thuộc mảng cho phép (vd: [200] hoặc [200, 406])
+            // Assert Status Code thuộc mảng cho phép (vd: [HTTP_STATUS_CODE.OK] hoặc [HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_ACCEPTABLE])
             expect(expectedStatus).toContain(response.status());
           });
         },
@@ -198,13 +199,13 @@ test.describe("API GET List User Test Suite", () => {
 
           // 4.1. Assert Status Code (chấp nhận 403 khi AWS WAF chặn payload SQLi/XSS ở lớp edge)
           if (isSecurityPayload) {
-            expect([expectedStatus, 403]).toContain(response.status());
+            expect([expectedStatus, HTTP_STATUS_CODE.FORBIDDEN]).toContain(response.status());
           } else {
             expect(response.status()).toBe(expectedStatus);
           }
 
           // 4.2. Dynamic Assert Response Body theo Status Code
-          if (response.status() === 403) {
+          if (response.status() === HTTP_STATUS_CODE.FORBIDDEN) {
             return;
           }
           if (expectedStatus === userData.expectedResponses.success.status) {
@@ -212,7 +213,7 @@ test.describe("API GET List User Test Suite", () => {
             expect(body).toMatchObject(
               userData.expectedResponses.success.bodySchema,
             );
-          } else if (expectedStatus === 422) {
+          } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
             const body = await response.json();
             expect(body.detail[0]).toMatchObject({
               loc: ["query", expect.any(String)],
@@ -244,7 +245,7 @@ test.describe("API GET List User Test Suite", () => {
       userApi = new UserAPI(authenticatedRequest);
     });
 
-    test("TC_DB01: Đồng bộ Total Count và số lượng items giữa API và DB", async ({
+    test("TC_DB01: Sync Total Count and item count between API and DB", async ({
       db,
     }) => {
       const queryParams = { page: 1, items_per_page: 10 };
@@ -254,7 +255,7 @@ test.describe("API GET List User Test Suite", () => {
         queryParams,
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       // Truy vấn DB tương ứng
@@ -267,7 +268,7 @@ test.describe("API GET List User Test Suite", () => {
       expect(body.data.length).toBe(dbResult.rows.length);
     });
 
-    test("TC_DB02: Đồng bộ chi tiết từng trường dữ liệu (Field-by-Field) của User Item giữa API và DB", async ({
+    test("TC_DB02: Sync User Item field-by-field details between API and DB", async ({
       db,
     }) => {
       const response = await userApi.getUsers({
@@ -275,7 +276,7 @@ test.describe("API GET List User Test Suite", () => {
         queryParams: { page: 1, items_per_page: 10 },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       if (body.data.length > 0) {
@@ -347,7 +348,7 @@ test.describe("API GET List User Test Suite", () => {
       }
     });
 
-    test("TC_DB03: Đồng bộ dữ liệu khi lọc theo Status", async ({ db }) => {
+    test("TC_DB03: Sync data when filtering by Status", async ({ db }) => {
       const targetStatus = 1;
 
       const response = await userApi.getUsers({
@@ -359,7 +360,7 @@ test.describe("API GET List User Test Suite", () => {
         },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       const dbResult = await db.getUserManagementList({
@@ -376,9 +377,7 @@ test.describe("API GET List User Test Suite", () => {
       }
     });
 
-    test("TC_DB04: Đồng bộ dữ liệu khi tìm kiếm theo Keyword", async ({
-      db,
-    }) => {
+    test("TC_DB04: Sync data when searching by Keyword", async ({ db }) => {
       const defaultDbData = await db.getUserManagementList({
         page: 1,
         itemsPerPage: 1,
@@ -397,7 +396,7 @@ test.describe("API GET List User Test Suite", () => {
         },
       });
 
-      expect(response.status()).toBe(200);
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       const dbResult = await db.getUserManagementList({

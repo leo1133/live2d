@@ -60,16 +60,13 @@ export const loginData = {
 
   credentials: {
     get account() {
-      return process.env.ADMIN_EMAIL || "admin@admin.com";
+      return process.env.ADMIN_EMAIL || "";
     },
     get password() {
-      if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD !== "!Ch4ng3Th1sP4ssW0rd!") {
-        return process.env.ADMIN_PASSWORD;
-      }
-      return "!Ch4ng3Th1sP4ssW0rd!1";
+      return process.env.ADMIN_PASSWORD || "";
     },
     get accountId() {
-      return process.env.ADMIN_ID || "admin";
+      return process.env.ADMIN_ID || "";
     },
     textLoginSuccess: "Surreal Dolls - ダッシュボード",
     wrongPassword: "12345678",
@@ -78,13 +75,10 @@ export const loginData = {
 
   apiCredentials: {
     get email_user_id() {
-      return process.env.ADMIN_EMAIL || "admin@admin.com";
+      return process.env.ADMIN_EMAIL || "";
     },
     get password() {
-      if (process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD !== "!Ch4ng3Th1sP4ssW0rd!") {
-        return process.env.ADMIN_PASSWORD;
-      }
-      return "!Ch4ng3Th1sP4ssW0rd!1";
+      return process.env.ADMIN_PASSWORD || "";
     },
     get login_type() {
       return Number(process.env.LOGIN_TYPE) || 1;

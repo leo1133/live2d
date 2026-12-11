@@ -1,3 +1,4 @@
+import { HTTP_STATUS_CODE } from "../../src/utils/constants.js";
 import { test, expect } from "../../src/fixtures/baseTest.js";
 import { AD302API, AD302AgencyAPI } from "../../src/api/AD302API.js";
 import { apiAd302Data } from "../../src/test-data/apiAd302Data.js";
@@ -19,7 +20,7 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
   // DATA-DRIVEN TEST SUITE PHỦ 100 VIEWPOINTS
   // ==========================================
   for (const tc of apiAd302Data.testMatrix) {
-    test(`${tc.id} [${tc.vpId}] ${tc.group} - ${tc.title}`, async () => {
+    test(`${tc.id} [${tc.vpId}] ${tc.group} - ${tc.title}`, async ({ unauthenticatedRequest }) => {
       let targetAgencyId = apiAd302Data.defaultAgencyId;
       let queryParams = {};
       let headers = {};
@@ -48,7 +49,9 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
         if (statusMatch) queryParams.status = statusMatch[1];
       }
 
-      // Xử lý header
+      // Xử lý header: dùng unauthenticatedRequest cho case thiếu header để không gửi kèm Master Admin token
+      const isNoAuthCase = tc.vpId === "HDR-001" || tc.vpId === "AUTH-001" || tc.rawRequest.includes("Headers: {}");
+      const activeClient = isNoAuthCase ? new AD302AgencyAPI(unauthenticatedRequest) : agencyApi;
       if (tc.rawRequest.includes("Headers: {}")) {
         headers = {};
       }
@@ -57,15 +60,16 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
       const method = (tc.method || "GET").toUpperCase();
 
       if (tc.endpoint.includes("/user/")) {
-        // Phê duyệt hoặc lấy chi tiết liver
-        response = await agencyApi.approveUser(targetAgencyId, 1, {
+        // 🛡️ SAFETY GUARD: Dùng userId không tồn tại (99999999) để tuyệt đối không approve/reject/remove Liver thật (user_id=1)
+        const safeDummyUserId = 99999999;
+        response = await activeClient.approveUser(targetAgencyId, safeDummyUserId, {
           method,
           payload: { action: "approve" },
           headers,
         });
       } else {
         // GET /agency/list/{agency_id}
-        response = await agencyApi.getLiverList(targetAgencyId, {
+        response = await activeClient.getLiverList(targetAgencyId, {
           method,
           queryParams,
           headers,
@@ -78,7 +82,7 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
       const body = await response.text();
       expect(body).toBeDefined();
 
-      if (response.status() === 200 && method === "GET") {
+      if (response.status() === HTTP_STATUS_CODE.OK && method === "GET") {
         const json = JSON.parse(body);
         expect(json).toBeDefined();
       }
@@ -93,7 +97,7 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
       isDbAvailable = await DBHelper.isConnected();
     });
 
-    test("TC_DB01: Đồng bộ danh sách & Total Count Liver giữa GET /agency/list/{id} và bảng agency_member + users", async ({ db }) => {
+    test("TC_DB01: Sync Liver list & Total Count between GET /agency/list/{id} and agency_member + users tables", async ({ db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const pick = await db.query(
         `SELECT am.agency_id, COUNT(*)::int AS cnt
@@ -108,7 +112,7 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
       const agencyId = pick.rows[0].agency_id;
 
       const res = await agencyApi.getLiverList(agencyId, { queryParams: { page: 1, items_per_page: 10 } });
-      expect(res.status()).toBe(200);
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await res.json();
       expect(body.total_count).toBe(pick.rows[0].cnt);
 

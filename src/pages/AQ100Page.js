@@ -1,9 +1,14 @@
+import { SidebarComponent, BreadcrumbComponent, DataTableComponent, PaginationComponent } from "../components/index.js";
 import { aq100Data, gachaData } from "../test-data/aq100Data.js";
 import { ENDPOINTS } from "../config/endpoint.js";
 
 export class AQ100Page {
   constructor(page) {
     this.page = page;
+    this.sidebarComponent = new SidebarComponent(page);
+    this.breadcrumbComponent = new BreadcrumbComponent(page);
+    this.tableComponent = new DataTableComponent(page);
+    this.paginationComponent = new PaginationComponent(page);
 
     this.gachaListLink = page.getByRole("link", {
       name: gachaData.labels.gachaListLink,
