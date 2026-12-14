@@ -1,4 +1,4 @@
-import { commonComponentData } from "../test-data/commonComponentData.js";
+import { commonComponentData } from "../test-data/common/commonComponentData.js";
 
 /**
  * Reusable Component Object Model cho DatePicker / Date Range (CMR14 & CMR38)

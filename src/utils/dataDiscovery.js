@@ -1,6 +1,6 @@
 import { ENDPOINTS, getApiBaseUrl } from "../config/endpoint.js";
 import { HTTP_STATUS_CODE, METHODS } from "./constants.js";
-import { apiGachaLimitedData } from "../test-data/apiAq201Data.js";
+import { apiGachaLimitedData } from "../test-data/gacha/apiAq201Data.js";
 
 /**
  * Giá trị ID fallback mặc định khi không tìm thấy entity nào và không truyền fallback cụ thể

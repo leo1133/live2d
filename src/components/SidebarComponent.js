@@ -1,4 +1,4 @@
-import { menuData } from "../test-data/menuData.js";
+import { menuData } from "../test-data/common/menuData.js";
 
 /**
  * Reusable Component Object Model cho thanh điều hướng Sidebar (Menu)
