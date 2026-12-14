@@ -1,13 +1,13 @@
 import { HTTP_STATUS_CODE } from "../utils/constants.js";
 import { test as base } from '@playwright/test';
-import { AA000Page as LoginPage } from '../pages/AA000Page.js';
+import { AA000Page as LoginPage } from '../pages/login/AA000Page.js';
 import {
   SidebarComponent,
   BreadcrumbComponent,
   ToastComponent,
   ConfirmModalComponent,
 } from '../components/index.js';
-import { AA000API as AuthAPI } from '../api/AA000API.js';
+import { AA000API as AuthAPI } from '../api/login/AA000API.js';
 import { ENDPOINTS, getApiBaseUrl, getApiTokenFile, getEnv, getUiSessionFile } from '../config/endpoint.js';
 import { DataDiscovery } from '../utils/dataDiscovery.js';
 import fs from "fs";
