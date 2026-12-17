@@ -52,13 +52,13 @@ export class AE100Page {
       .first();
     this.statusFilterDropdown = page
       .locator(userData.selectors.combobox)
-      .nth(0);
+      .nth(userData.selectors.comboboxIndex.status);
     this.affiliationFilterDropdown = page
       .locator(userData.selectors.combobox)
-      .nth(1);
+      .nth(userData.selectors.comboboxIndex.affiliation);
     this.liverTypeFilterDropdown = page
       .locator(userData.selectors.combobox)
-      .nth(2);
+      .nth(userData.selectors.comboboxIndex.liverType);
 
     this.searchButton = page.getByRole("button", {
       name: userData.labels.searchButton,
@@ -152,13 +152,13 @@ export class AE100Page {
       await this.page.getByRole("option", { name: liverTypeOption }).click();
     }
     const isSearchEnabled = await this.searchButton
-      .isEnabled({ timeout: 1000 })
+      .isEnabled({ timeout: userData.timeouts.buttonCheck })
       .catch(() => false);
     if (isSearchEnabled) {
       await Promise.all([
         this.page
           .waitForResponse((r) => r.url().includes(ENDPOINTS.USER.GET_LIST), {
-            timeout: 10000,
+            timeout: userData.timeouts.apiResponse,
           })
           .catch(() => null),
         this.searchButton.click(),
@@ -173,7 +173,7 @@ export class AE100Page {
     try {
       await this.page
         .getByText(userData.labels.loadingMessage)
-        .waitFor({ state: "detached", timeout: 3000 })
+        .waitFor({ state: "detached", timeout: userData.timeouts.clearLoadingDetach })
         .catch(() => {});
 
       const isEnabled = await this.clearButton.isEnabled().catch(() => false);
@@ -194,7 +194,7 @@ export class AE100Page {
       this.page.on("request", onRequest);
 
       await this.clearButton.click();
-      await this.page.waitForTimeout(50);
+      await this.page.waitForTimeout(userData.timeouts.shortTick);
       this.page.off("request", onRequest);
 
       if (requestPromise) {

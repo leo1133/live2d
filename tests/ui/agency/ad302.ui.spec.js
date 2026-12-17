@@ -9,7 +9,7 @@ import { getUiSessionFile } from "../../../src/config/endpoint.js";
  * Áp dụng: Quy chuẩn Trụ cột 2 & Rule 05 (Zero-hardcoding, Page Object Model)
  */
 
-test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ライバー一覧)", () => {
+test.describe.serial("UI AD302: Agency Streamer List", () => {
   let sharedPage;
   let liverPage;
 
@@ -56,7 +56,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       await expect(liverPage.breadcrumb).toBeVisible();
     });
 
-    test("[AD302-9] Verify Tab ライバー一覧 is highlighted active", async () => {
+    test("[AD302-9] Verify Tab is highlighted active", async () => {
       await expect(liverPage.tabLiverList).toBeVisible();
     });
   });
@@ -97,7 +97,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-17] Filter streamers by account status 利用中", async () => {
+    test("[AD302-17] Filter streamers by account status Active", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await liverPage.statusDropdown.selectOption("1");
         await liverPage.searchButton.click();
@@ -105,7 +105,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-18] Filter streamers by account status 停止中", async () => {
+    test("[AD302-18] Filter streamers by account status Inactive", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await liverPage.statusDropdown.selectOption("2");
         await liverPage.searchButton.click();
@@ -113,7 +113,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-19] Filter streamers by account status 退会済み", async () => {
+    test("[AD302-19] Filter streamers by account status Withdrawn", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
         await liverPage.statusDropdown.selectOption("3");
         await liverPage.searchButton.click();
@@ -127,7 +127,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-22] Filter streamers by affiliation status 所属済み", async () => {
+    test("[AD302-22] Filter streamers by affiliation status", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("1");
         await liverPage.searchButton.click();
@@ -135,7 +135,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-23] Filter streamers by status 申請中 (Pending Join Approval)", async () => {
+    test("[AD302-23] Filter streamers by status (Pending Join Approval)", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("3");
         await liverPage.searchButton.click();
@@ -143,7 +143,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-24] Filter streamers by status 退所申請中 (Pending Leave Approval)", async () => {
+    test("[AD302-24] Filter streamers by status (Pending Leave Approval)", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("5");
         await liverPage.searchButton.click();
@@ -151,7 +151,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-25] Filter streamers by status 退所済み", async () => {
+    test("[AD302-25] Filter streamers by status", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
         await liverPage.agencyStatusDropdown.selectOption("6");
         await liverPage.searchButton.click();
@@ -159,7 +159,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
       }
     });
 
-    test("[AD302-28][AD302-29] Clicking [クリア] clears all keywords and resets filters", async () => {
+    test("[AD302-28][AD302-29] Clicking [Clear] clears all keywords and resets filters", async () => {
       await liverPage.searchInput.fill("TestClear");
       await liverPage.clear();
       await expect(liverPage.searchInput).toHaveValue("");
@@ -175,7 +175,7 @@ test.describe.serial("UI AD302: Agency Streamer List (事務所詳細_所属ラ�
     });
 
     test("[AD302-31] Verify main data columns in table", async () => {
-      await expect(liverPage.table.locator("thead")).toBeVisible();
+      await expect(liverPage.table.locator(ad302Data.selectors.tableHeaders).first()).toBeVisible();
     });
 
     test("[AD302-34][AD302-35] Verify expand/collapse button for advanced column group [»] / [«]", async () => {

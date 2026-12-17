@@ -4,7 +4,7 @@ import { AF400CategoryAPI } from "../../../src/api/gift/AF400API.js";
 import { af400Data } from "../../../src/test-data/gift/af400Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
-test.describe.serial("UI AF400: Gift Manage - Gift Category (ギフトカテゴリ管理)", () => {
+test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
   let sharedPage;
   let categoryPage;
   const createdCategoryNames = [];
@@ -38,7 +38,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category (ギフトカテゴ�
   });
 
   test.describe("1. Common, Navigation & Category List", () => {
-    test("[AF400-1]: Sidebar menu ギフトカテゴリ管理 and tab title display validly", async () => {
+    test("[AF400-1]: Sidebar menu and tab title display validly", async () => {
       if ((await categoryPage.sidebarMenu.count()) > 0) {
         await expect(categoryPage.sidebarMenu.first()).toBeVisible();
       }
@@ -75,7 +75,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category (ギフトカテゴ�
   });
 
   test.describe("2. Create Category Modal & Validations", () => {
-    test("[AF400-9]: 新規登録 button opens Create Category modal", async () => {
+    test("[AF400-9]: Register button opens Create Category modal", async () => {
       await categoryPage.openCreateModal();
       await expect(categoryPage.modal).toBeVisible();
       await expect(categoryPage.modalInput).toBeVisible();
@@ -143,7 +143,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category (ギフトカテゴ�
   });
 
   test.describe("3. Edit & Delete Category Modals", () => {
-    test("[AF400-10]: Clicking category name opens Edit Modal (カテゴリを編集します)", async () => {
+    test("[AF400-10]: Clicking category name opens Edit Modal", async () => {
       await categoryPage.closeModal();
       await categoryPage.tableRows.first().click();
       await expect(categoryPage.modal).toBeVisible({ timeout: af400Data.timeouts.modal });
@@ -164,7 +164,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category (ギフトカテゴ�
       });
     }
 
-    test("[AF400-32]: Canceling edit (closing Edit Modal without clicking 保存) keeps old name", async () => {
+    test("[AF400-32]: Canceling edit keeps old name", async () => {
       await categoryPage.closeModal();
       await categoryPage.goto();
       await expect(categoryPage.table).toBeVisible();
@@ -179,7 +179,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category (ギフトカテゴ�
       await expect(categoryPage.table).toBeVisible();
     });
 
-    test("[AF400-14]: Clicking Delete button (if present) and キャンセル preserves the list", async () => {
+    test("[AF400-14]: Clicking Delete button (if present) and Cancel preserves the list", async () => {
       if ((await categoryPage.deleteButtons.count()) > 0 && (await categoryPage.deleteButtons.first().isVisible())) {
         await categoryPage.deleteButtons.first().click();
         await categoryPage.alertDialog.first().waitFor({ state: "visible", timeout: af400Data.timeouts.modal }).catch(() => {});

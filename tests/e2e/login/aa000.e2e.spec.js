@@ -53,7 +53,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
         );
       } catch (e) {
         console.warn("Retrying UI login in Case 50 after transient delay...");
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(loginData.timeouts.uiSettle);
         await page.context().clearCookies();
         await page
           .evaluate(() => {
@@ -81,7 +81,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     loginPage,
   }) => {
     // 1s cooldown to prevent Firebase token exchange rate-limiting on same account UID
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(loginData.timeouts.uiSettle);
 
     const idPayload = {
       ...baseApiPayload,
@@ -109,7 +109,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
         );
       } catch (e) {
         console.warn("Retrying UI login in Case 51 after transient delay...");
-        await page.waitForTimeout(1000);
+        await page.waitForTimeout(loginData.timeouts.uiSettle);
         await page.context().clearCookies();
         await page
           .evaluate(() => {
@@ -136,7 +136,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(loginData.timeouts.uiSettle);
     const wrongPassword = generateRandomString(10, true, true);
 
     const [apiResponse] = await Promise.all([
@@ -160,7 +160,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(loginData.timeouts.uiSettle);
     const wrongEmail = generateRandomEmail(true);
 
     const [apiResponse] = await Promise.all([
@@ -184,7 +184,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(loginData.timeouts.uiSettle);
     const wrongEmail = generateRandomEmail(true);
     const wrongPassword = generateRandomString(10, true, true);
 
@@ -232,7 +232,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       await expect(
         page.getByText(loginData.messages.accountRequired),
       ).toBeVisible();
-    }).toPass({ timeout: 5000 });
+    }).toPass({ timeout: loginData.timeouts.polling });
   });
 
   test("Case 56: Empty Password - API rejects 422, UI shows required error", async ({
@@ -262,7 +262,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       await expect(
         page.getByText(loginData.messages.passwordRequired),
       ).toBeVisible();
-    }).toPass({ timeout: 5000 });
+    }).toPass({ timeout: loginData.timeouts.polling });
   });
 
   test("Case 57: Empty Email and Password - API 422, UI shows both errors", async ({
@@ -295,6 +295,6 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       await expect(
         page.getByText(loginData.messages.passwordRequired),
       ).toBeVisible();
-    }).toPass({ timeout: 5000 });
+    }).toPass({ timeout: loginData.timeouts.polling });
   });
 });

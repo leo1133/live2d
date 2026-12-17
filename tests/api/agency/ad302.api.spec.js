@@ -1,4 +1,5 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { hasRawRequestMarker, parseRawRequestParams } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AD302API, AD302AgencyAPI } from "../../../src/api/agency/AD302API.js";
 import { apiAd302Data } from "../../../src/test-data/agency/apiAd302Data.js";
@@ -27,9 +28,9 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
       let payload = {};
 
       // Xử lý path parameter đặc biệt
-      if (tc.vpId === "PATH-001" && tc.rawRequest.includes("string")) {
+      if (tc.vpId === "PATH-001" && hasRawRequestMarker(tc.rawRequest, "string")) {
         targetAgencyId = "abc";
-      } else if (tc.vpId === "PATH-002" && tc.rawRequest.includes("float")) {
+      } else if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "float")) {
         targetAgencyId = "1.5";
       } else if (tc.vpId === "PATH-004") {
         targetAgencyId = "-1";
@@ -40,19 +41,15 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
       }
 
       // Xử lý query params
-      if (tc.rawRequest.includes("q=")) {
-        const qMatch = tc.rawRequest.match(/q=([^&,\s]+)/);
-        if (qMatch) queryParams.q = qMatch[1];
-      }
-      if (tc.rawRequest.includes("status=")) {
-        const statusMatch = tc.rawRequest.match(/status=([^&,\s]+)/);
-        if (statusMatch) queryParams.status = statusMatch[1];
-      }
+      queryParams = tc.queryParams || parseRawRequestParams(tc.rawRequest, []);
 
       // Xử lý header: dùng unauthenticatedRequest cho case thiếu header để không gửi kèm Master Admin token
-      const isNoAuthCase = tc.vpId === "HDR-001" || tc.vpId === "AUTH-001" || tc.rawRequest.includes("Headers: {}");
+      const isNoAuthCase =
+        tc.vpId === "HDR-001" ||
+        tc.vpId === "AUTH-001" ||
+        hasRawRequestMarker(tc.rawRequest, "Headers: {}");
       const activeClient = isNoAuthCase ? new AD302AgencyAPI(unauthenticatedRequest) : agencyApi;
-      if (tc.rawRequest.includes("Headers: {}")) {
+      if (hasRawRequestMarker(tc.rawRequest, "Headers: {}")) {
         headers = {};
       }
 

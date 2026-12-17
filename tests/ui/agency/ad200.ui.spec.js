@@ -10,7 +10,7 @@ import { getUiSessionFile } from "../../../src/config/endpoint.js";
  * Áp dụng: Quy chuẩn Trụ cột 2 & Rule 05 (Zero-hardcoding, Page Object Model)
  */
 
-test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => {
+test.describe.serial("UI AD200: Register Agency", () => {
   let sharedPage;
   let createPage;
 
@@ -74,14 +74,14 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 1. Trường 事務所名 (Name)
-    test.describe("Field 事務所名 (Agency Name)", () => {
+    test.describe("Field (Agency Name)", () => {
       test("[AD200-8] Verify Agency Name input placeholder", async () => {
         await expect(createPage.nameInput).toHaveAttribute("placeholder", ad200Data.placeholders.name);
       });
 
       test("[AD200-9][AD200-10] Enter valid name with Kanji/Katakana and special characters", async () => {
-        await createPage.nameInput.fill("テスト事務所 & Co. #1");
-        await expect(createPage.nameInput).toHaveValue("テスト事務所 & Co. #1");
+        await createPage.nameInput.fill(ad200Data.labels.sampleSpecialName);
+        await expect(createPage.nameInput).toHaveValue(ad200Data.labels.sampleSpecialName);
       });
 
       test("[AD200-11][AD200-12] Verify boundary values Min 1 and Max 20 characters", async () => {
@@ -103,7 +103,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-14] Show error when submitting with empty 事務所名 field", async () => {
+      test("[AD200-14] Show error when submitting with empty field", async () => {
         await createPage.nameInput.fill("");
         await createPage.submit();
         await expect(createPage.nameError.or(createPage.toastNotification)).toContainText(ad200Data.messages.nameRequired);
@@ -111,7 +111,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 2. Trường 事務所ID (Code)
-    test.describe("Field 事務所ID (Agency Code)", () => {
+    test.describe("Field ID (Agency Code)", () => {
       test("[AD200-17] Verify placeholder and ID format helper text", async () => {
         await expect(createPage.codeInput).toHaveAttribute("placeholder", ad200Data.placeholders.code);
         await expect(createPage.codeHint).toBeVisible();
@@ -139,7 +139,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-25] Show error when submitting with empty 事務所ID field", async () => {
+      test("[AD200-25] Show error when submitting with empty ID field", async () => {
         await createPage.codeInput.fill("");
         await createPage.submit();
         await expect(createPage.codeError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -147,7 +147,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 3. Trường 連絡先 オーナー名 (Contact Owner Name)
-    test.describe("Field 連絡先 オーナー名 (Contact Owner Name)", () => {
+    test.describe("Field (Contact Owner Name)", () => {
       test("[AD200-35] Verify Contact Owner Name input placeholder", async () => {
         await expect(createPage.contactNameInput).toHaveAttribute("placeholder", ad200Data.placeholders.contactName);
       });
@@ -160,7 +160,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         await expect(createPage.contactNameInput).toHaveValue(ad200Data.boundaryCases.contactNameMax);
       });
 
-      test("[AD200-40] Show error when 連絡先 オーナー名 field is empty", async () => {
+      test("[AD200-40] Show error when field is empty", async () => {
         await createPage.contactNameInput.fill("");
         await createPage.submit();
         await expect(createPage.contactNameError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -168,7 +168,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 4. Trường 電話番号 (Phone)
-    test.describe("Field 電話番号 (Phone Number)", () => {
+    test.describe("Field (Phone Number)", () => {
       test("[AD200-41] Verify Phone Number input placeholder", async () => {
         await expect(createPage.contactPhoneInput).toHaveAttribute("placeholder", ad200Data.placeholders.contactPhone);
       });
@@ -199,7 +199,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-49] Show error when 電話番号 field is empty", async () => {
+      test("[AD200-49] Show error when field is empty", async () => {
         await createPage.contactPhoneInput.fill("");
         await createPage.submit();
         await expect(createPage.contactPhoneError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -207,7 +207,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
     });
 
     // 5. Trường メールアドレス (Email)
-    test.describe("Field メールアドレス (Email Address)", () => {
+    test.describe("Field (Email Address)", () => {
       test("[AD200-50] Verify Email input placeholder", async () => {
         await expect(createPage.contactEmailInput).toHaveAttribute("placeholder", ad200Data.placeholders.contactEmail);
       });
@@ -225,7 +225,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
         }
       });
 
-      test("[AD200-55] Show error when メールアドレス field is empty", async () => {
+      test("[AD200-55] Show error when field is empty", async () => {
         await createPage.contactEmailInput.fill("");
         await createPage.submit();
         await expect(createPage.contactEmailError.or(createPage.toastNotification)).toContainText(ad200Data.messages.emptyFieldSuffix);
@@ -237,7 +237,7 @@ test.describe.serial("UI AD200: Register Agency (事務所新規登録)", () => 
   // III. BUTTONS & FORM LIFECYCLE
   // ==========================================
   test.describe("3. Action Buttons & Confirmation Modal", () => {
-    test("[AD200-58][AD200-59] Clicking [キャンセル] with form data shows MSG67 modal and cancels modal", async () => {
+    test("[AD200-58][AD200-59] Clicking [Cancel] with form data shows MSG67 modal and cancels modal", async () => {
       await createPage.nameInput.fill("Dirty Form Agency");
       await createPage.cancelButton.click();
       await expect(createPage.cancelModal).toBeVisible();

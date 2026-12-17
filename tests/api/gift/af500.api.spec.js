@@ -6,7 +6,7 @@ import { AF300GiftDetailAPI } from "../../../src/api/gift/AF300API.js";
 import { apiAf500Data } from "../../../src/test-data/gift/apiAf500Data.js";
 import { buildGiftPayload } from "../../../src/test-data/gift/apiAf200Data.js";
 
-test.describe("API AF500: GIFT Animation Type (演出種類)", () => {
+test.describe("API AF500: GIFT Animation Type", () => {
   async function resolveGiftId(authenticatedRequest, res, payloadName) {
     const body = await res.json().catch(() => ({}));
     let id = body?.id ?? body?.data?.id ?? null;

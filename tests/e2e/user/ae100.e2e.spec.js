@@ -23,7 +23,7 @@ test.describe("E2E User List Suite: UI + API Integration", () => {
     sharedPage = await context.newPage();
     userPage = new UserPage(sharedPage);
     await sharedPage.goto(userData.url, { waitUntil: "domcontentloaded" });
-    await userPage.searchInput.waitFor({ state: "visible", timeout: 15000 });
+    await userPage.searchInput.waitFor({ state: "visible", timeout: userData.timeouts.elementVisible });
   });
 
   test.afterAll(async () => {

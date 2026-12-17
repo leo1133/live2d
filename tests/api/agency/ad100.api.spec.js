@@ -1,4 +1,5 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { parseRawRequestParams, resolveApiAuthMode } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AD100API, AD100AgencyAPI } from "../../../src/api/agency/AD100API.js";
 import { apiAd100Data } from "../../../src/test-data/agency/apiAd100Data.js";
@@ -151,35 +152,21 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
             authenticatedRequest,
             unauthenticatedRequest,
           }) => {
-            const isAuthNegative =
-              (tc.group.includes("Authorization") && (tc.expectedStatus === HTTP_STATUS_CODE.UNAUTHORIZED || tc.expectedStatus === HTTP_STATUS_CODE.FORBIDDEN)) ||
-              tc.title.includes("không kèm bất kỳ Header") ||
-              tc.title.includes("Thiếu hoàn toàn header") ||
-              tc.title.includes("Token rác") ||
-              tc.title.includes("Token đã quá hạn");
-
-            const requestClient = isAuthNegative
-              ? unauthenticatedRequest
-              : authenticatedRequest;
+            const authMode = resolveApiAuthMode(tc);
+            const requestClient =
+              authMode === "authenticated" ? authenticatedRequest : unauthenticatedRequest;
             const api = new AD100AgencyAPI(requestClient);
+            const headers =
+              authMode === "invalid_token"
+                ? { Authorization: "Bearer invalid_or_expired_token" }
+                : undefined;
 
-            let payload = {};
-            if (tc.rawRequest.includes("q=")) {
-              const qMatch = tc.rawRequest.match(/q=([^&,\s}]+)/);
-              if (qMatch) payload.q = qMatch[1];
-            }
-            if (tc.rawRequest.includes("page=")) {
-              const pageMatch = tc.rawRequest.match(/page=([^&,\s}]+)/);
-              if (pageMatch) payload.page = isNaN(pageMatch[1]) ? pageMatch[1] : Number(pageMatch[1]);
-            }
-            if (tc.rawRequest.includes("items_per_page=")) {
-              const limitMatch = tc.rawRequest.match(/items_per_page=([^&,\s}]+)/);
-              if (limitMatch) payload.items_per_page = isNaN(limitMatch[1]) ? limitMatch[1] : Number(limitMatch[1]);
-            }
+            const payload = tc.payload || parseRawRequestParams(tc.rawRequest);
 
             const response = await api.getAgencyList({
               method: tc.method || "POST",
               payload,
+              ...(headers ? { headers } : {}),
               endpoint: tc.endpoint.startsWith("http")
                 ? tc.endpoint
                 : getApiBaseUrl() + tc.endpoint,
@@ -236,7 +223,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       }
     });
 
-    test("[AD100-API-CR02] Affiliated liver count logic: member_count only counts 所属済み users", async ({
+ test("[AD100-API-CR02] Affiliated liver count logic: member_count only counts users", async ({
       authenticatedRequest,
     }) => {
       const api = new AD100AgencyAPI(authenticatedRequest);

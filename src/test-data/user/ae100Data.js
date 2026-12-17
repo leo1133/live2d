@@ -1,15 +1,36 @@
 export const userData = {
   url: "/users",
   dashboardUrl: "/",
+  dashboardUrlRegex: /\/$/,
+  secondPageRangePrefix: "11〜",
   csvPath: "src/test-data/csv/getListUser.csv",
   titles: {
     dashboard: "ダッシュボード",
+  },
+  timeouts: {
+    elementVisible: 15000,
+    buttonCheck: 1000,
+    clearLoadingDetach: 3000,
+    apiResponse: 10000,
+    shortTick: 50,
   },
   selectors: {
     breadcrumbItem: 'li[data-slot="breadcrumb-item"]',
     breadcrumbCurrentPage: "span[aria-current='page']",
     tableRows: "table tbody tr",
+    tableHeaders: "thead th",
+    tableCells: "td",
+    headerCell: "th",
+    columnIndex: {
+      expandToggle: 10,
+      collapseToggle: 14,
+    },
     combobox: 'button[role="combobox"]',
+    comboboxIndex: {
+      status: 0,
+      affiliation: 1,
+      liverType: 2,
+    },
     paginationSummary: 'p:has-text("件を表示")',
   },
   labels: {
@@ -44,6 +65,9 @@ export const userData = {
     nextPage: "次のページへ",
     lastPage: "最後のページへ",
     summaryText: "件を表示",
+    firstPagePrefix: "中 1〜",
+    page1ButtonRegex: /1ページへ移動|^1$/,
+    page2ButtonRegex: /2ページへ移動|^2$/,
     summaryRegex: /全\s*([\d,]+)\s*件中\s*([\d,]+)〜([\d,]+)\s*件を表示/,
   },
   tableHeaders: [

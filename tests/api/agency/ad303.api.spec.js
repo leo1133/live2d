@@ -1,4 +1,5 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
 import { AD303API, AD303AgencyAPI } from "../../../src/api/agency/AD303API.js";
@@ -88,20 +89,20 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
       let isNegativePathParam = false;
 
       // Xử lý path parameter đặc biệt (ID không tồn tại / sai định dạng -> an toàn)
-      if (tc.vpId === "PATH-001" && tc.rawRequest.includes("string")) {
+      if (tc.vpId === "PATH-001" && hasRawRequestMarker(tc.rawRequest, "string")) {
         targetAgencyId = "abc";
         isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-002" && tc.rawRequest.includes("float")) {
+      } else if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "float")) {
         targetAgencyId = "1.5";
         isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-002" && tc.rawRequest.includes("999999")) {
+      } else if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "999999")) {
         targetAgencyId = "99999999";
         isNegativePathParam = true;
       } else if (tc.vpId === "PATH-003" || tc.vpId === "PATH-004") {
         targetAgencyId = "-1";
         isNegativePathParam = true;
       } else if (tc.vpId === "PATH-005") {
-        targetAgencyId = tc.rawRequest.includes("abc") ? "abc" : "0";
+        targetAgencyId = hasRawRequestMarker(tc.rawRequest, "abc") ? "abc" : "0";
         isNegativePathParam = true;
       } else if (tc.vpId === "PATH-006") {
         targetAgencyId = "99999999";
@@ -115,7 +116,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
       }
 
       // Xử lý header xác thực: không dùng authenticatedRequest khi test thiếu header
-      const isNoAuthCase = tc.vpId === "HDR-001" || tc.rawRequest.includes("Headers: {}");
+      const isNoAuthCase = tc.vpId === "HDR-001" || hasRawRequestMarker(tc.rawRequest, "Headers: {}");
       let activeClient = agencyApi;
       if (isNoAuthCase) {
         activeClient = new AD303AgencyAPI(unauthenticatedRequest);

@@ -30,7 +30,7 @@ test.describe("AS100 — Sales Analysis Dashboard (E2E Integration Suite)", () =
     expect(deepLinkBody.period_summary).toEqual(baseBody.period_summary);
   });
 
-  test("[AS100-124][AS100-125] E2E: Click CSV出力 downloads file & verifies 21 Japanese columns", async ({ page }) => {
+  test("[AS100-124][AS100-125] E2E: Click CSV downloads file & verifies 21 Japanese columns", async ({ page }) => {
     const as100Page = new AS100Page(page);
     await as100Page.goto();
 

@@ -29,7 +29,7 @@ test.describe.serial("E2E Gacha Management", () => {
     await sharedPage.route(/\.(png|jpeg|jpg|webp)$/, (route) => route.abort());
     gachaPage = new GachaPage(sharedPage);
     await sharedPage.goto(gachaData.url, { waitUntil: "domcontentloaded" });
-    await gachaPage.searchInput.waitFor({ state: "visible", timeout: 15000 });
+    await gachaPage.searchInput.waitFor({ state: "visible", timeout: gachaData.timeouts.elementVisible });
   });
 
   test.beforeEach(async ({ authenticatedRequest }) => {
@@ -47,7 +47,7 @@ test.describe.serial("E2E Gacha Management", () => {
     } else {
       await gachaPage.clearFilters();
     }
-    await gachaPage.searchInput.waitFor({ state: "visible", timeout: 15000 });
+    await gachaPage.searchInput.waitFor({ state: "visible", timeout: gachaData.timeouts.elementVisible });
   }
 
   async function fetchGachaApi(extraParams = {}) {

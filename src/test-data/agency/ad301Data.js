@@ -3,9 +3,12 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
+
 export const ad301Data = {
   routes: {
     detail: (agencyId = 1) => `/agencies/detail/${agencyId}?tab=detail`,
+    revenueTabRegex: /agencies\/detail\/\d+.*tab=revenue/,
     buildQuery: (params = {}) => {
       const searchParams = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
@@ -48,6 +51,7 @@ export const ad301Data = {
     pageTitle: "事務所詳細",
     breadcrumbs: "＞ 事務所管理 ＞ 事務所詳細",
     sidebarMenu: "事務所管理",
+    breadcrumbNav: "breadcrumb",
     tabDetail: "詳細",
     tabLiverList: "ライバー一覧",
     tabRevenue: "売上",
@@ -62,11 +66,15 @@ export const ad301Data = {
     btnDelete: "削除",
     btnChangePassword: "パスワード変更",
     btnSelectImage: "画像を選択",
+    btnSelectImageRegex: /画像(を選択|をアップロード|アップロード)/,
     statusActive: "利用中",
     statusInactive: "停止中",
     modalConfirmDelete: "削除",
+    modalConfirmDeleteRegex: /削除/,
     modalConfirmStatus: "停止する",
+    modalConfirmStatusRegex: /停止|確認/,
     modalCancel: "キャンセル",
+    modalCancelRegex: /キャンセル/,
   },
 
   placeholders: {
@@ -84,24 +92,30 @@ export const ad301Data = {
     deleteConfirm: /削除.*取り消せません|本当に削除しますか/, // MSG66
     statusChangeConfirm: /停止.*所属ライバー|停止/, // MSG65
     emailChangePending: "確認メールを送信しました。メール内のリンクから手続きを完了してください。", // PEM4 info
-    notFound: "対象のデータが見つかりません。", // CMMSG3
-    permissionDenied: "この操作を行う権限がありません。", // CMMSG5
+    notFound: COMMON_MESSAGES.CMMSG3,
+    permissionDenied: COMMON_MESSAGES.CMMSG5,
     duplicateName: "事務所名は既に存在しています。", // CMMSG57
     duplicateCode: "この事務所IDは既に使用されています。", // MSG15
-    emptyFieldSuffix: "は空欄にできません。", // CMMSG29
+    emptyFieldSuffix: COMMON_MESSAGES.CMMSG29,
     nameRequired: /(は空欄にできません。|文字数が足りません)/,
     tooLongSuffix: "は文字数が多すぎます。20文字以内で入力してください。", // CMMSG49
     tooShortCode: "事務所IDは文字数が足りません。3文字以上で入力してください。", // CMMSG52
     tooShortPhone: "電話番号は文字数が足りません。5文字以上で入力してください。", // CMMSG52
-    invalidCodeFormat: "半角英数字で入力してください。", // CMMSG55
-    invalidEmailFormat: "正しいメールアドレスの形式で入力してください。", // CMMSG47
-    invalidPhoneFormat: "半角数字で入力してください。", // CMMSG50
+    invalidCodeFormat: COMMON_MESSAGES.CMMSG55,
+    invalidEmailFormat: COMMON_MESSAGES.CMMSG47_EMAIL,
+    invalidPhoneFormat: COMMON_MESSAGES.CMMSG50,
     passwordHistoryConstraint: "過去3回以内に使用したパスワードは設定できません。", // MSG261
+  },
+
+  timeouts: {
+    uiSettle: 300,
   },
 
   sampleData: {
     agencyId: 1,
     name: "テスト事務所_AD301",
+    updatedName: "新事務所2026",
+    updatedContactName: "佐藤 健太郎",
     code: "ad301test01",
     contactName: "佐藤 健",
     contactPhone: "09087654321",

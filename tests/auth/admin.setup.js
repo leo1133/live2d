@@ -67,7 +67,7 @@ setup("Authenticate UI Admin & Cache Session", async ({ page }) => {
     await loginPage.verifyLoginSuccess(loginData.credentials.textLoginSuccess);
   } catch (err) {
     console.warn("[AUTH SETUP] Retrying login after transient delay...");
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(loginData.timeouts.uiSettle);
     await page.context().clearCookies();
     await page
       .evaluate(() => {

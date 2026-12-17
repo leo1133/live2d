@@ -65,8 +65,7 @@ export class AD100Page {
           name: ad100Data.labels.btnCreate,
           exact: true,
         })
-      )
-      .or(page.locator(`a:has-text("${ad100Data.labels.btnCreate}")`));
+      );
 
     // 3. Static Table & Headers
     this.table = page
@@ -141,7 +140,7 @@ export class AD100Page {
    * Locator động: Lấy button menu Sidebar theo tên linh hoạt
    */
   getSidebarMenu(menuName = ad100Data.labels.sidebarMenu) {
-    return this.sidebarComponent.getParentMenu(menuName = ad100Data.labels.sidebarMenu);
+    return this.sidebarComponent.getParentMenu(menuName);
   }
 
   /**
@@ -191,14 +190,14 @@ export class AD100Page {
    */
   getTableRowById(agencyId) {
     return this.tableRows.filter({
-      has: this.page.locator(`${ad100Data.selectors.tableCells}:text("${agencyId}")`),
+      has: this.page.locator(ad100Data.selectors.tableCells, { hasText: String(agencyId) }),
     });
   }
 
   /**
    * Locator động: Lấy ô (Cell) theo tên cột ngữ nghĩa - Triệt tiêu Magic Index
    */
-  getTableCell(rowIndex = 0, columnName = "id") {
+  getTableCell(rowIndex, columnName) {
     const colIndex = ad100Data.selectors.columns[columnName];
     if (colIndex === undefined) {
       throw new Error(`Cột "${columnName}" không tồn tại trong ad100Data.selectors.columns`);
@@ -288,7 +287,7 @@ export class AD100Page {
       if (tagName === "select") {
         await this.statusDropdown.selectOption({ label: statusText });
       } else {
-        if (statusText === ad100Data.dropdownOptions.status.all || statusText === "全て") {
+        if (statusText === ad100Data.dropdownOptions.status.all) {
           const currentText = await this.statusDropdown.innerText();
           if (
             currentText.includes(ad100Data.dropdownOptions.status.active) ||
