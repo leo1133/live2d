@@ -9,6 +9,9 @@ export const ad100Data = {
   routes: {
     agencyList: "/agencies",
     agencyCreate: "/agencies/create",
+    agencyCreateRegex: /.*create/,
+    agencyStreamerTabRegex: /.*tab=list-streamer|.*livers|.*302/,
+    agencyDetailRegex: /\/agencies\/detail\/\d+/,
     agencyDetail: (id) => `/agencies/detail/${id}?tab=detail`,
     agencyLivers: (id) => `/agencies/detail/${id}?tab=list-streamer`,
     buildAgencyListQuery: (params = {}) => {

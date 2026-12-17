@@ -32,15 +32,15 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
 
   test("[AS100-018] Display Batch Timestamp format (yyyy/mm/dd hh:mm:ss)", async () => {
     await expect(as100Page.batchTimestamp).toBeVisible();
-    await expect(as100Page.batchTimestamp).toHaveText(/\d{4}\/\d{2}\/\d{2}\s\d{2}:\d{2}:\d{2}/);
+    await expect(as100Page.batchTimestamp).toHaveText(as100Data.routes.batchTimestampRegex);
   });
 
-  test("[AS100-020][AS100-021] Breadcrumb displays accurately & clicking ホーム works", async ({ page }) => {
+  test("[AS100-020][AS100-021] Breadcrumb displays accurately & clicking works", async ({ page }) => {
     await expect(as100Page.breadcrumb).toContainText(as100Data.labels.sidebarSales);
     const homeLink = as100Page.breadcrumb.getByRole("link", { name: as100Data.labels.breadcrumbHome });
     if (await homeLink.isVisible()) {
       await homeLink.click();
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(as100Data.routes.homeUrlRegex);
     }
   });
 
@@ -48,14 +48,14 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   // SECTION 2: SEARCH BOXES (DDT) & DATEPICKER PRESETS
   // =========================================================================
   for (const tc of as100Data.searchInputMatrix) {
-    test(`[${tc.tcId}] Search box [2] 利用者名・ID — ${tc.desc}`, async () => {
+    test(`[${tc.tcId}] Search box [2] ID — ${tc.desc}`, async () => {
       await as100Page.userKeywordInput.fill(tc.value);
       const res = await as100Page.searchAndWaitResponse();
       expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
     });
   }
 
-  test("[AS100-033][AS100-034] Search box [3] ライバー名・ID input & clear data", async () => {
+  test("[AS100-033][AS100-034] Search box [3] ID input & clear data", async () => {
     await as100Page.streamerKeywordInput.fill("Liver_01@#");
     await expect(as100Page.streamerKeywordInput).toHaveValue("Liver_01@#");
     await as100Page.streamerKeywordInput.fill("");
@@ -101,7 +101,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
     });
   }
 
-  test("[AS100-088] クリア button resets all filters & re-calls API 1", async () => {
+  test("[AS100-088] Clear button resets all filters & re-calls API 1", async () => {
     await as100Page.userKeywordInput.fill("999999");
     const res = await as100Page.clearFilters();
     expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
@@ -111,16 +111,16 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   // =========================================================================
   // SECTION 4: SORTING, PAGINATION & URL TAMPERING (DDT)
   // =========================================================================
-  test("[AS100-148] Sort column [16] 開始日時 toggles ASC/DESC", async () => {
-    const header = as100Page.getTableHeader("開始日時");
+  test("[AS100-148] Sort column [16] toggles ASC/DESC", async () => {
+    const header = as100Page.getTableHeader(as100Data.labels.headerStartDateTime);
     await header.click();
     await expect(as100Page.table).toBeVisible();
     await header.click();
     await expect(as100Page.table).toBeVisible();
   });
 
-  test("[AS100-149] Sort column [17] 終了日時 toggles ASC/DESC (NULLS LAST)", async () => {
-    const header = as100Page.getTableHeader("終了日時");
+  test("[AS100-149] Sort column [17] toggles ASC/DESC (NULLS LAST)", async () => {
+    const header = as100Page.getTableHeader(as100Data.labels.headerEndDateTime);
     await header.click();
     await expect(as100Page.table).toBeVisible();
   });
@@ -135,7 +135,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   for (const tc of as100Data.urlTamperingMatrix) {
     test(`[${tc.tcId}] URL Tampering: ${tc.desc}`, async ({ page }) => {
       await as100Page.goto(tc.query);
-      await expect(page.locator("body")).not.toContainText(as100Data.messages.CMMSG1);
+      await expect(page.locator(as100Data.selectors.body)).not.toContainText(as100Data.messages.CMMSG1);
     });
   }
 
@@ -157,7 +157,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   // SECTION 3B: PULLDOWNS [7] CATEGORY, [9] STREAM TYPE, [10] CURRENCY (DDT)
   // =========================================================================
   for (const cat of as100Data.categoryFilterMatrix) {
-    test(`[${cat.tcId}] Pulldown [7] カテゴリー select ${cat.label}`, async () => {
+    test(`[${cat.tcId}] Pulldown [7] select ${cat.label}`, async () => {
       await as100Page.categorySelect.selectOption({ label: cat.label });
       const res = await as100Page.searchAndWaitResponse();
       expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
@@ -166,7 +166,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   }
 
   for (const st of as100Data.streamTypeFilterMatrix) {
-    test(`[${st.tcId}] Pulldown [9] 配信状態 select ${st.label}`, async () => {
+    test(`[${st.tcId}] Pulldown [9] select ${st.label}`, async () => {
       await as100Page.streamTypeSelect.selectOption({ label: st.label });
       const res = await as100Page.searchAndWaitResponse();
       expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
@@ -227,14 +227,14 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
     });
   }
 
-  test("[AS100-123][AS100-194] Open Modal AS101 & click 変更 without selecting a row shows MSG247", async () => {
+  test("[AS100-123][AS100-194] Open Modal AS101 & click without selecting a row shows MSG247", async () => {
     const res = await as100Page.openModalAs101();
     expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
     await as100Page.modalUpdateButton.click();
     await expect(as100Page.errorAlert.or(as100Page.toastMessage)).toContainText(as100Data.messages.MSG247);
   });
 
-  test("[AS100-199][AS100-200] Close Modal AS101 via キャンセル & reset state on reopen", async () => {
+  test("[AS100-199][AS100-200] Close Modal AS101 via Cancel & reset state on reopen", async () => {
     await as100Page.openModalAs101();
     await as100Page.modalRateInput.fill("");
     await as100Page.modalCancelButton.click();

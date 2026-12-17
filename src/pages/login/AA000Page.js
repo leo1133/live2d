@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { aa000Data, loginData } from "../../test-data/login/aa000Data.js";
+import { aa000Data, loginData, ERROR_MESSAGES } from "../../test-data/login/aa000Data.js";
 import { ENDPOINTS } from "../../config/endpoint.js";
 import { HTTP_STATUS_CODE } from "../../utils/constants.js";
 
@@ -39,23 +39,23 @@ export class AA000Page {
   async goto() {
     try {
       await this.page.goto(loginData.url, { waitUntil: "domcontentloaded" });
-      await this.accountInput.waitFor({ state: "visible", timeout: 15000 });
-      await this.loginButton.waitFor({ state: "visible", timeout: 15000 });
+      await this.accountInput.waitFor({ state: "visible", timeout: loginData.timeouts.elementVisible });
+      await this.loginButton.waitFor({ state: "visible", timeout: loginData.timeouts.elementVisible });
     } catch {
       await this.page.waitForTimeout(loginData.timeouts.retryDelay);
       await this.page.goto(loginData.url, { waitUntil: "domcontentloaded" });
-      await this.accountInput.waitFor({ state: "visible", timeout: 15000 });
-      await this.loginButton.waitFor({ state: "visible", timeout: 15000 });
+      await this.accountInput.waitFor({ state: "visible", timeout: loginData.timeouts.elementVisible });
+      await this.loginButton.waitFor({ state: "visible", timeout: loginData.timeouts.elementVisible });
     }
 
     // Đảm bảo Next.js React hydration hoàn tất và gắn xong event listener
     await this.page
       .waitForFunction(
-        () => {
-          const input = document.querySelector("input");
+        (sel) => {
+          const input = document.querySelector(sel.input);
           const btn =
-            document.querySelector('button[type="submit"]') ||
-            document.querySelector("button");
+            document.querySelector(sel.submitButton) ||
+            document.querySelector(sel.fallbackButton);
           return Boolean(
             input &&
               Object.keys(input).some((k) => k.startsWith("__reactFiber")) &&
@@ -63,7 +63,8 @@ export class AA000Page {
               Object.keys(btn).some((k) => k.startsWith("__reactFiber")),
           );
         },
-        { timeout: 7000 },
+        loginData.selectors.hydration,
+        { timeout: loginData.timeouts.hydrationWait },
       )
       .catch(() => null);
   }
@@ -140,7 +141,7 @@ export class AA000Page {
     const errorHandler = (msg) => {
       const text = msg.text();
       if (
-        text.includes("Firebaseでのログイン中にエラーが発生しました") ||
+        text.includes(ERROR_MESSAGES.FIREBASE_LOGIN_ERROR_JA) ||
         text.includes("auth/network-request-failed")
       ) {
         clientAuthError = text;

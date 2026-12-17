@@ -36,13 +36,13 @@ test.describe.serial("UI User Management Suite", () => {
     if (!sharedPage.url().includes(userData.url)) {
       await sharedPage.goto(userData.url, { waitUntil: "domcontentloaded" });
     }
-    await userPage.searchInput.waitFor({ state: "visible", timeout: 15000 });
-    await expect(userPage.tableRows.first()).toBeVisible({ timeout: 15000 });
+    await userPage.searchInput.waitFor({ state: "visible", timeout: userData.timeouts.elementVisible });
+    await expect(userPage.tableRows.first()).toBeVisible({ timeout: userData.timeouts.elementVisible });
   }
 
   test.describe("1. Screen Access", () => {
-    test(`TC${tcIndex++} - Verify successful navigation to User Management screen (利用者管理)`, async () => {
-      await expect(sharedPage).toHaveURL(/\/$/);
+    test(`TC${tcIndex++} - Verify successful navigation to User Management screen`, async () => {
+      await expect(sharedPage).toHaveURL(userData.dashboardUrlRegex);
       await userPage.navigateToUser();
       await expect(sharedPage).toHaveURL(new RegExp(userData.url));
 
@@ -76,7 +76,7 @@ test.describe.serial("UI User Management Suite", () => {
         sharedPage.waitForURL(/\/$/, { waitUntil: "domcontentloaded" }),
         userPage.clickBreadcrumbHome(),
       ]);
-      await expect(sharedPage).toHaveURL(/\/$/);
+      await expect(sharedPage).toHaveURL(userData.dashboardUrlRegex);
     });
   });
 
@@ -206,17 +206,17 @@ test.describe.serial("UI User Management Suite", () => {
   const pulldownsToTest = [
     {
       name: "Status",
-      getLocator: (pageObj) => pageObj.page.getByRole("combobox").nth(0),
+      getLocator: (pageObj) => pageObj.page.getByRole("combobox").nth(userData.selectors.comboboxIndex.status),
       options: userData.filterOptions.status,
     },
     {
       name: "Affiliation",
-      getLocator: (pageObj) => pageObj.page.getByRole("combobox").nth(1),
+      getLocator: (pageObj) => pageObj.page.getByRole("combobox").nth(userData.selectors.comboboxIndex.affiliation),
       options: userData.filterOptions.affiliation,
     },
     {
       name: "Liver Type",
-      getLocator: (pageObj) => pageObj.page.getByRole("combobox").nth(2),
+      getLocator: (pageObj) => pageObj.page.getByRole("combobox").nth(userData.selectors.comboboxIndex.liverType),
       options: userData.filterOptions.liverType,
     },
   ];
@@ -363,7 +363,7 @@ test.describe.serial("UI User Management Suite", () => {
 
     test(`TC${tcIndex++} - Verify display when focused on any page`, async () => {
       const activePageBtn = sharedPage.getByRole("button", {
-        name: /1ページへ移動|^1$/,
+        name: userData.pagination.page1ButtonRegex,
       });
       await expect(activePageBtn).toHaveAttribute("aria-current", "page");
     });
@@ -418,7 +418,7 @@ test.describe.serial("UI User Management Suite", () => {
 
       // Trở về trang 1
       await userPage.paginationPrevPageButton.click();
-      await expect(userPage.paginationSummary).toContainText("中 1〜");
+      await expect(userPage.paginationSummary).toContainText(userData.pagination.firstPagePrefix);
     });
 
     test(`TC${tcIndex++} - Verify >> (Last) icon`, async () => {
@@ -431,12 +431,12 @@ test.describe.serial("UI User Management Suite", () => {
 
       // Trở về trang 1
       await userPage.paginationFirstPageButton.click();
-      await expect(userPage.paginationSummary).toContainText("中 1〜");
+      await expect(userPage.paginationSummary).toContainText(userData.pagination.firstPagePrefix);
     });
 
     test(`TC${tcIndex++} - Verify clicking any page number`, async () => {
       const page2Btn = sharedPage.getByRole("button", {
-        name: /2ページへ移動|^2$/,
+        name: userData.pagination.page2ButtonRegex,
       });
       await expect(page2Btn).toBeVisible();
       await page2Btn.click();
@@ -444,7 +444,7 @@ test.describe.serial("UI User Management Suite", () => {
 
       // Trở về trang 1
       await userPage.paginationFirstPageButton.click();
-      await expect(userPage.paginationSummary).toContainText("中 1〜");
+      await expect(userPage.paginationSummary).toContainText(userData.pagination.firstPagePrefix);
     });
 
     test(`TC${tcIndex++} - Verify record count summary display (Pagination Summary)`, async () => {
@@ -466,7 +466,7 @@ test.describe.serial("UI User Management Suite", () => {
       if (totalRecords > 10) {
         await userPage.paginationNextPageButton.click();
 
-        await expect(userPage.paginationSummary).toContainText("11〜");
+        await expect(userPage.paginationSummary).toContainText(userData.secondPageRangePrefix);
 
         const textPage2 = await userPage.paginationSummary.innerText();
         const matchPage2 = textPage2.match(userData.pagination.summaryRegex);
@@ -479,7 +479,7 @@ test.describe.serial("UI User Management Suite", () => {
 
         // Trở về trang 1
         await userPage.paginationPrevPageButton.click();
-        await expect(userPage.paginationSummary).toContainText("中 1〜");
+        await expect(userPage.paginationSummary).toContainText(userData.pagination.firstPagePrefix);
       }
     });
   });
@@ -491,7 +491,7 @@ test.describe.serial("UI User Management Suite", () => {
     });
 
     test(`TC${tcIndex++} - Verify all Table Header columns display in correct order`, async () => {
-      const headers = userPage.userTable.locator("thead th");
+      const headers = userPage.userTable.locator(userData.selectors.tableHeaders);
       const count = await headers.count();
 
       expect(count).toBe(userData.tableHeaders.length);
@@ -507,7 +507,7 @@ test.describe.serial("UI User Management Suite", () => {
       expect(rowsCount).toBeLessThanOrEqual(10);
 
       if (rowsCount > 0) {
-        const firstRowCells = userPage.tableRows.first().locator("td");
+        const firstRowCells = userPage.tableRows.first().locator(userData.selectors.tableCells);
         const cellCount = await firstRowCells.count();
         expect(cellCount).toBe(userData.tableHeaders.length);
       }
@@ -527,10 +527,10 @@ test.describe.serial("UI User Management Suite", () => {
 
     test(`TC${tcIndex++} - Verify show/hide toggle for Column Group 1 (+4)`, async () => {
       await userPage.clearFilters();
-      let headers = userPage.userTable.locator("thead th");
+      let headers = userPage.userTable.locator(userData.selectors.tableHeaders);
 
       const plus4Btn = userPage.userTable
-        .locator("th")
+        .locator(userData.selectors.headerCell)
         .filter({ hasText: userData.tableExpandGroups.group1.toggleBtn });
       await plus4Btn.click();
 
@@ -538,25 +538,25 @@ test.describe.serial("UI User Management Suite", () => {
 
       for (const col of userData.tableExpandGroups.group1.columns) {
         await expect(
-          userPage.userTable.locator("th").filter({ hasText: col }),
+          userPage.userTable.locator(userData.selectors.headerCell).filter({ hasText: col }),
         ).toBeVisible();
       }
 
-      await headers.nth(10).click();
+      await headers.nth(userData.selectors.columnIndex.expandToggle).click();
 
       await expect(headers).toHaveCount(24);
       await expect(
         userPage.userTable
-          .locator("th")
+          .locator(userData.selectors.headerCell)
           .filter({ hasText: userData.tableExpandGroups.group1.columns[0] }),
       ).toBeHidden();
     });
 
     test(`TC${tcIndex++} - Verify show/hide toggle for Column Group 2 (+6)`, async () => {
-      let headers = userPage.userTable.locator("thead th");
+      let headers = userPage.userTable.locator(userData.selectors.tableHeaders);
 
       const plus6Btn = userPage.userTable
-        .locator("th")
+        .locator(userData.selectors.headerCell)
         .filter({ hasText: userData.tableExpandGroups.group2.toggleBtn });
       await plus6Btn.click();
 
@@ -564,16 +564,16 @@ test.describe.serial("UI User Management Suite", () => {
 
       for (const col of userData.tableExpandGroups.group2.columns) {
         await expect(
-          userPage.userTable.locator("th").filter({ hasText: col }),
+          userPage.userTable.locator(userData.selectors.headerCell).filter({ hasText: col }),
         ).toBeVisible();
       }
 
-      await headers.nth(14).click();
+      await headers.nth(userData.selectors.columnIndex.collapseToggle).click();
 
       await expect(headers).toHaveCount(24);
       await expect(
         userPage.userTable
-          .locator("th")
+          .locator(userData.selectors.headerCell)
           .filter({ hasText: userData.tableExpandGroups.group2.columns[0] }),
       ).toBeHidden();
     });

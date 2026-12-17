@@ -1,4 +1,5 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
 import { AD301API, AD301AgencyAPI } from "../../../src/api/agency/AD301API.js";
@@ -138,10 +139,10 @@ test.describe("AD301_Agency Information - Backend API Automation Tests (91 Viewp
       let isNegativePathParam = false;
 
       // Xử lý các ca path parameter đặc biệt (ID không tồn tại / sai định dạng -> luôn an toàn)
-      if (tc.vpId === "PATH-001" && tc.rawRequest.includes("string")) {
+      if (tc.vpId === "PATH-001" && hasRawRequestMarker(tc.rawRequest, "string")) {
         targetAgencyId = "abc";
         isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-002" && tc.rawRequest.includes("float")) {
+      } else if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "float")) {
         targetAgencyId = "1.5";
         isNegativePathParam = true;
       } else if (tc.vpId === "PATH-004") {
@@ -168,7 +169,7 @@ test.describe("AD301_Agency Information - Backend API Automation Tests (91 Viewp
       }
 
       // Phân loại Auth / Permission negative cases: TUYỆT ĐỐI không gửi bằng Master Admin token khi test thiếu/sai quyền
-      const isNoAuthCase = tc.vpId === "AUTH-001" || tc.rawRequest.includes("Headers: {}");
+      const isNoAuthCase = tc.vpId === "AUTH-001" || hasRawRequestMarker(tc.rawRequest, "Headers: {}");
       const isInvalidTokenCase = tc.vpId === "AUTH-007" || tc.vpId === "AUTH-009";
       const isNonAdminRoleCase = tc.vpId === "PERM-002" || tc.vpId === "PERM-003" || tc.vpId === "PERM-005";
 

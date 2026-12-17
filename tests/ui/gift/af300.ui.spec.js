@@ -8,7 +8,7 @@ import { af300Data } from "../../../src/test-data/gift/af300Data.js";
 import { buildGiftPayload } from "../../../src/test-data/gift/apiAf200Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
-test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更新・削除)", () => {
+test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
   let sharedPage;
   let detailPage;
   let targetGiftId = null;
@@ -97,7 +97,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
   });
 
   test.describe("2. Animation Type (AF500) & Text/Numeric Validations", () => {
-    test("[AF300-8]: Switching to シャッター演出 disables Category & Gift Content", async () => {
+    test("[AF300-8]: Switching to disables Category & Gift Content", async () => {
       const shutter = detailPage.getAnimationTypeRadio(af300Data.animationTypes.shutter);
       if ((await shutter.count()) > 0) {
         await shutter.click();
@@ -105,7 +105,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
-    test("[AF300-9]: Switch to 継続演出 and back to 通常演出", async () => {
+    test("[AF300-9]: Switch to and back to", async () => {
       const cont = detailPage.getAnimationTypeRadio(af300Data.animationTypes.continuous);
       const normal = detailPage.getAnimationTypeRadio(af300Data.animationTypes.normal);
       if ((await cont.count()) > 0) await cont.click();
@@ -114,7 +114,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
     });
 
     for (const tc of af300Data.nameUpdateCases) {
-      test(`${tc.tcId}: Textbox ギフト名 - ${tc.title}`, async () => {
+      test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
         if ((await detailPage.nameInput.count()) > 0) {
           await detailPage.fillName(tc.value);
           await expect(detailPage.nameInput).toBeVisible();
@@ -122,7 +122,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       });
     }
 
-    test("[AF300-16]: Clearing ギフト名 (Required) and clicking 保存 shows CMMSG29", async () => {
+    test("[AF300-16]: Clearing (Required) and clicking Save shows CMMSG29", async () => {
       if ((await detailPage.nameInput.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
         await detailPage.fillName("");
         await detailPage.clickSave();
@@ -131,7 +131,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
     });
 
     for (const tc of af300Data.sortOrderUpdateCases) {
-      test(`${tc.tcId}: Textbox 並び順 - ${tc.title}`, async () => {
+      test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
         if ((await detailPage.sortOrderInput.count()) > 0) {
           await detailPage.fillSortOrder(tc.value);
           await expect(detailPage.sortOrderInput).toBeVisible();
@@ -139,7 +139,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       });
     }
 
-    test("[AF300-39]: Leaving 並び順 (Required) empty shows CMMSG29 error", async () => {
+    test("[AF300-39]: Leaving (Required) empty shows CMMSG29 error", async () => {
       if ((await detailPage.sortOrderInput.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
         await detailPage.fillSortOrder("");
         await detailPage.clickSave();
@@ -148,7 +148,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
     });
 
     for (const tc of af300Data.priceUpdateCases) {
-      test(`${tc.tcId}: Textbox ギフト値段 - ${tc.title}`, async () => {
+      test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
         if ((await detailPage.priceInput.count()) > 0) {
           await detailPage.fillPrice(tc.value);
           await expect(detailPage.priceInput).toBeVisible();
@@ -156,7 +156,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       });
     }
 
-    test("[AF300-47]: Leaving ギフト値段 (Required) empty shows CMMSG29 error", async () => {
+    test("[AF300-47]: Leaving (Required) empty shows CMMSG29 error", async () => {
       if ((await detailPage.priceInput.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
         await detailPage.fillPrice("");
         await detailPage.clickSave();
@@ -205,7 +205,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
-    test("[AF300-27]: Gift Content upload area is visible when 通常演出 is selected", async () => {
+    test("[AF300-27]: Gift Content upload area is visible when is selected", async () => {
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
@@ -264,7 +264,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       }
     });
 
-    test("[AF300-57]: Clicking 削除 button opens CMMSG28 delete confirmation modal", async () => {
+    test("[AF300-57]: Clicking Delete button opens CMMSG28 delete confirmation modal", async () => {
       if ((await detailPage.deleteBtn.count()) > 0 && (await detailPage.deleteBtn.isVisible())) {
         await detailPage.clickDelete();
         if ((await detailPage.modal.count()) > 0) {
@@ -273,7 +273,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       }
     });
 
-    test("[AF300-61]: Clicking キャンセル on Delete modal closes popup and keeps gift", async () => {
+    test("[AF300-61]: Clicking Cancel on Delete modal closes popup and keeps gift", async () => {
       if ((await detailPage.modalCancelBtn.count()) > 0 && (await detailPage.modalCancelBtn.isVisible())) {
         await detailPage.modalCancelBtn.click();
       }
@@ -286,14 +286,14 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
-    test("[AF300-52]: Clicking キャンセル with no changes returns to AF100", async () => {
+    test("[AF300-52]: Clicking Cancel with no changes returns to AF100", async () => {
       if ((await detailPage.cancelBtn.count()) > 0 && (await detailPage.cancelBtn.isVisible())) {
         await detailPage.clickCancel();
         await sharedPage.waitForLoadState("domcontentloaded");
       }
     });
 
-    test("[AF300-53]: Clicking キャンセル with unsaved changes displays CMMSG46 confirmation", async () => {
+    test("[AF300-53]: Clicking Cancel with unsaved changes displays CMMSG46 confirmation", async () => {
       test.skip(!targetGiftId, "Không tìm thấy gift ID hợp lệ");
       await detailPage.goto(targetGiftId);
       if ((await detailPage.nameInput.count()) > 0) {
@@ -305,7 +305,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete (ギフト更
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
-    test("[AF300-66]: Clicking キャンセル on CMMSG46 modal retains current edits", async () => {
+    test("[AF300-66]: Clicking Cancel on CMMSG46 modal retains current edits", async () => {
       if ((await detailPage.modalCancelBtn.count()) > 0 && (await detailPage.modalCancelBtn.isVisible())) {
         await detailPage.modalCancelBtn.click();
       }

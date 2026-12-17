@@ -71,6 +71,7 @@ export const ad303Data = {
   labels: {
     pageTitle: "事務所詳細",
     breadcrumbs: "＞ 事務所管理 ＞ 事務所詳細",
+    breadcrumbNav: "breadcrumb",
     sidebarMenu: "事務所管理",
     tabDetail: "詳細",
     tabLiverList: "ライバー一覧",
@@ -84,6 +85,8 @@ export const ad303Data = {
     btnDownloadPdf: "支払明細書ダウンロード",
     btnSave: "保存",
     btnCancel: "キャンセル",
+    rewardModalTitle: "報酬",
+    pdfModalTitle: "支払明細書",
     cardCashBalance: "出金可能残高 (円)",
     cardAvailablePoints: "出金可能ポイント",
     cardFamiliaPoints: "ファミリア売上ポイント",

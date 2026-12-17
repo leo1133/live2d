@@ -97,7 +97,7 @@ export class AQ100Page {
 
     await this.page
       .getByText(gachaData.labels.loadingMessage)
-      .waitFor({ state: "detached", timeout: 5000 })
+      .waitFor({ state: "detached", timeout: gachaData.timeouts.loadingDetach })
       .catch(() => {});
     await this.searchInput.waitFor({ state: "visible" });
   }
@@ -115,7 +115,7 @@ export class AQ100Page {
     await Promise.all([
       this.page
         .waitForResponse((r) => r.url().includes(ENDPOINTS.GACHA.GET_LIST), {
-          timeout: 10000,
+          timeout: gachaData.timeouts.apiResponse,
         })
         .catch(() => null),
       this.searchButton.click(),
@@ -126,7 +126,7 @@ export class AQ100Page {
     try {
       await this.page
         .getByText(gachaData.labels.loadingMessage)
-        .waitFor({ state: "detached", timeout: 3000 })
+        .waitFor({ state: "detached", timeout: gachaData.timeouts.clearLoadingDetach })
         .catch(() => {});
 
       const isEnabled = await this.clearButton.isEnabled().catch(() => false);
@@ -147,7 +147,7 @@ export class AQ100Page {
       this.page.on("request", onRequest);
 
       await this.clearButton.click();
-      await this.page.waitForTimeout(50);
+      await this.page.waitForTimeout(gachaData.timeouts.shortTick);
       this.page.off("request", onRequest);
 
       if (requestPromise) {

@@ -3,6 +3,8 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
+
 export const ad200Data = {
   routes: {
     create: "/agencies/create",
@@ -43,7 +45,10 @@ export const ad200Data = {
 
   labels: {
     pageTitle: "事務所登録",
+    sampleSpecialName: "テスト事務所 & Co. #1",
+    pageTitleRegex: /事務所(新規)?登録/,
     breadcrumbs: "事務所登録",
+    breadcrumbNav: "breadcrumb",
     sidebarMenu: "事務所管理",
     sidebarSubmenu: "事務所登録",
     nameLabel: "事務所名",
@@ -53,6 +58,7 @@ export const ad200Data = {
     contactPhoneLabel: "電話番号",
     contactEmailLabel: "メールアドレス",
     btnSelectImage: "画像を選択",
+    btnSelectImageRegex: /画像(を選択|をアップロード|アップロード)/,
     btnCancel: "キャンセル",
     btnSubmit: "登録",
     btnDiscard: /はい|破棄/,
@@ -75,11 +81,11 @@ export const ad200Data = {
   messages: {
     success: "事務所を登録しました。", // MSG60
     cancelConfirm: /本当に進みますか？|入力内容が保存されていません/, // MSG67
-    permissionDenied: "この操作を行う権限がありません。", // CMMSG5
+    permissionDenied: COMMON_MESSAGES.CMMSG5,
     duplicateName: "事務所名は既に存在しています。", // CMMSG57
     duplicateCode: "この事務所IDは既に使用されています。", // MSG15
     duplicateEmail: "このメールアドレスは既に登録されています。", // MSG14
-    emptyFieldSuffix: "は空欄にできません。", // CMMSG29
+    emptyFieldSuffix: COMMON_MESSAGES.CMMSG29,
     nameRequired: /(は空欄にできません。|文字数が足りません)/,
     tooLongSuffix: "は文字数が多すぎます。20文字以内で入力してください。", // CMMSG49
     tooShortCode: "事務所IDは文字数が足りません。3文字以上で入力してください。", // CMMSG52

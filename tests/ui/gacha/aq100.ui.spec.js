@@ -41,7 +41,7 @@ test.describe.serial("UI Gacha Management", () => {
     if (!sharedPage.url().includes(gachaData.url)) {
       await sharedPage.goto(gachaData.url, { waitUntil: "domcontentloaded" });
     }
-    await gachaPage.searchInput.waitFor({ state: "visible", timeout: 15000 });
+    await gachaPage.searchInput.waitFor({ state: "visible", timeout: gachaData.timeouts.elementVisible });
   }
 
   // ==================== 1. Sidebar & Breadcrumb ====================
@@ -68,13 +68,13 @@ test.describe.serial("UI Gacha Management", () => {
         sharedPage.waitForURL(/\/$/, { waitUntil: "domcontentloaded" }),
         gachaPage.clickBreadcrumbHome(),
       ]);
-      await expect(sharedPage).toHaveURL(/\/$/);
+      await expect(sharedPage).toHaveURL(gachaData.dashboardUrlRegex);
       await gachaPage.navigateToGachaList();
     });
   });
 
   // ==================== 2. Search box ====================
-  test.describe("2. Search box (モデル名)", () => {
+  test.describe("2. Search box", () => {
     test.beforeEach(async () => {
       await ensureGachaPage();
     });
@@ -122,7 +122,7 @@ test.describe.serial("UI Gacha Management", () => {
     test(`${padTc()}: Select "${gachaData.filterOptions.status[1]}"`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
-      await sharedPage.waitForTimeout(300);
+      await sharedPage.waitForTimeout(gachaData.timeouts.uiDebounce);
       await sharedPage
         .getByText(gachaData.filterOptions.status[1], { exact: true })
         .last()
@@ -135,7 +135,7 @@ test.describe.serial("UI Gacha Management", () => {
     test(`${padTc()}: Select "${gachaData.filterOptions.status[2]}"`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
-      await sharedPage.waitForTimeout(300);
+      await sharedPage.waitForTimeout(gachaData.timeouts.uiDebounce);
       await sharedPage
         .getByText(gachaData.filterOptions.status[2], { exact: true })
         .last()
@@ -147,7 +147,7 @@ test.describe.serial("UI Gacha Management", () => {
   });
 
   // ==================== 4. Button Tìm kiếm ====================
-  test.describe("4. Search Button (検索)", () => {
+  test.describe("4. Search Button", () => {
     test.beforeEach(async () => {
       await ensureGachaPage();
     });
@@ -214,10 +214,10 @@ test.describe.serial("UI Gacha Management", () => {
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Verify search with status = 全て`, async () => {
+    test(`${padTc()}: Verify search with status = All`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
-      await sharedPage.waitForTimeout(300);
+      await sharedPage.waitForTimeout(gachaData.timeouts.uiDebounce);
       await sharedPage
         .getByText(gachaData.filterOptions.status[0], { exact: true })
         .last()
@@ -226,20 +226,20 @@ test.describe.serial("UI Gacha Management", () => {
       await expect(gachaPage.tableRows.first()).toBeVisible();
     });
 
-    test(`${padTc()}: Verify search with status = 公開`, async () => {
+    test(`${padTc()}: Verify search with status = Published`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
-      await sharedPage.waitForTimeout(300);
+      await sharedPage.waitForTimeout(gachaData.timeouts.uiDebounce);
       await sharedPage
         .getByText(gachaData.filterOptions.status[1], { exact: true })
         .last()
         .click();
       await gachaPage.searchButton.click();
-      await sharedPage.waitForTimeout(500);
+      await sharedPage.waitForTimeout(gachaData.timeouts.filterSettle);
       if ((await gachaPage.tableRows.count()) > 0) {
         const firstRowStatusCell = gachaPage.tableRows
           .first()
-          .locator("td")
+          .locator(gachaData.selectors.tableCell)
           .nth(gachaData.columnIndices.status);
         await expect(firstRowStatusCell).toContainText(
           gachaData.filterOptions.status[1],
@@ -247,20 +247,20 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Verify search with status = 非公開`, async () => {
+    test(`${padTc()}: Verify search with status = Published`, async () => {
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
-      await sharedPage.waitForTimeout(300);
+      await sharedPage.waitForTimeout(gachaData.timeouts.uiDebounce);
       await sharedPage
         .getByText(gachaData.filterOptions.status[2], { exact: true })
         .last()
         .click();
       await gachaPage.searchButton.click();
-      await sharedPage.waitForTimeout(500);
+      await sharedPage.waitForTimeout(gachaData.timeouts.filterSettle);
       if ((await gachaPage.tableRows.count()) > 0) {
         const firstRowStatusCell = gachaPage.tableRows
           .first()
-          .locator("td")
+          .locator(gachaData.selectors.tableCell)
           .nth(gachaData.columnIndices.status);
         await expect(firstRowStatusCell).toContainText(
           gachaData.filterOptions.status[2],
@@ -272,7 +272,7 @@ test.describe.serial("UI Gacha Management", () => {
       await gachaPage.searchInput.fill(gachaData.testInputs.invalidModelName);
       const statusDropdown = sharedPage.getByRole("combobox").first();
       await statusDropdown.click();
-      await sharedPage.waitForTimeout(300);
+      await sharedPage.waitForTimeout(gachaData.timeouts.uiDebounce);
       await sharedPage
         .getByText(gachaData.filterOptions.status[1], { exact: true })
         .last()
@@ -285,7 +285,7 @@ test.describe.serial("UI Gacha Management", () => {
   });
 
   // ==================== 5. Button Clear ====================
-  test.describe("5. Button Clear (クリア)", () => {
+  test.describe("5. Button Clear", () => {
     test.beforeEach(async () => {
       await ensureGachaPage();
     });
@@ -310,14 +310,14 @@ test.describe.serial("UI Gacha Management", () => {
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Display モデル名 column`, async () => {
+    test(`${padTc()}: Display column`, async () => {
       await gachaPage.searchButton.click();
       await expect(
         sharedPage.getByText(gachaData.labels.modelNameColumn, { exact: true }),
       ).toBeVisible();
     });
 
-    test(`${padTc()}: Display ステータス column`, async () => {
+    test(`${padTc()}: Display Status column`, async () => {
       await gachaPage.searchButton.click();
       await expect(gachaPage.columnStatus).toBeVisible();
     });
@@ -434,7 +434,7 @@ test.describe.serial("UI Gacha Management", () => {
       await gachaPage.clearFilters();
       if (await gachaPage.paginationFirstPageButton.isEnabled()) {
         await gachaPage.paginationFirstPageButton.click();
-        await expect(gachaPage.paginationSummary).toContainText("中 1〜");
+        await expect(gachaPage.paginationSummary).toContainText(gachaData.labels.paginationFirstPagePrefix);
       }
     });
 
@@ -471,7 +471,7 @@ test.describe.serial("UI Gacha Management", () => {
         if (totalRecords > pageSize) {
           await gachaPage.paginationNextPageButton.click();
           await expect(gachaPage.paginationSummary).toContainText(
-            `${pageSize + 1}〜`,
+            gachaData.formatRangeStart(pageSize + 1),
           );
 
           const textPage2 = await gachaPage.paginationSummary.innerText();
@@ -497,12 +497,12 @@ test.describe.serial("UI Gacha Management", () => {
           // Đến trang 2 trước
           await gachaPage.paginationNextPageButton.click();
           await expect(gachaPage.paginationSummary).toContainText(
-            `${pageSize + 1}〜`,
+            gachaData.formatRangeStart(pageSize + 1),
           );
 
           // Bấm lùi lại trang 1
           await gachaPage.paginationPrevPageButton.click();
-          await expect(gachaPage.paginationSummary).toContainText("中 1〜");
+          await expect(gachaPage.paginationSummary).toContainText(gachaData.labels.paginationFirstPagePrefix);
 
           const textPrev = await gachaPage.paginationSummary.innerText();
           const matchPrev = textPrev.match(gachaData.pagination.summaryRegex);
@@ -523,7 +523,7 @@ test.describe.serial("UI Gacha Management", () => {
         if (totalRecords > pageSize) {
           await gachaPage.paginationLastPageButton.click();
           await expect(gachaPage.paginationSummary).toContainText(
-            `〜${totalRecords} 件`,
+            gachaData.labels.formatRangeSuffix(totalRecords),
           );
 
           const textLast = await gachaPage.paginationSummary.innerText();
@@ -546,12 +546,12 @@ test.describe.serial("UI Gacha Management", () => {
           // Đến trang cuối
           await gachaPage.paginationLastPageButton.click();
           await expect(gachaPage.paginationSummary).toContainText(
-            `〜${totalRecords} 件`,
+            gachaData.labels.formatRangeSuffix(totalRecords),
           );
 
           // Bấm về trang đầu
           await gachaPage.paginationFirstPageButton.click();
-          await expect(gachaPage.paginationSummary).toContainText("中 1〜");
+          await expect(gachaPage.paginationSummary).toContainText(gachaData.labels.paginationFirstPagePrefix);
 
           const textFirst = await gachaPage.paginationSummary.innerText();
           const matchFirst = textFirst.match(gachaData.pagination.summaryRegex);
@@ -563,7 +563,7 @@ test.describe.serial("UI Gacha Management", () => {
       }
     });
 
-    test(`${padTc()}: Verify consistency between Total records (全 X 件) and page number buttons`, async () => {
+    test(`${padTc()}: Verify consistency between Total records and page number buttons`, async () => {
       const summaryText = await gachaPage.paginationSummary.innerText();
       const match = summaryText.match(gachaData.pagination.summaryRegex);
 
@@ -629,7 +629,7 @@ test.describe.serial("UI Gacha Management", () => {
       // 3. Bấm Clear Filters
       await gachaPage.clearFilters();
       await gachaPage.searchButton.click();
-      await sharedPage.waitForTimeout(500);
+      await sharedPage.waitForTimeout(gachaData.timeouts.filterSettle);
 
       // 4. Kiểm tra tổng số bản ghi khôi phục về giá trị ban đầu
       const resetSummaryText = await gachaPage.paginationSummary.innerText();

@@ -1,4 +1,5 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
 import { AD200API, AD200AgencyAPI } from "../../../src/api/agency/AD200API.js";
@@ -66,24 +67,24 @@ test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoi
       let headers = {};
 
       // Xử lý request payload và headers linh hoạt theo từng tình huống testcase
-      const isNoAuthCase = tc.vpId === "HDR-001" || tc.vpId === "AUTH-001" || tc.rawRequest.includes("Headers: {}");
+      const isNoAuthCase =
+        tc.vpId === "HDR-001" ||
+        tc.vpId === "AUTH-001" ||
+        hasRawRequestMarker(tc.rawRequest, "Headers: {}");
       const activeClient = isNoAuthCase ? new AD200AgencyAPI(unauthenticatedRequest) : agencyApi;
 
-      if (tc.rawRequest.includes("Headers: {}")) {
+      if (hasRawRequestMarker(tc.rawRequest, "Headers: {}")) {
         headers = {};
       }
-      if (tc.rawRequest.includes("Authorization: \"Bearer <token>\"")) {
-        // baseTest fixture tự động inject Bearer token
-      }
-      if (tc.rawRequest.includes("Accept: text/xml")) {
+      if (hasRawRequestMarker(tc.rawRequest, "Accept: text/xml")) {
         headers["Accept"] = "text/xml";
       }
-      if (tc.rawRequest.includes("Content-Type: text/plain")) {
+      if (hasRawRequestMarker(tc.rawRequest, "Content-Type: text/plain")) {
         headers["Content-Type"] = "text/plain";
       }
 
       // Xử lý các ca payload đặc biệt
-      if (tc.rawRequest.includes("Body: {}") || tc.vpId === "REQ-001") {
+      if (hasRawRequestMarker(tc.rawRequest, "Body: {}") || tc.vpId === "REQ-001") {
         requestPayload = {};
       } else if (tc.vpId === "STR-001" && tc.group.includes("name")) {
         requestPayload.name = "";
@@ -93,7 +94,7 @@ test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoi
         requestPayload.name = "A".repeat(20);
       } else if (tc.vpId === "STR-006" && tc.group.includes("name")) {
         requestPayload.name = "A".repeat(21);
-      } else if (tc.vpId.includes("MAIL-") && tc.rawRequest.includes("invalid")) {
+      } else if (tc.vpId.includes("MAIL-") && hasRawRequestMarker(tc.rawRequest, "invalid")) {
         requestPayload.contact_email = "invalid-email-format";
       }
 

@@ -8,7 +8,7 @@ import { getApiBaseUrl } from "../../../src/config/endpoint.js";
 
 const csvTestCases = loadGachaLimitedItemsCsvCases(apiAq201Data.csvPath);
 
-test.describe("API Limited Gacha (期間限定アバターガチャ)", () => {
+test.describe("API Limited Gacha", () => {
   let modelId = apiGachaLimitedData.defaultModelId;
   let packageId = apiGachaLimitedData.defaultPackageId;
   let itemId = apiGachaLimitedData.defaultItemId;

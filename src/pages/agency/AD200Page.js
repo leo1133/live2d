@@ -31,13 +31,13 @@ export class AD200Page {
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad200Data.selectors)
     this.breadcrumb = page
-      .getByRole("navigation", { name: "breadcrumb" })
+      .getByRole("navigation", { name: ad200Data.labels.breadcrumbNav })
       .or(page.locator(ad200Data.selectors.breadcrumb))
       .first();
     this.breadcrumbLink = page.getByText(ad200Data.labels.sidebarMenu);
     this.pageTitle = page
-      .getByRole("heading", { name: /事務所(新規)?登録/ })
-      .or(page.locator(ad200Data.selectors.pageHeading).filter({ hasText: /事務所(新規)?登録/ }));
+      .getByRole("heading", { name: ad200Data.labels.pageTitleRegex })
+      .or(page.locator(ad200Data.selectors.pageHeading).filter({ hasText: ad200Data.labels.pageTitleRegex }));
 
     // 2. Form Input Fields (Tham chiếu qua ad200Data.selectors)
     this.nameInput = page
@@ -67,7 +67,7 @@ export class AD200Page {
     // 3. Logo Upload Controls (Tham chiếu qua ad200Data.selectors)
     this.logoFileInput = page.locator(ad200Data.selectors.logoFileInput);
     this.selectLogoButton = page
-      .getByRole("button", { name: /画像(を選択|をアップロード|アップロード)/ })
+      .getByRole("button", { name: ad200Data.labels.btnSelectImageRegex })
       .or(page.locator(ad200Data.selectors.selectLogoButton));
     this.logoPreview = page.locator(ad200Data.selectors.logoPreview);
     this.removeLogoButton = page.locator(ad200Data.selectors.removeLogoButton);
@@ -104,7 +104,7 @@ export class AD200Page {
 
   // Parameterized Locators
   getSidebarMenu(menuName = ad200Data.labels.sidebarMenu) {
-    return this.sidebarComponent.getParentMenu(menuName = ad200Data.labels.sidebarMenu);
+    return this.sidebarComponent.getParentMenu(menuName);
   }
 
   getSidebarSubmenu(submenuName = ad200Data.labels.sidebarSubmenu) {

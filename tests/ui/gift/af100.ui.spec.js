@@ -4,7 +4,7 @@ import { af100Data } from "../../../src/test-data/gift/af100Data.js";
 import { menuData } from "../../../src/test-data/common/menuData.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
-test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () => {
+test.describe.serial("UI AF100: Gift Manage - Gift List", () => {
   let sharedPage;
   let giftListPage;
   let sampleGift = { id: "", name: "", price: "" };
@@ -158,7 +158,7 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       await expect(giftListPage.table).toBeVisible();
     });
 
-    test("[AF100-25]: Category pulldown displays default value 全てカテゴリー", async () => {
+    test("[AF100-25]: Category pulldown displays default value All", async () => {
       await giftListPage.clickClear();
       if ((await giftListPage.categoryDropdown.count()) > 0) {
         await expect(giftListPage.categoryDropdown).toContainText(af100Data.labels.defaultCategory);
@@ -199,7 +199,7 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       }
     });
 
-    test("[AF100-29]: Status pulldown displays default value 全てステータス", async () => {
+    test("[AF100-29]: Status pulldown displays default value AllStatus", async () => {
       if ((await giftListPage.statusDropdown.count()) > 0) {
         await expect(giftListPage.statusDropdown).toContainText(af100Data.labels.defaultStatus);
       }
@@ -219,7 +219,7 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       });
     }
 
-    test("[AF100-33]: Animation Type pulldown displays default value 全て演出種類", async () => {
+    test("[AF100-33]: Animation Type pulldown displays default value All", async () => {
       await giftListPage.clickClear();
       if ((await giftListPage.animationTypeDropdown.count()) > 0) {
         await expect(giftListPage.animationTypeDropdown).toContainText(af100Data.labels.defaultAnimationType);
@@ -247,18 +247,18 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       await giftListPage.clickClear();
     });
 
-    test("[AF100-38]: Double-clicking 検索 button does not cause crash or UI error", async () => {
+    test("[AF100-38]: Double-clicking Search button does not cause crash or UI error", async () => {
       await giftListPage.searchButton.dblclick();
       await expect(giftListPage.table).toBeVisible();
     });
 
-    test("[AF100-40]: クリア button resets all filters to default", async () => {
+    test("[AF100-40]: Clear button resets all filters to default", async () => {
       await giftListPage.fillSearchKeyword(af100Data.sampleKeywords.reloadKeyword);
       await giftListPage.clickClear();
       await expect(giftListPage.searchInput).toHaveValue("");
     });
 
-    test("[AF100-41]: Sidebar menu / 新規登録 button is visible to navigate to AF200", async () => {
+    test("[AF100-41]: Sidebar menu / Register button is visible to navigate to AF200", async () => {
       await expect(giftListPage.getSidebarMenu()).toBeVisible();
     });
   });
@@ -293,7 +293,7 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       }
     });
 
-    test("[AF100-53]: Sort 値段 column ascending (1st click)", async () => {
+    test("[AF100-53]: Sort column ascending (1st click)", async () => {
       const priceHeader = giftListPage.getTableHeader(af100Data.labels.priceHeader);
       if ((await priceHeader.count()) > 0) {
         await giftListPage.clickPriceSortHeader();
@@ -301,7 +301,7 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       }
     });
 
-    test("[AF100-54]: Sort 値段 column descending (2nd click)", async () => {
+    test("[AF100-54]: Sort column descending (2nd click)", async () => {
       const priceHeader = giftListPage.getTableHeader(af100Data.labels.priceHeader);
       if ((await priceHeader.count()) > 0) {
         await giftListPage.clickPriceSortHeader();
@@ -309,14 +309,14 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       }
     });
 
-    test("[AF100-55]: ID and ギフト名 columns display valid data", async () => {
+    test("[AF100-55]: ID and columns display valid data", async () => {
       if ((await giftListPage.tableRows.count()) > 0) {
         const rowText = (await giftListPage.tableRows.first().innerText()).trim();
         expect(rowText.length).toBeGreaterThan(0);
       }
     });
 
-    test("[AF100-57]: ステータス column displays valid 公開 / 非公開 label", async () => {
+    test("[AF100-57]: Status column displays valid Published / Published label", async () => {
       if ((await giftListPage.tableRows.count()) > 0) {
         const rowText = await giftListPage.tableRows.first().innerText();
         const hasValidStatus = af100Data.labels.validStatuses.some((s) => rowText.includes(s));
@@ -324,28 +324,28 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       }
     });
 
-    test("[AF100-58]: カテゴリ column displays category name or 未設定", async () => {
+    test("[AF100-58]: column displays category name or", async () => {
       if ((await giftListPage.tableRows.count()) > 0) {
         const catText = await giftListPage.getRowCellText(0, "category");
         expect(catText).toBeDefined();
       }
     });
 
-    test("[AF100-59]: 演出種類 column displays valid animation type", async () => {
+    test("[AF100-59]: column displays valid animation type", async () => {
       if ((await giftListPage.tableRows.count()) > 0) {
         const animText = await giftListPage.getRowCellText(0, "animationType");
         expect(animText).toBeDefined();
       }
     });
 
-    test("[AF100-60]: 値段 column displays valid numeric format", async () => {
+    test("[AF100-60]: column displays valid numeric format", async () => {
       if ((await giftListPage.tableRows.count()) > 0) {
         const rowText = await giftListPage.tableRows.first().innerText();
         expect(rowText).toMatch(/\d/);
       }
     });
 
-    test("[AF100-61]: 作成者, 作成日, and 変更日 columns display valid data", async () => {
+    test("[AF100-61]: , , and columns display valid data", async () => {
       if ((await giftListPage.tableRows.count()) > 0) {
         const createdAt = await giftListPage.getRowCellText(0, "createdAt");
         expect(createdAt).toBeDefined();
@@ -364,7 +364,7 @@ test.describe.serial("UI AF100: Gift Manage - Gift List (ギフト一覧)", () =
       }
     });
 
-    test("[AF100-82]: Clicking キャンセル on Delete modal closes popup and keeps data", async () => {
+    test("[AF100-82]: Clicking Cancel on Delete modal closes popup and keeps data", async () => {
       if ((await giftListPage.modalCancelBtn.count()) > 0 && (await giftListPage.modalCancelBtn.isVisible())) {
         await giftListPage.modalCancelBtn.click();
         await expect(giftListPage.deleteModal).toHaveCount(0);

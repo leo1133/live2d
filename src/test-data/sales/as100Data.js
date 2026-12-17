@@ -1,3 +1,5 @@
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
+
 /**
  * Centralized Test Data, Selectors, Dynamic Helpers & DDT Matrices for AS100 + Modal AS101
  * Tuân thủ Guardrail #7 (>= 80% Coverage DDT) & Guardrail #9 (Zero-Hardcoded Selectors & Dynamic Data).
@@ -53,6 +55,8 @@ export const as100Data = {
 
   routes: {
     dashboard: "/sales/analysis-dashboard",
+    homeUrlRegex: /\/$/,
+    batchTimestampRegex: /\d{4}\/\d{2}\/\d{2}\s\d{2}:\d{2}:\d{2}/,
     signIn: "/sign-in",
     userDetail: (id) => `/users/${id}`,
     streamArchive: (id) => `/streams/ended/${id}`,
@@ -94,6 +98,9 @@ export const as100Data = {
     emptyState: '[data-testid="empty-state"], .empty-state',
     paginationContainer: 'nav[aria-label="pagination" i], [data-slot="pagination"], .pagination',
     storeFeeSection: '[data-testid="store-fee-config"], .store-fee-section',
+    body: "body",
+    storeFeeInput: (platform) => `[data-testid="store-fee-input-${platform}"], input[name="store_fee_${platform}"]`,
+    storeFeeSubmit: (platform) => `[data-testid="store-fee-submit-${platform}"]`,
     modalAs101: '[role="dialog"], [data-testid="modal-as101"]',
     modalStartDateTime: '[role="dialog"] input[name="start_date"], [data-testid="as101-start-datetime"]',
     modalEndDateTime: '[role="dialog"] input[name="end_date"], [data-testid="as101-end-datetime"]',
@@ -133,6 +140,8 @@ export const as100Data = {
 
   labels: {
     sidebarSales: "売上管理",
+    headerStartDateTime: "開始日時",
+    headerEndDateTime: "終了日時",
     breadcrumbHome: "ホーム",
     btnSearch: "検索",
     btnClear: "クリア",
@@ -150,15 +159,7 @@ export const as100Data = {
   },
 
   messages: {
-    CMMSG1: "予期しないサーバーエラーが発生しました。",
-    CMMSG5: "この操作を行う権限がありません。",
-    CMMSG8: "ネットワークエラー。接続を確認してください。",
-    CMMSG10: "セッションの有効期限が切れました。再度ログインしてください。",
-    CMMSG13: "正常に更新されました。",
-    CMMSG29: "は空欄にできません。",
-    CMMSG41: "は0以上の値を入力してください。",
-    CMMSG42: "は100以下の値を入力してください。",
-    CMMSG47: "一致する検索結果はありません。",
+    ...COMMON_MESSAGES,
     MSG247: "取引を選択してください。",
   },
 

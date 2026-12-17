@@ -1,9 +1,20 @@
 export const gachaData = {
   url: "/gachas/avatar-list",
   dashboardUrl: "/",
+  dashboardUrlRegex: /\/$/,
+  formatRangeStart: (start) => `${start}〜`,
   csvPath: "src/test-data/csv/getListGacha.csv",
   titles: {
     dashboard: "ダッシュボード",
+  },
+  timeouts: {
+    elementVisible: 15000,
+    loadingDetach: 5000,
+    clearLoadingDetach: 3000,
+    apiResponse: 10000,
+    filterSettle: 500,
+    uiDebounce: 300,
+    shortTick: 50,
   },
   labels: {
     gachaListLink: "ガチャ一覧",
@@ -28,6 +39,8 @@ export const gachaData = {
     nextPage: "次のページへ",
     lastPage: "最後のページへ",
     noDataMessage: "一致する検索結果はありません。",
+    paginationFirstPagePrefix: "中 1〜",
+    formatRangeSuffix: (total) => `〜${total} 件`,
   },
   columnIndices: {
     id: 0,

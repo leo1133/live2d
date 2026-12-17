@@ -16,6 +16,7 @@ export const ERROR_MESSAGES = {
   METHOD_NOT_ALLOWED: "Method Not Allowed",
   RATE_LIMITED: "Too many failed login attempts. Please try again later.",
   RATE_LIMITED_JA: "リクエスト回数が上限に達しました。しばらくしてから再度お試しください。",
+  FIREBASE_LOGIN_ERROR_JA: "Firebaseでのログイン中にエラーが発生しました",
 };
 
 const createMissingDetail = (field, msg) => ({
@@ -41,6 +42,11 @@ export const loginData = {
   },
 
   selectors: {
+    hydration: {
+      input: "input",
+      submitButton: 'button[type="submit"]',
+      fallbackButton: "button",
+    },
     toast:
       '[data-sonner-toast], [data-title], [data-description], [role="alert"], [role="status"], section[aria-label*="Notifications"] *',
     toastNotifications:
@@ -53,9 +59,15 @@ export const loginData = {
 
   timeouts: {
     hydration: 1500,
+    hydrationWait: 7000,
+    elementVisible: 15000,
     retryDelay: 500,
+    shortCheck: 500,
+    uiSettle: 1000,
     inputFill: 3000,
     loginResponse: 3500,
+    polling: 5000,
+    pollingLong: 10000,
     loginResponseRetry: 10000,
     redirect: 15000,
   },

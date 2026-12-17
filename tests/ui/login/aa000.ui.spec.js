@@ -135,14 +135,14 @@ test.describe.serial('UI Login Suite: DOM UI Interaction Checks', () => {
         const confirmBtn = sharedPage.getByRole('button', {
           name: loginData.forgotPasswordScreen.confirmButton,
         });
-        if (await confirmBtn.isVisible({ timeout: 500 }).catch(() => false)) {
+        if (await confirmBtn.isVisible({ timeout: loginData.timeouts.shortCheck }).catch(() => false)) {
           await confirmBtn.click().catch(() => {});
         }
       }
       await expect(sharedPage).toHaveURL(
         new RegExp(loginData.forgotPasswordScreen.url),
       );
-    }).toPass({ timeout: 10000 });
+    }).toPass({ timeout: loginData.timeouts.pollingLong });
   });
 
 });

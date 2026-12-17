@@ -6,7 +6,7 @@ import { apiAq201Data, apiGachaLimitedData } from "../../../src/test-data/gacha/
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
 import { ENDPOINTS, getUiSessionFile, getApiBaseUrl } from "../../../src/config/endpoint.js";
 
-test.describe.serial("E2E Limited Gacha Management (期間限定アバターガチャ)", () => {
+test.describe.serial("E2E Limited Gacha Management", () => {
   let sharedPage;
   let gachaLimitedPage;
   let gachaLimitedApi;
@@ -199,7 +199,7 @@ test.describe.serial("E2E Limited Gacha Management (期間限定アバターガ�
     });
   });
 
-  test("TC05: Sync New Item Registration Modal (新規登録) state", async () => {
+  test("TC05: Sync New Item Registration Modal state", async () => {
     await ensureLimitedGachaPage();
 
     await gachaLimitedPage.newItemButton.click();

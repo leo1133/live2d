@@ -299,7 +299,7 @@ test.describe("API Gacha List", () => {
       }
     });
 
-    test("TC_DB03: Sync data when filtering by Status (公開 / 非公開)", async ({ db }) => {
+    test("TC_DB03: Sync data when filtering by Status", async ({ db }) => {
       const targetStatus = apiGachaData.filterParams.status.public; // 1: Public
 
       const response = await gachaApi.getGachas({

@@ -90,7 +90,7 @@ test.describe.serial("API AF300: Gift Detail / Update / Delete (/gift/{gift_id}/
       expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NO_CONTENT]).toContain(res.status());
     });
 
-    test("[AF300-API-19] (UPD-001): Set category_id = null moves to 未設定 group -> 200", async ({ authenticatedRequest }) => {
+ test("[AF300-API-19] (UPD-001): Set category_id = null moves to group -> 200", async ({ authenticatedRequest }) => {
       test.skip(!ephemeralGiftId, "Không tạo được gift tạm");
       const api = new AF300GiftDetailAPI(authenticatedRequest);
       const res = await api.updateGift(ephemeralGiftId, {
@@ -121,7 +121,7 @@ test.describe.serial("API AF300: Gift Detail / Update / Delete (/gift/{gift_id}/
       test.skip(!ephemeralGiftId, "Không tạo được gift tạm");
       const api = new AF300GiftDetailAPI(authenticatedRequest);
       const res = await api.updateGift(ephemeralGiftId, {
-        payload: buildGiftPayload({ name: "あいうえおかきくけこ", animation_type: 1, price: 250 }),
+        payload: buildGiftPayload({ name: apiAf300Data.sampleInputs.utf8Name10Chars, animation_type: 1, price: 250 }),
       });
       expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NO_CONTENT]).toContain(res.status());
     });

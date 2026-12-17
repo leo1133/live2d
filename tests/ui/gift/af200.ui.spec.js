@@ -3,7 +3,7 @@ import { AF200GiftCreatePage } from "../../../src/pages/gift/AF200Page.js";
 import { af200Data } from "../../../src/test-data/gift/af200Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
-test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", () => {
+test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
   let sharedPage;
   let createPage;
 
@@ -27,7 +27,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
   });
 
   test.describe("1. Common & Navigation", () => {
-    test("[AF200-1]: Sidebar menu ギフト登録 displays validly", async () => {
+    test("[AF200-1]: Sidebar menu Register displays validly", async () => {
       if ((await createPage.sidebarMenu.count()) > 0) {
         await expect(createPage.sidebarMenu.first()).toBeVisible();
       }
@@ -72,7 +72,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
   });
 
   test.describe("2. Animation Type (AF500) & Status Radios", () => {
-    test("[AF200-9]: 演出種類 radio defaults to 通常演出 and enables Category/Content", async () => {
+    test("[AF200-9]: radio defaults to and enables Category/Content", async () => {
       const normalRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.normal);
       if ((await normalRadio.count()) > 0) {
         await expect(normalRadio).toBeVisible();
@@ -80,7 +80,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       await expect(createPage.nameInput).toBeVisible();
     });
 
-    test("[AF200-10]: Selecting シャッター演出 disables Category and Gift Content", async () => {
+    test("[AF200-10]: Selecting disables Category and Gift Content", async () => {
       const shutterRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.shutter);
       if ((await shutterRadio.count()) > 0) {
         await shutterRadio.click();
@@ -90,7 +90,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       }
     });
 
-    test("[AF200-11]: Selecting 継続演出 disables Category and Gift Content", async () => {
+    test("[AF200-11]: Selecting disables Category and Gift Content", async () => {
       const contRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.continuous);
       if ((await contRadio.count()) > 0) {
         await contRadio.click();
@@ -100,7 +100,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       }
     });
 
-    test("[AF200-12]: Switching from シャッター演出 back to 通常演出 re-enables Category and Content", async () => {
+    test("[AF200-12]: Switching from back to re-enables Category and Content", async () => {
       const normalRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.normal);
       if ((await normalRadio.count()) > 0) {
         await normalRadio.click();
@@ -110,14 +110,14 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       }
     });
 
-    test("[AF200-43]: ステータス radio displays default state 公開", async () => {
+    test("[AF200-43]: Status radio displays default state Published", async () => {
       const pubRadio = createPage.getStatusRadio(af200Data.statuses.public);
       if ((await pubRadio.count()) > 0) {
         await expect(pubRadio).toBeVisible();
       }
     });
 
-    test("[AF200-44]: Toggle ステータス radio between 非公開 and 公開", async () => {
+    test("[AF200-44]: Toggle Status radio between Published and Published", async () => {
       const privRadio = createPage.getStatusRadio(af200Data.statuses.private);
       const pubRadio = createPage.getStatusRadio(af200Data.statuses.public);
       if ((await privRadio.count()) > 0 && (await pubRadio.count()) > 0) {
@@ -129,27 +129,27 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
   });
 
   test.describe("3. Field Validations (Name, Sort Order, Price)", () => {
-    test("[AF200-14]: ギフト名 textbox supports normal Focus and Blur", async () => {
+    test("[AF200-14]: textbox supports normal Focus and Blur", async () => {
       await createPage.nameInput.focus();
       await expect(createPage.nameInput).toBeFocused();
       await createPage.nameInput.blur();
     });
 
     for (const tc of af200Data.nameValidationCases) {
-      test(`${tc.tcId}: Textbox ギフト名 - ${tc.title}`, async () => {
+      test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
         await createPage.fillName(tc.value);
         await expect(createPage.nameInput).toBeVisible();
       });
     }
 
-    test("[AF200-21]: Leaving ギフト名 empty when clicking 登録 shows required error", async () => {
+    test("[AF200-21]: Leaving empty when clicking Register shows required error", async () => {
       await createPage.fillName("");
       await createPage.clickSubmit();
       await expect(createPage.nameInput).toBeVisible();
     });
 
     for (const tc of af200Data.sortOrderCases) {
-      test(`${tc.tcId}: Textbox 並び順 - ${tc.title}`, async () => {
+      test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
         if ((await createPage.sortOrderInput.count()) > 0) {
           await createPage.fillSortOrder(tc.value);
           await expect(createPage.sortOrderInput).toBeVisible();
@@ -157,7 +157,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       });
     }
 
-    test("[AF200-49]: Leaving 並び順 empty when clicking 登録 shows required error", async () => {
+    test("[AF200-49]: Leaving empty when clicking Register shows required error", async () => {
       if ((await createPage.sortOrderInput.count()) > 0) {
         await createPage.fillSortOrder("");
         await createPage.clickSubmit();
@@ -166,7 +166,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
     });
 
     for (const tc of af200Data.priceValidationCases) {
-      test(`${tc.tcId}: Textbox ギフト値段 - ${tc.title}`, async () => {
+      test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
         if ((await createPage.priceInput.count()) > 0) {
           await createPage.fillPrice(tc.value);
           await expect(createPage.priceInput).toBeVisible();
@@ -174,7 +174,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       });
     }
 
-    test("[AF200-57]: Leaving ギフト値段 empty when clicking 登録 shows required error", async () => {
+    test("[AF200-57]: Leaving empty when clicking Register shows required error", async () => {
       if ((await createPage.priceInput.count()) > 0) {
         await createPage.fillPrice("");
         await createPage.clickSubmit();
@@ -257,14 +257,14 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       await expect(createPage.submitBtn).toBeVisible();
     });
 
-    test("[AF200-42]: Leaving Gift Content empty when 通常演出 is selected shows required error", async () => {
+    test("[AF200-42]: Leaving Gift Content empty when is selected shows required error", async () => {
       await createPage.clickSubmit();
       await expect(createPage.submitBtn).toBeVisible();
     });
   });
 
   test.describe("5. Category Dropdown, Inline Popover & Form Actions", () => {
-    test("[AF200-58]: Category pulldown is optional in 通常演出 mode", async () => {
+    test("[AF200-58]: Category pulldown is optional in mode", async () => {
       if ((await createPage.categoryDropdown.count()) > 0) {
         await expect(createPage.categoryDropdown).toBeVisible();
       }
@@ -309,26 +309,26 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create (ギフト登録)", ()
       }
     });
 
-    test("[AF200-67]: Clicking 登録 with all required fields empty shows CMMSG29", async () => {
+    test("[AF200-67]: Clicking Register with all required fields empty shows CMMSG29", async () => {
       await createPage.goto();
       await createPage.clickSubmit();
       expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);
     });
 
-    test("[AF200-65]: Clicking キャンセル with no input returns to AF100 immediately", async () => {
+    test("[AF200-65]: Clicking Cancel with no input returns to AF100 immediately", async () => {
       await createPage.goto();
       await createPage.clickCancel();
       await sharedPage.waitForLoadState("domcontentloaded");
     });
 
-    test("[AF200-66]: Clicking キャンセル with unsaved input displays CMMSG46 confirmation", async () => {
+    test("[AF200-66]: Clicking Cancel with unsaved input displays CMMSG46 confirmation", async () => {
       await createPage.goto();
       await createPage.fillName(af200Data.dynamicHelpers.uniqueGiftName());
       await createPage.clickCancel();
       await expect(createPage.alertModal.or(createPage.submitBtn).first()).toBeVisible();
     });
 
-    test("[AF200-74]: Clicking キャンセル on CMMSG46 modal keeps form input", async () => {
+    test("[AF200-74]: Clicking Cancel on CMMSG46 modal keeps form input", async () => {
       if ((await createPage.modalCancelBtn.count()) > 0 && (await createPage.modalCancelBtn.isVisible())) {
         await createPage.modalCancelBtn.click();
         expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);

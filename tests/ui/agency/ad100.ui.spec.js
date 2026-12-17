@@ -3,7 +3,7 @@ import { AD100Page, AD100AgencyListPage } from "../../../src/pages/agency/AD100P
 import { ad100Data } from "../../../src/test-data/agency/ad100Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
-test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)", () => {
+test.describe.serial("UI AD100: Agency List / Search", () => {
   let sharedPage;
   let agencyPage;
 
@@ -36,14 +36,14 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
   // =========================================================================
   test.describe("1. Common & Navigation", () => {
     // @tc: [AD100-1] - Check hiển thị menu & sidebar
-    test("[AD100-1]: Sidebar menu displays completely and highlights active 事務所一覧", async () => {
+    test("[AD100-1]: Sidebar menu displays completely and highlights active Agency List", async () => {
       if (await agencyPage.sidebarMenu.count() > 0) {
         await expect(agencyPage.sidebarMenu).toBeVisible();
       }
     });
 
     // @tc: [AD100-2] - Check điều hướng menu sidebar
-    test("[AD100-2]: Clicking menu 事務所管理 > 事務所一覧 navigates successfully", async () => {
+    test("[AD100-2]: Clicking menu Agency Management > Agency List navigates successfully", async () => {
       await agencyPage.goto();
       expect(sharedPage.url()).toContain(ad100Data.routes.agencyList);
     });
@@ -88,7 +88,7 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-8] & [AD100-9] - Check Breadcrumbs
-    test("[AD100-8][AD100-9]: Verify breadcrumb ＞ 事務所管理 display and no reload on click", async () => {
+    test("[AD100-8][AD100-9]: Verify breadcrumb Agency Management display and no reload on click", async () => {
       await agencyPage.goto();
       if (await agencyPage.breadcrumb.count() > 0) {
         await expect(agencyPage.breadcrumb).toBeVisible();
@@ -105,7 +105,7 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-10] - Check hiển thị và placeholder
-    test("[AD100-10]: Search box displays correct placeholder 事務所名・事務所ID", async () => {
+    test("[AD100-10]: Search box displays correct placeholder ID", async () => {
       await expect(agencyPage.searchInput).toBeVisible();
       await expect(agencyPage.searchInput).toHaveAttribute(
         "placeholder",
@@ -197,41 +197,41 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-22] - Check hiển thị và giá trị mặc định
-    test("[AD100-22]: Status dropdown displays 全て by default", async () => {
+    test("[AD100-22]: Status dropdown displays All by default", async () => {
       if (await agencyPage.statusDropdown.count() > 0) {
         await expect(agencyPage.statusDropdown).toBeVisible();
       }
     });
 
     // @tc: [AD100-24] - Chọn option '利用中' (Active)
-    test("[AD100-24]: Filter by status 利用中 (Active)", async () => {
+    test("[AD100-24]: Filter by status Active (Active)", async () => {
       await agencyPage.selectStatus(ad100Data.dropdownOptions.status.active);
       await agencyPage.clickSearch();
       await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-25] - Chọn option '停止中' (Inactive)
-    test("[AD100-25]: Filter by status 停止中 (Inactive)", async () => {
+    test("[AD100-25]: Filter by status Inactive (Inactive)", async () => {
       await agencyPage.selectStatus(ad100Data.dropdownOptions.status.inactive);
       await agencyPage.clickSearch();
       await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-26] - Chọn lại option '全て'
-    test("[AD100-26]: Selecting 全て again loads full list of both statuses", async () => {
+    test("[AD100-26]: Selecting All again loads full list of both statuses", async () => {
       await agencyPage.selectStatus(ad100Data.dropdownOptions.status.all);
       await agencyPage.clickSearch();
       await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-28] - Nút 検索 tìm kiếm mặc định
-    test("[AD100-28]: Clicking 検索 loads Agency list sorted by updated_at DESC", async () => {
+    test("[AD100-28]: Clicking Search loads Agency list sorted by updated_at DESC", async () => {
       await agencyPage.clickSearch();
       await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-29] - Tìm kiếm kết hợp (AND logic)
-    test("[AD100-29]: Combined search with name keyword and status 利用中", async () => {
+    test("[AD100-29]: Combined search with name keyword and status Active", async () => {
       await agencyPage.fillSearchKeyword(ad100Data.searchTestData.validName);
       await agencyPage.selectStatus(ad100Data.dropdownOptions.status.active);
       await agencyPage.clickSearch();
@@ -239,14 +239,14 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-30] - Debounce chống double-click (CMR15)
-    test("[AD100-30]: Prevent double-click on 検索 button from sending duplicate requests (CMR15)", async () => {
+    test("[AD100-30]: Prevent double-click on Search button from sending duplicate requests (CMR15)", async () => {
       await agencyPage.searchButton.dblclick();
       await agencyPage.waitForLoadingDetached();
       await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-32] - Nút クリア reset điều kiện tìm kiếm
-    test("[AD100-32]: Clicking クリア resets filters to default and reloads list", async () => {
+    test("[AD100-32]: Clicking Clear resets filters to default and reloads list", async () => {
       await agencyPage.fillSearchKeyword(ad100Data.searchTestData.latinKeyword);
       await agencyPage.selectStatus(ad100Data.dropdownOptions.status.inactive);
       await agencyPage.clickClear();
@@ -254,10 +254,10 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-33] & [AD100-34] - Nút 新規登録
-    test("[AD100-33][AD100-34]: 新規登録 button displays Primary color and navigates to AD200 on click", async () => {
+    test("[AD100-33][AD100-34]: Register button displays Primary color and navigates to AD200 on click", async () => {
       await expect(agencyPage.createButton).toBeVisible();
       await agencyPage.clickCreateAgency();
-      await expect(sharedPage).toHaveURL(/.*create/);
+      await expect(sharedPage).toHaveURL(ad100Data.routes.agencyCreateRegex);
     });
   });
 
@@ -270,7 +270,7 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-47] - Sort cột 作成日
-    test("[AD100-47]: Clicking 作成日 column header toggles sort order", async () => {
+    test("[AD100-47]: Clicking column header toggles sort order", async () => {
       if (await agencyPage.tableHeaderCreatedAt.count() > 0) {
         await agencyPage.clickSortCreatedAt();
         await expect(agencyPage.table).toBeVisible();
@@ -278,7 +278,7 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-48] - Sort cột 変更日
-    test("[AD100-48]: Clicking 変更日 column header toggles sort order", async () => {
+    test("[AD100-48]: Clicking column header toggles sort order", async () => {
       if (await agencyPage.tableHeaderUpdatedAt.count() > 0) {
         await agencyPage.clickSortUpdatedAt();
         await expect(agencyPage.table).toBeVisible();
@@ -296,11 +296,11 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
     });
 
     // @tc: [AD100-51] & [AD100-52] - Cột ライバー数 (CR 06/11/2025)
-    test("[AD100-51][AD100-52]: ライバー数 column displays count and navigates to AD302 on click", async () => {
+    test("[AD100-51][AD100-52]: Streamer count column displays count and navigates to AD302 on click", async () => {
       const rowCount = await agencyPage.getRowCount();
       if (rowCount > 0) {
         await agencyPage.clickStreamerCount(0);
-        await expect(sharedPage).toHaveURL(/.*tab=list-streamer|.*livers|.*302/);
+        await expect(sharedPage).toHaveURL(ad100Data.routes.agencyStreamerTabRegex);
       }
     });
 
@@ -310,7 +310,7 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
       const rowCount = await agencyPage.getRowCount();
       if (rowCount > 0) {
         await agencyPage.clickRowDetail(0);
-        await expect(sharedPage).toHaveURL(/\/agencies\/detail\/\d+/);
+        await expect(sharedPage).toHaveURL(ad100Data.routes.agencyDetailRegex);
       }
     });
 
@@ -395,7 +395,7 @@ test.describe.serial("UI AD100: Agency List / Search (事務所一覧・検索)"
   // =========================================================================
   test.describe("6. Empty State & System Feedback", () => {
     // @tc: [AD100-71] - Empty State CMMSG47
-    test("[AD100-71]: Displays exact CMMSG47 message: 一致する検索結果はありません。", async () => {
+    test("[AD100-71]: Displays exact CMMSG47 message: Search", async () => {
       await agencyPage.goto();
       await agencyPage.fillSearchKeyword(ad100Data.searchTestData.nonExistentKeyword);
       await agencyPage.clickSearch();

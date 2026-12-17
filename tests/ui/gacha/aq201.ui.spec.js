@@ -8,7 +8,7 @@ let tcIndex = 1;
 const padTc = () => `TC${String(tcIndex++).padStart(2, "0")}`;
 
 test.describe
-  .serial("UI Limited Gacha Management (期間限定アバターガチャ)", () => {
+  .serial("UI Limited Gacha Management", () => {
   let sharedPage;
   let gachaLimitedPage;
 
@@ -58,7 +58,7 @@ test.describe
       await expect(gachaLimitedPage.bannerTitle).toBeVisible();
     });
 
-    test(`${padTc()}: Display Banner image upload button (画像をアップロード)`, async () => {
+    test(`${padTc()}: Display Banner image upload button`, async () => {
       await expect(gachaLimitedPage.bannerUploadButton).toBeVisible();
     });
   });
@@ -94,20 +94,20 @@ test.describe
       );
     });
 
-    test(`${padTc()}: Display Save configuration button (保存)`, async () => {
+    test(`${padTc()}: Display Save configuration button`, async () => {
       await expect(gachaLimitedPage.saveButton).toBeVisible();
       await expect(gachaLimitedPage.saveButton).toBeEnabled();
     });
   });
 
   // ==================== 4. Modal Đăng ký mới Item (新規登録) ====================
-  test.describe("4. Register New Item (新規登録)", () => {
-    test(`${padTc()}: Display Register New button (新規登録)`, async () => {
+  test.describe("4. Register New Item", () => {
+    test(`${padTc()}: Display Register New button`, async () => {
       await expect(gachaLimitedPage.newItemButton).toBeVisible();
       await expect(gachaLimitedPage.newItemButton).toBeEnabled();
     });
 
-    test(`${padTc()}: Click 新規登録 button to open modal and close safely via キャンセル`, async () => {
+    test(`${padTc()}: Click Register button to open modal and close safely via Cancel`, async () => {
       await gachaLimitedPage.newItemButton.click();
       await expect(gachaLimitedPage.modalCancelButton).toBeVisible({
         timeout: gachaLimitedData.timeouts.modal,
@@ -134,7 +134,7 @@ test.describe
       expect(rowCount).toBeGreaterThan(0);
     });
 
-    test(`${padTc()}: Preview Item image (画像をプレビュー) and close popup`, async () => {
+    test(`${padTc()}: Preview Item image and close popup`, async () => {
       const previewButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.preview,
       });
@@ -151,7 +151,7 @@ test.describe
       }
     });
 
-    test(`${padTc()}: Open Edit Item modal (編集) and close modal safely`, async () => {
+    test(`${padTc()}: Open Edit Item modal and close modal safely`, async () => {
       const editButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.edit,
       });
@@ -169,7 +169,7 @@ test.describe
       }
     });
 
-    test(`${padTc()}: Open Delete Item confirmation (削除) and cancel via キャンセル`, async () => {
+    test(`${padTc()}: Open Delete Item confirmation and cancel via Cancel`, async () => {
       const deleteButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.delete,
       });

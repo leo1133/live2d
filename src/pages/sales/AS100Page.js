@@ -93,11 +93,11 @@ export class AS100Page {
   }
 
   getStoreFeeInput(platform) {
-    return this.page.locator(`[data-testid="store-fee-input-${platform}"], input[name="store_fee_${platform}"]`).first();
+    return this.page.locator(as100Data.selectors.storeFeeInput(platform)).first();
   }
 
   getStoreFeeUpdateButton(platform) {
-    return this.page.locator(`[data-testid="store-fee-submit-${platform}"]`).first();
+    return this.page.locator(as100Data.selectors.storeFeeSubmit(platform)).first();
   }
 
   getModalRowCheckbox(rowIndex) {

@@ -54,6 +54,7 @@ export const ad302Data = {
   labels: {
     pageTitle: "事務所詳細",
     breadcrumbs: "＞ 事務所一覧 ＞ 事務所詳細",
+    breadcrumbNav: "breadcrumb",
     sidebarMenu: "事務所管理",
     tabDetail: "詳細",
     tabLiverList: "ライバー一覧",

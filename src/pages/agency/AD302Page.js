@@ -34,7 +34,7 @@ export class AD302Page {
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad302Data.selectors)
     this.breadcrumb = page
-      .getByRole("navigation", { name: "breadcrumb" })
+      .getByRole("navigation", { name: ad302Data.labels.breadcrumbNav })
       .or(page.locator(ad302Data.selectors.breadcrumb))
       .first();
     this.pageTitle = page
@@ -85,17 +85,19 @@ export class AD302Page {
   }
 
   // Parameterized Locators
-  getTableCell(rowIndex = 0, columnName = "id") {
+  getTableCell(rowIndex, columnName) {
     const colIndex = ad302Data.selectors.columns[columnName];
     return this.tableRows.nth(rowIndex).locator(ad302Data.selectors.tableCells).nth(colIndex);
   }
 
   getTableRowById(entityId) {
-    return this.tableRows.filter({ has: this.page.locator(`td:text("${entityId}")`) });
+    return this.tableRows.filter({
+      has: this.page.locator(ad302Data.selectors.tableCells, { hasText: String(entityId) }),
+    });
   }
 
   getSidebarMenu(menuName = ad302Data.labels.sidebarMenu) {
-    return this.sidebarComponent.getParentMenu(menuName = ad302Data.labels.sidebarMenu);
+    return this.sidebarComponent.getParentMenu(menuName);
   }
 
   getOption(optionLabel) {

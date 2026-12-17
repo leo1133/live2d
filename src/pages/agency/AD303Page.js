@@ -37,7 +37,7 @@ export class AD303Page {
 
     // 1. Navigation & Breadcrumbs (Tham chiếu qua ad303Data.selectors)
     this.breadcrumb = page
-      .getByRole("navigation", { name: "breadcrumb" })
+      .getByRole("navigation", { name: ad303Data.labels.breadcrumbNav })
       .or(page.locator(ad303Data.selectors.breadcrumb))
       .first();
     this.pageTitle = page
@@ -68,7 +68,7 @@ export class AD303Page {
     this.addRewardButton = page.getByRole("button", { name: ad303Data.labels.btnAddReward });
 
     // 6. Modal AD3031 / AD3032: Thêm / Sửa bản ghi thưởng
-    this.rewardModal = page.locator(ad303Data.selectors.rewardModal).filter({ hasText: "報酬" });
+    this.rewardModal = page.locator(ad303Data.selectors.rewardModal).filter({ hasText: ad303Data.labels.rewardModalTitle });
     this.modalRewardMonthInput = this.rewardModal.locator(ad303Data.selectors.modalRewardMonthInput);
     this.modalRewardAmountInput = this.rewardModal.locator(ad303Data.selectors.modalRewardAmountInput);
     this.modalRewardStatusSelect = this.rewardModal.locator(ad303Data.selectors.modalRewardStatusSelect);
@@ -82,25 +82,25 @@ export class AD303Page {
     this.exportCsvButton = page.getByRole("button", { name: ad303Data.labels.btnExportCsv });
 
     // 8. Modal AD3033: Xuất chứng từ PDF
-    this.pdfModal = page.locator(ad303Data.selectors.pdfModal).filter({ hasText: "支払明細書" });
+    this.pdfModal = page.locator(ad303Data.selectors.pdfModal).filter({ hasText: ad303Data.labels.pdfModalTitle });
     this.pdfDownloadButton = this.pdfModal.getByRole("button", { name: ad303Data.labels.btnDownloadPdf });
 
     this.toastNotification = page.locator(ad303Data.selectors.toastNotification);
   }
 
   // Parameterized Locators
-  getRewardCell(rowIndex = 0, columnName = "amount") {
+  getRewardCell(rowIndex, columnName) {
     const colIndex = ad303Data.selectors.rewardColumns[columnName];
     return this.rewardRows.nth(rowIndex).locator(ad303Data.selectors.tableCells).nth(colIndex);
   }
 
-  getTransCell(rowIndex = 0, columnName = "amount") {
+  getTransCell(rowIndex, columnName) {
     const colIndex = ad303Data.selectors.transColumns[columnName];
     return this.transRows.nth(rowIndex).locator(ad303Data.selectors.tableCells).nth(colIndex);
   }
 
   getSidebarMenu(menuName = ad303Data.labels.sidebarMenu) {
-    return this.sidebarComponent.getParentMenu(menuName = ad303Data.labels.sidebarMenu);
+    return this.sidebarComponent.getParentMenu(menuName);
   }
 
   getTab(tabName) {

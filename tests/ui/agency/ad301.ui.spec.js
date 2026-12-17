@@ -9,7 +9,7 @@ import { getUiSessionFile } from "../../../src/config/endpoint.js";
  * Áp dụng: Quy chuẩn Trụ cột 2 & Rule 05 (Zero-hardcoding, Page Object Model)
  */
 
-test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", () => {
+test.describe.serial("UI AD301: Agency Information", () => {
   let sharedPage;
   let detailPage;
 
@@ -56,17 +56,17 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
       await expect(detailPage.breadcrumb).toBeVisible();
     });
 
-    test("[AD301-8][AD301-9] Verify 3 Tabs display and default active Tab 詳細", async () => {
+    test("[AD301-8][AD301-9] Verify 3 Tabs display and default active Tab", async () => {
       await expect(detailPage.tabDetail).toBeVisible();
       await expect(detailPage.tabLiverList).toBeVisible();
       await expect(detailPage.tabRevenue).toBeVisible();
     });
 
-    test("[AD301-10] Switch to Tab ライバー一覧 (AD302)", async () => {
+    test("[AD301-10] Switch to Tab (AD302)", async () => {
       if (await detailPage.tabLiverList.isVisible()) {
         await detailPage.tabLiverList.click();
         if ((await detailPage.tabLiverList.getAttribute("data-state")) !== "active") {
-          await sharedPage.waitForTimeout(300);
+          await sharedPage.waitForTimeout(ad301Data.timeouts.uiSettle);
           await detailPage.tabLiverList.click();
         }
         await expect(detailPage.tabLiverList).toHaveAttribute("data-state", "active");
@@ -76,12 +76,12 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
       }
     });
 
-    test("[AD301-11] Switch to Tab 売上 (AD303)", async () => {
+    test("[AD301-11] Switch to Tab Revenue (AD303)", async () => {
       if (await detailPage.tabRevenue.isVisible()) {
         const isEnabled = await detailPage.tabRevenue.isEnabled();
         if (isEnabled) {
           await detailPage.tabRevenue.click();
-          await expect(sharedPage).toHaveURL(/agencies\/detail\/\d+.*tab=revenue/);
+          await expect(sharedPage).toHaveURL(ad301Data.routes.revenueTabRegex);
           // Quay lại tab chi tiết
           await detailPage.tabDetail.click();
         } else {
@@ -104,10 +104,10 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
     });
 
     // 1. Trường 事務所名
-    test.describe("Field 事務所名 (Agency Name)", () => {
+    test.describe("Field (Agency Name)", () => {
       test("[AD301-14] Enter valid new Agency name and verify input accepted", async () => {
-        await detailPage.nameInput.fill("新事務所2026");
-        await expect(detailPage.nameInput).toHaveValue("新事務所2026");
+        await detailPage.nameInput.fill(ad301Data.sampleData.updatedName);
+        await expect(detailPage.nameInput).toHaveValue(ad301Data.sampleData.updatedName);
       });
 
       test("[AD301-15] Keep current Agency name and submit without duplicate error", async () => {
@@ -134,7 +134,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
     });
 
     // 2. Trường 事務所ID
-    test.describe("Field 事務所ID (Agency Code)", () => {
+    test.describe("Field ID (Agency Code)", () => {
       test("[AD301-19] Verify Agency ID display", async () => {
         await expect(detailPage.codeInput).toBeVisible();
       });
@@ -152,7 +152,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
         expect(hasError).toBeTruthy();
       });
 
-      test("[AD301-25] Show error when clearing 事務所ID field", async () => {
+      test("[AD301-25] Show error when clearing ID field", async () => {
         await detailPage.codeInput.fill("");
         await detailPage.save();
         await expect(detailPage.codeError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.emptyFieldSuffix);
@@ -160,17 +160,17 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
     });
 
     // 3. Trường Logo
-    test.describe("Field 事務所ロゴ (Logo)", () => {
+    test.describe("Field (Logo)", () => {
       test("[AD301-27] Verify Logo upload section display", async () => {
         await expect(detailPage.selectLogoButton).toBeVisible();
       });
     });
 
     // 4. Trường 連絡先 オーナー名
-    test.describe("Field 連絡先 オーナー名 (Contact Owner Name)", () => {
+    test.describe("Field (Contact Owner Name)", () => {
       test("[AD301-31] Edit Contact Owner Name with valid value", async () => {
-        await detailPage.contactNameInput.fill("佐藤 健太郎");
-        await expect(detailPage.contactNameInput).toHaveValue("佐藤 健太郎");
+        await detailPage.contactNameInput.fill(ad301Data.sampleData.updatedContactName);
+        await expect(detailPage.contactNameInput).toHaveValue(ad301Data.sampleData.updatedContactName);
       });
 
       test("[AD301-32] Verify Min 1 and Max 20 character boundaries for Contact Owner Name", async () => {
@@ -188,7 +188,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
     });
 
     // 5. Trường 電話番号
-    test.describe("Field 電話番号 (Phone Number)", () => {
+    test.describe("Field (Phone Number)", () => {
       test("[AD301-37] Edit phone number with valid value", async () => {
         await detailPage.contactPhoneInput.fill("09088887777");
         await expect(detailPage.contactPhoneInput).toHaveValue("09088887777");
@@ -215,7 +215,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
     });
 
     // 6. Trường メールアドレス & Luồng đổi email 2 bước PEM4
-    test.describe("Field メールアドレス (Email Address & PEM4 Flow)", () => {
+    test.describe("Field (Email Address & PEM4 Flow)", () => {
       test("[AD301-43] Enter valid new email to prepare verification email", async () => {
         await detailPage.contactEmailInput.fill(ad301Data.sampleData.newValidEmail);
         await expect(detailPage.contactEmailInput).toHaveValue(ad301Data.sampleData.newValidEmail);
@@ -236,7 +236,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
     });
 
     // 7. Nút đổi mật khẩu Owner
-    test.describe("Button [パスワード変更] (Owner Password Reset)", () => {
+    test.describe("Button [] (Owner Password Reset)", () => {
       test("[AD301-49][AD301-50] Verify password reset button is displayed on UI", async () => {
         if (await detailPage.changePasswordButton.isVisible()) {
           await expect(detailPage.changePasswordButton).toBeVisible();
@@ -249,7 +249,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
   // III. STATUS MODAL & DELETE MODAL
   // ==========================================
   test.describe("3. Status Change (MSG65) & Delete Modal (MSG66)", () => {
-    test("[AD301-55][AD301-56] Change status to 停止中 -> Show Modal MSG65 and cancel", async () => {
+    test("[AD301-55][AD301-56] Change status to Inactive -> Show Modal MSG65 and cancel", async () => {
       if (await detailPage.statusDropdown.isVisible()) {
         await detailPage.statusDropdown.selectOption("2");
         if (await detailPage.statusConfirmModal.isVisible()) {
@@ -271,7 +271,7 @@ test.describe.serial("UI AD301: Agency Information (事務所詳細_詳細)", ()
       }
     });
 
-    test("[AD301-65] Verify [保存] button is visible and clickable", async () => {
+    test("[AD301-65] Verify [Save] button is visible and clickable", async () => {
       await expect(detailPage.saveButton).toBeVisible();
     });
   });
