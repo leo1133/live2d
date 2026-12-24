@@ -335,9 +335,16 @@ test.describe("API Limited Gacha", () => {
     });
 
     test("TC_ITEM_01: Update Item configuration successfully (PATCH)", async () => {
+      const currentRes = await api.getItem({ itemId });
+      const currentItem = currentRes.status() === HTTP_STATUS_CODE.OK ? await currentRes.json() : {};
+      const payload = {
+        ...apiGachaLimitedData.itemPayloads.validUpdate,
+        ...(currentItem.type !== undefined ? { type: currentItem.type } : {}),
+        ...(Array.isArray(currentItem.variant) ? { variant: currentItem.variant } : {}),
+      };
       const response = await api.updateItem({
         itemId,
-        payload: apiGachaLimitedData.itemPayloads.validUpdate,
+        payload,
       });
 
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);

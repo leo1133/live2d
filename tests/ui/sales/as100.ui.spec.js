@@ -81,7 +81,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   // =========================================================================
   for (const svc of as100Data.serviceTypeMatrix) {
     test(`[${svc.tcId}] Pulldown [8] select ${svc.label} (service_type=${svc.code}) & verify dependencies [9],[10]`, async () => {
-      await as100Page.serviceSelect.selectOption({ label: svc.label });
+      await as100Page.selectService(svc.label);
 
       if (svc.streamEnabled) {
         await expect(as100Page.streamTypeSelect).toBeEnabled();

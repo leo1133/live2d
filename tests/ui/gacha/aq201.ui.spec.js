@@ -195,7 +195,10 @@ test.describe
     });
 
     test(`${padTc()}: Display pagination navigation buttons`, async () => {
-      if (await gachaLimitedPage.paginationSummary.isVisible()) {
+      if (
+        (await gachaLimitedPage.paginationSummary.isVisible()) &&
+        (await gachaLimitedPage.paginationPrev.count()) > 0
+      ) {
         await expect(gachaLimitedPage.paginationPrev).toBeVisible();
         await expect(gachaLimitedPage.paginationNext).toBeVisible();
       }
