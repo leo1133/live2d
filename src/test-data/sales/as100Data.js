@@ -88,6 +88,13 @@ export const as100Data = {
     batchTimestamp: '[data-testid="batch-timestamp"], .batch-updated-at',
     userKeywordInput: 'input[name="user_keyword"], input[placeholder*="利用者名"]',
     streamerKeywordInput: 'input[name="streamer_keyword"], input[placeholder*="ライバー名"]',
+    comboboxes: 'main button[role="combobox"]',
+    comboboxIndices: {
+      category: 0,
+      service: 1,
+      streamType: 2,
+      currency: 3,
+    },
     startDateInput: 'input[name="start_date"], [data-testid="start-date-input"]',
     endDateInput: 'input[name="end_date"], [data-testid="end-date-input"]',
     categorySelect: '[data-testid="category-select"], select[name="streamer_category"]',

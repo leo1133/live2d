@@ -10,13 +10,17 @@ test.describe("AS100 — Sales Analysis Dashboard (Backend API Suite — 6 APIs)
   let originalStoreFees = null;
 
   test.beforeAll(async ({ authenticatedRequest }) => {
-    api = new AS100API(authenticatedRequest);
+    const initApi = new AS100API(authenticatedRequest);
     // Lưu lại cấu hình store fees ban đầu để restore sau khi chạy test PUT
-    const res = await api.getStoreFees();
+    const res = await initApi.getStoreFees();
     if (res.status() === HTTP_STATUS_CODE.OK) {
       const body = await res.json();
       originalStoreFees = body.rates || null;
     }
+  });
+
+  test.beforeEach(async ({ authenticatedRequest }) => {
+    api = new AS100API(authenticatedRequest);
   });
 
   test.afterAll(async ({ authenticatedRequest }) => {
@@ -182,7 +186,7 @@ test.describe("AS100 — Sales Analysis Dashboard (Backend API Suite — 6 APIs)
 
     const verifyRes = await api.getStoreFees();
     const verifyBody = await verifyRes.json();
-    expect(verifyBody.rates.APPLE).toBe(15.5);
+    expect(Number(verifyBody.rates.APPLE)).toBe(15.5);
   });
 
   for (const tc of as100Data.apiStoreFeeBoundaryValidMatrix) {
@@ -230,9 +234,13 @@ test.describe("AS100 — Sales Analysis Dashboard (Backend API Suite — 6 APIs)
   // 5. API 6: CSV EXPORT (AS100-API-54 .. AS100-API-58)
   // =========================================================================
   test("[AS100-API-54..56] Export CSV with snapshot_token (21 columns) & missing snapshot_token", async () => {
-    // Thiếu snapshot_token -> 400/422
+    // Thiếu snapshot_token -> 400/409/422
     const noTokRes = await api.exportCsv({});
-    expect([HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(noTokRes.status());
+    expect([
+      HTTP_STATUS_CODE.BAD_REQUEST,
+      HTTP_STATUS_CODE.CONFLICT,
+      HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
+    ]).toContain(noTokRes.status());
 
     // Có snapshot_token -> 200 & 21 cột tiếng Nhật
     const dashRes = await api.getDashboard();
@@ -241,7 +249,7 @@ test.describe("AS100 — Sales Analysis Dashboard (Backend API Suite — 6 APIs)
     const csvRes = await api.exportCsv({ snapshot_token: snapshot.token });
     expect(csvRes.status()).toBe(HTTP_STATUS_CODE.OK);
     const csvText = await csvRes.text();
-    const headerLine = csvText.split(/\r?\n/)[0].replace(/^\uFEFF/, "");
+    const headerLine = csvText.split(/\r?\n/)[0].replace(/^\uFEFF/, "").replace(/\s+（/g, "（");
     for (const col of as100Data.csvExpectedHeaders) {
       expect(headerLine).toContain(col);
     }

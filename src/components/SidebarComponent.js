@@ -67,6 +67,10 @@ export class SidebarComponent {
     const expanded = await this.isParentExpanded(parentName);
     if (!expanded) {
       await parentLocator.click();
+      if (!(await this.isParentExpanded(parentName))) {
+        await this.page.waitForTimeout(300);
+        await parentLocator.click();
+      }
     }
   }
 

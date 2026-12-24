@@ -152,8 +152,8 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
     }
 
     test("[AF100-API-56][AF100-API-58] (DEL-001/DEL-003): Create temp gift -> Delete succeeds (200) -> 2nd delete idempotent (404)", async ({ authenticatedRequest }) => {
-      const { AF200GiftCreateAPI } = await import("../../src/api/gift/AF200API.js");
-      const { buildGiftPayload } = await import("../../src/test-data/gift/apiAf200Data.js");
+      const { AF200GiftCreateAPI } = await import("../../../src/api/gift/AF200API.js");
+      const { buildGiftPayload } = await import("../../../src/test-data/gift/apiAf200Data.js");
       const createApi = new AF200GiftCreateAPI(authenticatedRequest);
       const listApi = new AF100GiftListAPI(authenticatedRequest);
 

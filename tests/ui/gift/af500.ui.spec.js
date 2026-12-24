@@ -138,6 +138,10 @@ test.describe.serial("UI AF500: GIFT Animation Type", () => {
   });
 
   test.describe("3. Filter & Column on AF100 (List)", () => {
+    test.beforeAll(async () => {
+      await af500Page.gotoList();
+    });
+
     test("[AF500-14]: pulldown on AF100 defaults to All with all options", async () => {
       await af500Page.gotoList();
       if ((await af500Page.filterAnimationType.count()) > 0) {

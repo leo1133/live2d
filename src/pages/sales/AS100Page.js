@@ -53,10 +53,11 @@ export class AS100Page {
     this.startDateInput = page.locator(s.startDateInput).first();
     this.endDateInput = page.locator(s.endDateInput).first();
 
-    this.categorySelect = page.locator(s.categorySelect).first();
-    this.serviceSelect = page.locator(s.serviceSelect).first();
-    this.streamTypeSelect = page.locator(s.streamTypeSelect).first();
-    this.currencySelect = page.locator(s.currencySelect).first();
+    const comboboxes = page.locator(s.comboboxes);
+    this.categorySelect = comboboxes.nth(s.comboboxIndices.category);
+    this.serviceSelect = comboboxes.nth(s.comboboxIndices.service);
+    this.streamTypeSelect = comboboxes.nth(s.comboboxIndices.streamType);
+    this.currencySelect = comboboxes.nth(s.comboboxIndices.currency);
 
     this.searchButton = page.getByRole("button", { name: l.btnSearch, exact: true }).first();
     this.clearButton = page.getByRole("button", { name: l.btnClear, exact: true }).first();
@@ -78,6 +79,11 @@ export class AS100Page {
     this.modalClearButton = this.modalAs101.getByRole("button", { name: l.btnClear, exact: true });
     this.modalUpdateButton = this.modalAs101.getByRole("button", { name: l.btnUpdate, exact: true });
     this.modalCancelButton = this.modalAs101.getByRole("button", { name: l.btnCancel, exact: true });
+  }
+
+  async selectService(label) {
+    await this.serviceSelect.click();
+    await this.page.getByRole("option", { name: label, exact: true }).first().click();
   }
 
   getPresetButton(presetLabel) {
