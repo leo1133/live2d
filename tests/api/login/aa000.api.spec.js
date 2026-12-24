@@ -193,7 +193,7 @@ test.describe("Database Verification (API vs DB) - AA000", () => {
   let isDbAvailable = false;
 
   test.beforeAll(async () => {
-    const { DBHelper } = await import("../../src/utils/db.helper.js");
+    const { DBHelper } = await import("../../../src/utils/db.helper.js");
     isDbAvailable = await DBHelper.isConnected();
   });
 

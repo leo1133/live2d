@@ -80,13 +80,13 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
     });
 
     test("[AD302-13] Trigger search using Enter key", async () => {
-      await liverPage.searchInput.fill("Sakura");
+      await liverPage.searchInput.fill(ad302Data.sampleInputs.keyword);
       await liverPage.searchInput.press("Enter");
       await expect(liverPage.table).toBeVisible();
     });
 
     test("[AD302-14] Quickly clear keyword in search box", async () => {
-      await liverPage.searchInput.fill("TempText");
+      await liverPage.searchInput.fill(ad302Data.sampleInputs.tempText);
       await liverPage.searchInput.fill("");
       await expect(liverPage.searchInput).toHaveValue("");
     });
@@ -99,7 +99,7 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-17] Filter streamers by account status Active", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
-        await liverPage.statusDropdown.selectOption("1");
+        await liverPage.statusDropdown.selectOption(ad302Data.statusOptions[1].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
@@ -107,7 +107,7 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-18] Filter streamers by account status Inactive", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
-        await liverPage.statusDropdown.selectOption("2");
+        await liverPage.statusDropdown.selectOption(ad302Data.statusOptions[2].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
@@ -115,7 +115,7 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-19] Filter streamers by account status Withdrawn", async () => {
       if (await liverPage.statusDropdown.isVisible()) {
-        await liverPage.statusDropdown.selectOption("3");
+        await liverPage.statusDropdown.selectOption(ad302Data.statusOptions[3].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
@@ -129,7 +129,7 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-22] Filter streamers by affiliation status", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
-        await liverPage.agencyStatusDropdown.selectOption("1");
+        await liverPage.agencyStatusDropdown.selectOption(ad302Data.agencyStatusOptions[1].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
@@ -137,7 +137,7 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-23] Filter streamers by status (Pending Join Approval)", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
-        await liverPage.agencyStatusDropdown.selectOption("3");
+        await liverPage.agencyStatusDropdown.selectOption(ad302Data.agencyStatusOptions[2].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
@@ -145,7 +145,7 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-24] Filter streamers by status (Pending Leave Approval)", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
-        await liverPage.agencyStatusDropdown.selectOption("5");
+        await liverPage.agencyStatusDropdown.selectOption(ad302Data.agencyStatusOptions[3].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
@@ -153,14 +153,14 @@ test.describe.serial("UI AD302: Agency Streamer List", () => {
 
     test("[AD302-25] Filter streamers by status", async () => {
       if (await liverPage.agencyStatusDropdown.isVisible()) {
-        await liverPage.agencyStatusDropdown.selectOption("6");
+        await liverPage.agencyStatusDropdown.selectOption(ad302Data.agencyStatusOptions[4].value);
         await liverPage.searchButton.click();
         await expect(liverPage.table).toBeVisible();
       }
     });
 
     test("[AD302-28][AD302-29] Clicking [Clear] clears all keywords and resets filters", async () => {
-      await liverPage.searchInput.fill("TestClear");
+      await liverPage.searchInput.fill(ad302Data.sampleInputs.clearTest);
       await liverPage.clear();
       await expect(liverPage.searchInput).toHaveValue("");
     });

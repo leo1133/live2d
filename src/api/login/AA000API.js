@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from "../../utils/constants.js";
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
 
 export class AA000API {
@@ -12,7 +13,7 @@ export class AA000API {
   }
 
   getHeaders() {
-    return { Accept: "application/json" };
+    return { Accept: CONTENT_TYPE.JSON };
   }
 
   /**

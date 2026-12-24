@@ -140,13 +140,13 @@ test.describe.serial("UI AD301: Agency Information", () => {
       });
 
       test("[AD301-21] Show error when editing ID to fewer than 3 characters (2 characters)", async () => {
-        await detailPage.codeInput.fill("ab");
+        await detailPage.codeInput.fill(ad301Data.sampleData.shortCode);
         await detailPage.save();
         await expect(detailPage.codeError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.tooShortCode);
       });
 
       test("[AD301-23][AD301-24] Show error when editing ID with spaces or special characters", async () => {
-        await detailPage.codeInput.fill("ag 01");
+        await detailPage.codeInput.fill(ad301Data.sampleData.spaceCode);
         await detailPage.save();
         const hasError = await detailPage.codeError.or(detailPage.toastNotification).isVisible();
         expect(hasError).toBeTruthy();
@@ -174,8 +174,8 @@ test.describe.serial("UI AD301: Agency Information", () => {
       });
 
       test("[AD301-32] Verify Min 1 and Max 20 character boundaries for Contact Owner Name", async () => {
-        await detailPage.contactNameInput.fill("A");
-        await expect(detailPage.contactNameInput).toHaveValue("A");
+        await detailPage.contactNameInput.fill(ad301Data.sampleData.minContactName);
+        await expect(detailPage.contactNameInput).toHaveValue(ad301Data.sampleData.minContactName);
         await detailPage.contactNameInput.fill("B".repeat(20));
         await expect(detailPage.contactNameInput).toHaveValue("B".repeat(20));
       });
@@ -190,19 +190,19 @@ test.describe.serial("UI AD301: Agency Information", () => {
     // 5. Trường 電話番号
     test.describe("Field (Phone Number)", () => {
       test("[AD301-37] Edit phone number with valid value", async () => {
-        await detailPage.contactPhoneInput.fill("09088887777");
-        await expect(detailPage.contactPhoneInput).toHaveValue("09088887777");
+        await detailPage.contactPhoneInput.fill(ad301Data.sampleData.validPhone);
+        await expect(detailPage.contactPhoneInput).toHaveValue(ad301Data.sampleData.validPhone);
       });
 
       test("[AD301-38] Verify Min 5 and Max 20 character boundaries for phone number", async () => {
-        await detailPage.contactPhoneInput.fill("01234");
-        await expect(detailPage.contactPhoneInput).toHaveValue("01234");
-        await detailPage.contactPhoneInput.fill("09012345678901234567");
-        await expect(detailPage.contactPhoneInput).toHaveValue("09012345678901234567");
+        await detailPage.contactPhoneInput.fill(ad301Data.sampleData.minPhone);
+        await expect(detailPage.contactPhoneInput).toHaveValue(ad301Data.sampleData.minPhone);
+        await detailPage.contactPhoneInput.fill(ad301Data.sampleData.maxPhone);
+        await expect(detailPage.contactPhoneInput).toHaveValue(ad301Data.sampleData.maxPhone);
       });
 
       test("[AD301-39] Show error when entering phone number shorter than 5 characters", async () => {
-        await detailPage.contactPhoneInput.fill("0123");
+        await detailPage.contactPhoneInput.fill(ad301Data.sampleData.shortPhone);
         await detailPage.save();
         await expect(detailPage.contactPhoneError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.tooShortPhone);
       });
@@ -222,7 +222,7 @@ test.describe.serial("UI AD301: Agency Information", () => {
       });
 
       test("[AD301-45] Show error when entering invalid email format per CMR42", async () => {
-        await detailPage.contactEmailInput.fill("invalid-email");
+        await detailPage.contactEmailInput.fill(ad301Data.sampleData.invalidEmail);
         await detailPage.save();
         const hasError = await detailPage.contactEmailError.or(detailPage.toastNotification).isVisible();
         expect(hasError).toBeTruthy();
@@ -251,7 +251,7 @@ test.describe.serial("UI AD301: Agency Information", () => {
   test.describe("3. Status Change (MSG65) & Delete Modal (MSG66)", () => {
     test("[AD301-55][AD301-56] Change status to Inactive -> Show Modal MSG65 and cancel", async () => {
       if (await detailPage.statusDropdown.isVisible()) {
-        await detailPage.statusDropdown.selectOption("2");
+        await detailPage.statusDropdown.selectOption(ad301Data.statusValues.inactive);
         if (await detailPage.statusConfirmModal.isVisible()) {
           await expect(detailPage.statusConfirmModal).toBeVisible();
           await detailPage.statusCancelBtn.click();

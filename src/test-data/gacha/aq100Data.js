@@ -1,3 +1,5 @@
+import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
+
 export const gachaData = {
   url: "/gachas/avatar-list",
   dashboardUrl: "/",
@@ -18,7 +20,7 @@ export const gachaData = {
   },
   labels: {
     gachaListLink: "ガチャ一覧",
-    toggleSidebar: "Toggle Sidebar",
+    toggleSidebar: COMMON_LABELS.toggleSidebar,
     breadcrumbNav: "breadcrumb",
     homeBreadcrumb: "ホーム",
     pageHeading: "アバター一覧",
@@ -38,7 +40,7 @@ export const gachaData = {
     prevPage: "前のページへ",
     nextPage: "次のページへ",
     lastPage: "最後のページへ",
-    noDataMessage: "一致する検索結果はありません。",
+    noDataMessage: COMMON_MESSAGES.CMMSG47,
     paginationFirstPagePrefix: "中 1〜",
     formatRangeSuffix: (total) => `〜${total} 件`,
   },

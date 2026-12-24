@@ -73,6 +73,12 @@ export const ad302Data = {
     searchInput: "ライバー名・ID",
   },
 
+  sampleInputs: {
+    keyword: "Sakura",
+    tempText: "TempText",
+    clearTest: "TestClear",
+  },
+
   statusOptions: [
     { label: "全ステータス", value: "" },
     { label: "利用中", value: "1" },

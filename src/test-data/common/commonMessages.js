@@ -25,3 +25,7 @@ export const COMMON_MESSAGES = {
   CMMSG50: "半角数字で入力してください。",
   CMMSG55: "半角英数字で入力してください。",
 };
+
+export const COMMON_LABELS = {
+  toggleSidebar: "Toggle Sidebar",
+};

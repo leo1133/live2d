@@ -505,12 +505,11 @@ test.describe.serial("UI User Management Suite", () => {
     test(`TC${tcIndex++} - Verify default Data Rows display`, async () => {
       const rowsCount = await userPage.tableRows.count();
       expect(rowsCount).toBeLessThanOrEqual(10);
+      test.skip(rowsCount === 0, "No user rows available to verify default data row cell count");
 
-      if (rowsCount > 0) {
-        const firstRowCells = userPage.tableRows.first().locator(userData.selectors.tableCells);
-        const cellCount = await firstRowCells.count();
-        expect(cellCount).toBe(userData.tableHeaders.length);
-      }
+      const firstRowCells = userPage.tableRows.first().locator(userData.selectors.tableCells);
+      const cellCount = await firstRowCells.count();
+      expect(cellCount).toBe(userData.tableHeaders.length);
     });
 
     test(`TC${tcIndex++} - Verify Empty State display when table has no data`, async () => {

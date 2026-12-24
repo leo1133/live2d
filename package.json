@@ -10,7 +10,8 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.2",
     "dotenv": "^18.0.4",
-    "eslint": "^10.17.0"
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3"
   },
   "scripts": {
     "codegen": "npm run codegen:dev",
@@ -21,7 +22,7 @@
     "test:stg": "ENV=staging npx playwright test",
     "test:smoke": "ENV=dev npx playwright test tests/api/login/aa000.api.spec.js tests/ui/login/aa000.ui.spec.js tests/ui/agency/ad100.ui.spec.js",
     "test:detect": "node scripts/detect-pr-tests.js",
-    "lint": "npx eslint src/pages tests && node scripts/check_common_data.js",
+    "lint": "npx eslint src tests && node scripts/check_common_data.js",
     "lint:pom": "npx eslint src/pages",
     "lint:tests": "npx eslint tests --rule 'zero-hardcode/no-ui-language-literal: off'",
     "lint:data": "node scripts/check_common_data.js",

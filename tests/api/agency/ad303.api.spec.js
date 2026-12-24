@@ -1,4 +1,4 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE, METHODS } from "../../../src/utils/constants.js";
 import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
@@ -44,7 +44,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
     rewardCrudManager.bindHandlers({
       createFn: async (payload) => {
         return await agencyApi.createReward(targetSuiteAgencyId, {
-          method: "POST",
+          method: METHODS.POST,
           payload,
         });
       },
@@ -52,7 +52,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
         if (!rewardCrudManager.isManagedId(rewardId)) {
           throw new Error(`[SAFETY GUARD] Từ chối xóa Reward ID=${rewardId} không thuộc quản lý của test suite.`);
         }
-        return await agencyApi.deleteReward(targetSuiteAgencyId, rewardId, { method: "DELETE" });
+        return await agencyApi.deleteReward(targetSuiteAgencyId, rewardId, { method: METHODS.DELETE });
       },
     });
   });
@@ -63,7 +63,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
         const token = await getOrFetchToken(playwright);
         const reqContext = await playwright.request.newContext({
           baseURL: getApiBaseUrl(),
-          extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+          extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: CONTENT_TYPE.JSON },
         });
         await rewardCrudManager.cleanupAll(async (rewardId) => {
           await reqContext.delete(`/agency/${targetSuiteAgencyId}/reward/${rewardId}/`);
@@ -136,7 +136,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
         // CRUD reward với chốt chặn bảo vệ dữ liệu thật
         if (method === "POST") {
           response = await activeClient.createReward(targetAgencyId, {
-            method: "POST",
+            method: METHODS.POST,
             payload,
             headers,
           });
@@ -161,7 +161,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
             targetRewardId = managedId;
           }
           response = await activeClient.updateReward(targetAgencyId, targetRewardId, {
-            method: "PATCH",
+            method: METHODS.PATCH,
             payload,
             headers,
           });
@@ -202,7 +202,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
           );
 
           response = await activeClient.deleteReward(targetAgencyId, targetRewardId, {
-            method: "DELETE",
+            method: METHODS.DELETE,
             headers,
           });
         } else {
@@ -235,7 +235,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

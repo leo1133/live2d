@@ -4,6 +4,7 @@
  */
 
 import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { AGENCY_COMMON } from "../common/agencyCommonData.js";
 
 export const ad301Data = {
   routes: {
@@ -34,22 +35,22 @@ export const ad301Data = {
     contactPhoneInput: 'input[name="contact_phone"], input#contact_phone',
     contactEmailInput: 'input[name="contact_email"], input#contact_email',
     logoFileInput: 'input[type="file"][accept*="image"]',
-    selectLogoButton: 'label:has(input[type="file"])',
+    selectLogoButton: AGENCY_COMMON.selectors.selectLogoButton,
     logoPreview: '.logo-preview, img[alt="Agency Logo"]',
     statusDropdown: 'select[name="status"], [data-testid="status-select"]',
     statusConfirmModal: '.modal, [role="dialog"], [role="alertdialog"]',
     deleteConfirmModal: '.modal, [role="dialog"], [role="alertdialog"]',
-    nameError: '#name-error, [data-field="name"] .error-msg, div[data-slot="form-item"]:has(input[placeholder*="事務所名"]) [data-slot="form-message"]',
-    codeError: '#code-error, [data-field="code"] .error-msg, div[data-slot="form-item"]:has(input[placeholder*="ID"]) [data-slot="form-message"]',
-    contactNameError: '#contact_name-error, [data-field="contact_name"] .error-msg, div[data-slot="form-item"]:has(input[placeholder*="オーナー名"]) [data-slot="form-message"]',
-    contactPhoneError: '#contact_phone-error, [data-field="contact_phone"] .error-msg, div[data-slot="form-item"]:has(input[placeholder*="電話番号"]) [data-slot="form-message"]',
-    contactEmailError: '#contact_email-error, [data-field="contact_email"] .error-msg, div[data-slot="form-item"]:has(input[placeholder*="メールアドレス"]) [data-slot="form-message"]',
+    nameError: AGENCY_COMMON.selectors.nameError,
+    codeError: AGENCY_COMMON.selectors.codeError,
+    contactNameError: AGENCY_COMMON.selectors.contactNameError,
+    contactPhoneError: AGENCY_COMMON.selectors.contactPhoneError,
+    contactEmailError: AGENCY_COMMON.selectors.contactEmailError,
     toastNotification: '.toast, [role="alert"]:not(#__next-route-announcer__), .notification, [data-slot="toast"]',
   },
 
   labels: {
     pageTitle: "事務所詳細",
-    breadcrumbs: "＞ 事務所管理 ＞ 事務所詳細",
+    breadcrumbs: AGENCY_COMMON.labels.detailBreadcrumbs,
     sidebarMenu: "事務所管理",
     breadcrumbNav: "breadcrumb",
     tabDetail: "詳細",
@@ -58,7 +59,7 @@ export const ad301Data = {
     nameLabel: "事務所名",
     codeLabel: "事務所ID",
     logoLabel: "事務所ロゴ",
-    contactNameLabel: "連絡先 オーナー名",
+    contactNameLabel: AGENCY_COMMON.labels.contactNameLabel,
     contactPhoneLabel: "電話番号",
     contactEmailLabel: "メールアドレス",
     statusLabel: "ステータス",
@@ -78,11 +79,11 @@ export const ad301Data = {
   },
 
   placeholders: {
-    name: "事務所名を入力してください",
-    code: "IDを入力してください",
-    contactName: "オーナー名を入力してください",
-    contactPhone: "電話番号を入力してください",
-    contactEmail: "メールアドレスを入力してください",
+    name: AGENCY_COMMON.placeholders.name,
+    code: AGENCY_COMMON.placeholders.code,
+    contactName: AGENCY_COMMON.placeholders.contactName,
+    contactPhone: AGENCY_COMMON.placeholders.contactPhone,
+    contactEmail: AGENCY_COMMON.placeholders.contactEmail,
     password: "新しいパスワードを入力してください",
   },
 
@@ -94,13 +95,13 @@ export const ad301Data = {
     emailChangePending: "確認メールを送信しました。メール内のリンクから手続きを完了してください。", // PEM4 info
     notFound: COMMON_MESSAGES.CMMSG3,
     permissionDenied: COMMON_MESSAGES.CMMSG5,
-    duplicateName: "事務所名は既に存在しています。", // CMMSG57
-    duplicateCode: "この事務所IDは既に使用されています。", // MSG15
+    duplicateName: AGENCY_COMMON.messages.duplicateName, // CMMSG57
+    duplicateCode: AGENCY_COMMON.messages.duplicateCode, // MSG15
     emptyFieldSuffix: COMMON_MESSAGES.CMMSG29,
     nameRequired: /(は空欄にできません。|文字数が足りません)/,
-    tooLongSuffix: "は文字数が多すぎます。20文字以内で入力してください。", // CMMSG49
-    tooShortCode: "事務所IDは文字数が足りません。3文字以上で入力してください。", // CMMSG52
-    tooShortPhone: "電話番号は文字数が足りません。5文字以上で入力してください。", // CMMSG52
+    tooLongSuffix: AGENCY_COMMON.messages.tooLongSuffix, // CMMSG49
+    tooShortCode: AGENCY_COMMON.messages.tooShortCode, // CMMSG52
+    tooShortPhone: AGENCY_COMMON.messages.tooShortPhone, // CMMSG52
     invalidCodeFormat: COMMON_MESSAGES.CMMSG55,
     invalidEmailFormat: COMMON_MESSAGES.CMMSG47_EMAIL,
     invalidPhoneFormat: COMMON_MESSAGES.CMMSG50,
@@ -122,5 +123,17 @@ export const ad301Data = {
     contactEmail: "ad301_owner@example.com",
     newValidEmail: "new_owner_ad301@example.com",
     newPasswordValid: "Password123!",
+    shortCode: "ab",
+    spaceCode: "ag 01",
+    minContactName: "A",
+    validPhone: "09088887777",
+    minPhone: "01234",
+    maxPhone: "09012345678901234567",
+    shortPhone: "0123",
+    invalidEmail: "invalid-email",
+  },
+  statusValues: {
+    active: "1",
+    inactive: "2",
   },
 };

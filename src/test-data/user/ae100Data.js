@@ -1,3 +1,5 @@
+import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
+
 export const userData = {
   url: "/users",
   dashboardUrl: "/",
@@ -37,7 +39,7 @@ export const userData = {
     menuLink: "利用者管理",
     pageHeading: "利用者一覧",
     homeBreadcrumb: "ホーム",
-    sidebarToggle: "Toggle Sidebar",
+    sidebarToggle: COMMON_LABELS.toggleSidebar,
     breadcrumbNav: "breadcrumb",
     searchInputPlaceholder: "ユーザー名・ID",
     statusFilter: "全ステータス",
@@ -46,7 +48,7 @@ export const userData = {
     searchButton: "検索",
     clearButton: "クリア",
     loadingMessage: "読み込み中",
-    noDataMessage: "一致する検索結果はありません。",
+    noDataMessage: COMMON_MESSAGES.CMMSG47,
   },
   filterOptions: {
     status: ["全ステータス", "利用中", "停止中", "退会済み"],
@@ -60,6 +62,7 @@ export const userData = {
     liverType: ["すべて(ライバー種類)", "Vライバー", "2.5次元V"],
   },
   pagination: {
+    defaultItemsPerPage: 10,
     firstPage: "最初のページへ",
     prevPage: "前のページへ",
     nextPage: "次のページへ",

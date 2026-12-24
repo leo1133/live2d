@@ -4,6 +4,9 @@
  * Nguyên tắc Zero-Hardcode: Tuyệt đối không gán chuỗi literal trực tiếp trong test specs hay POM.
  */
 
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { AGENCY_COMMON } from "../common/agencyCommonData.js";
+
 export const ad100Data = {
   // Đường dẫn Route UI & Query Builders động
   routes: {
@@ -78,7 +81,7 @@ export const ad100Data = {
     btnSearch: "検索",
     btnClear: "クリア",
     btnCreate: "新規登録",
-    emptyState: "一致する検索結果はありません。",
+    emptyState: COMMON_MESSAGES.CMMSG47,
   },
 
   // Gợi ý ô nhập liệu (Placeholders)
@@ -105,7 +108,7 @@ export const ad100Data = {
     id: "ID",
     agencyId: "事務所ID",
     agencyName: "事務所名",
-    contactOwner: "連絡先 オーナー名",
+    contactOwner: AGENCY_COMMON.labels.contactNameLabel,
     streamerCount: "ライバー数",
     pointSales: "ポイント売上",
     familiaSales: "ファミリア売上",

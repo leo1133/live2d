@@ -13,6 +13,8 @@ const STRING_OR_REGEX_ARG_METHODS = new Set([
   "toHaveURL",
   "toContainText",
   "toHaveText",
+  "fill",
+  "toHaveValue",
 ]);
 
 const NUMERIC_ARG_METHODS = new Set(["nth", "waitForTimeout"]);
@@ -60,10 +62,13 @@ export const zeroHardcodePlugin = {
             const firstArg = node.arguments[0];
 
             if (STRING_OR_REGEX_ARG_METHODS.has(method) && isStringOrRegexLiteral(firstArg)) {
-              context.report({
-                node: firstArg,
-                message: `Hardcoded literal in .${method}(). Centralize selectors, labels, or URL patterns in src/test-data/.`,
-              });
+              const isEmptyClear = (method === "fill" || method === "toHaveValue") && firstArg.type === "Literal" && firstArg.value === "";
+              if (!isEmptyClear) {
+                context.report({
+                  node: firstArg,
+                  message: `Hardcoded literal in .${method}(). Centralize selectors, labels, or test values in src/test-data/.`,
+                });
+              }
             }
 
             if (NUMERIC_ARG_METHODS.has(method) && isNumericLiteral(firstArg)) {

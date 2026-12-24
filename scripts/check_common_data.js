@@ -31,13 +31,20 @@ function collectFiles(dir) {
 function extractMessageStrings(filePath) {
   const content = fs.readFileSync(filePath, "utf-8");
   const found = new Set();
-  // Extract string literals >= 8 chars inside messages/labels blocks (heuristic: key: "value")
-  const regex = /^\s*[a-zA-Z0-9_]+\s*:\s*["']([^"'\n]{8,})["']/gm;
+  // Match full single-quoted or double-quoted string values cleanly (no truncation on nested quotes)
+  const regex = /^\s*[a-zA-Z0-9_]+\s*:\s*(?:"([^"\n]{8,})"|'([^'\n]{8,})')/gm;
   let m;
   while ((m = regex.exec(content)) !== null) {
-    const val = m[1].trim();
-    // Skip CSS selectors, URLs, paths, and sample emails/dates
-    if (/^[.#/\[a-zA-Z0-9_-]+$/.test(val) || val.includes("[data-") || val.includes("input[") || val.includes("http")) {
+    const val = (m[1] ?? m[2] ?? "").trim();
+    // Skip CSS selectors, URLs, file paths
+    if (
+      /^[.#/\[a-zA-Z0-9_-]+$/.test(val) ||
+      /^(input|select|button|nav|a|div|span|table|tbody|thead|tr|td|th|main|form|textarea|img|li|ul|p|h[1-6])\b/.test(val) ||
+      val.startsWith(".") ||
+      val.startsWith("[") ||
+      val.startsWith("http") ||
+      val.includes("src/")
+    ) {
       continue;
     }
     found.add(val);

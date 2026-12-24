@@ -144,7 +144,7 @@ test.describe("API AF200: Gift Create (POST /gift/ & POST /gift/category/)", () 
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

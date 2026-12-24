@@ -37,6 +37,6 @@ test.describe("AD303_Revenue Analysis - End-to-End (E2E) Flow", () => {
     const agencyApi = new AD303AgencyAPI(authenticatedRequest);
     const revenueRes = await agencyApi.getRevenue(ad303Data.sampleData.agencyId);
 
-    expect(revenueRes.status()).toBeDefined();
+    expect(revenueRes.status()).toBe(HTTP_STATUS_CODE.OK);
   });
 });

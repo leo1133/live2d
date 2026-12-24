@@ -2,6 +2,8 @@
  * Test Data & Selectors cho màn hình AF100 — Gift Manage: Gift List (ギフト一覧)
  * Nguồn Spec: Google Sheet AF100 + AF500
  */
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
+
 export const af100Data = {
   routes: {
     giftList: "/gifts",
@@ -81,8 +83,8 @@ export const af100Data = {
     priceHeader: "値段",
     validStatuses: ["公開", "非公開"],
     validAnimationTypes: ["通常演出", "シャッター演出", "継続演出"],
-    errorPermission: "この操作を行う権限がありません。",
-    errorServer: "予期しないサーバーエラーが発生しました。",
+    errorPermission: COMMON_MESSAGES.CMMSG5,
+    errorServer: COMMON_MESSAGES.CMMSG1,
   },
   tableHeadersList: [
     { tcId: "[AF100-42]", name: "ID" },
