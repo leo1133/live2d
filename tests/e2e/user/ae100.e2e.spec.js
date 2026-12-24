@@ -41,7 +41,7 @@ test.describe("E2E User List Suite: UI + API Integration", () => {
     const apiResponse = await authenticatedRequest.get(ENDPOINTS.USER.GET_LIST, {
       params: {
         page: 1,
-        items_per_page: 10,
+        items_per_page: userData.pagination.defaultItemsPerPage,
       },
     });
 

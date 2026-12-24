@@ -53,7 +53,7 @@ test.describe("AS100 — Sales Analysis Dashboard (E2E Integration Suite)", () =
     test.skip(rowCount === 0, "Không có giao dịch Store trong kỳ mặc định để test E2E AS101");
 
     await as100Page.getModalRowCheckbox(0).check();
-    await as100Page.modalRateInput.fill("12");
+    await as100Page.modalRateInput.fill(as100Data.routes.e2eModalRate);
     await as100Page.modalUpdateButton.click();
 
     await expect(as100Page.toastMessage).toContainText(as100Data.messages.CMMSG13);

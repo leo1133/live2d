@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { HTTP_STATUS_CODE, METHODS, CONTENT_TYPE } from "../../utils/constants.js";
 
 /**
  * Dữ liệu ma trận kiểm thử Backend API cho màn hình AD100 (POST /agency/)
@@ -8,6 +9,58 @@ import { expect } from "@playwright/test";
 
 export const apiAd100Data = {
   endpoint: "/agency/",
+
+  invalidAuthHeader: { Authorization: "Bearer invalid_or_expired_token" },
+
+  invalidMethods: [
+    { id: "[AD100-API-39]", method: METHODS.GET },
+    { id: "[AD100-API-40]", method: METHODS.PUT },
+    { id: "[AD100-API-41]", method: METHODS.PATCH },
+    { id: "[AD100-API-42]", method: METHODS.DELETE },
+  ],
+
+  headerAuthCases: [
+    {
+      id: "[AD100-API-17]",
+      vpId: "AUTH-001",
+      title: "Missing Authorization header returns 401 Unauthorized",
+      useAuth: false,
+      payload: {},
+      headers: { "Content-Type": CONTENT_TYPE.JSON },
+      expectedStatuses: [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN],
+    },
+    {
+      id: "[AD100-API-23]",
+      vpId: "AUTH-007",
+      title: "Malformed JWT token returns 401",
+      useAuth: false,
+      payload: {},
+      headers: { Authorization: "Bearer invalid_or_expired_token" },
+      expectedStatuses: [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN],
+    },
+    {
+      id: "[AD100-API-08]",
+      vpId: "ACC-006",
+      title: "Unsupported Accept header (text/xml) returns 406 or 400",
+      useAuth: true,
+      payload: {},
+      headers: { Accept: "text/xml" },
+      expectedStatuses: [HTTP_STATUS_CODE.NOT_ACCEPTABLE, HTTP_STATUS_CODE.BAD_REQUEST],
+    },
+    {
+      id: "[AD100-API-12]",
+      vpId: "CT-005",
+      title: "Non-JSON Content-Type (text/plain) returns 415 or 400",
+      useAuth: true,
+      payload: "plain text body",
+      headers: { "Content-Type": "text/plain" },
+      expectedStatuses: [
+        HTTP_STATUS_CODE.UNSUPPORTED_MEDIA_TYPE,
+        HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
+        HTTP_STATUS_CODE.BAD_REQUEST,
+      ],
+    },
+  ],
 
   // Schema kiểm tra cấu trúc phản hồi thành công (200 OK)
   successSchema: {

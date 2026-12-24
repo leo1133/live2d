@@ -49,7 +49,7 @@ test.describe("AS100 — Sales Analysis Dashboard (Backend API Suite — 6 APIs)
   });
 
   test("[AS100-API-10] DELETE /sales-dashboard/store-fees/APPLE -> 405 Method Not Allowed", async ({ authenticatedRequest }) => {
-    const resDel = await authenticatedRequest.delete(as100Data.endpoints.storeFeeByPlatform("APPLE"));
+    const resDel = await authenticatedRequest.delete(as100Data.endpoints.storeFeeByPlatform(as100Data.labels.platforms[0]));
     expect(resDel.status()).toBe(HTTP_STATUS_CODE.METHOD_NOT_ALLOWED);
   });
 

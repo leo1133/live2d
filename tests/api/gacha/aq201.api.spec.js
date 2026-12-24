@@ -2,7 +2,7 @@ import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js
 import { AQ201API, AQ201GachaLimitedAPI, GachaLimitedAPI } from "../../../src/api/gacha/AQ201API.js";
 import { apiAq201Data, apiGachaLimitedData, ERROR_MESSAGES } from "../../../src/test-data/gacha/apiAq201Data.js";
 import { loadGachaLimitedItemsCsvCases } from "../../../src/utils/csvHelper.js";
-import { METHODS, HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { METHODS, HTTP_STATUS_CODE, CONTENT_TYPE } from "../../../src/utils/constants.js";
 import { generateOtherMethodNotChoose } from "../../../src/utils/helpers.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
 
@@ -54,7 +54,7 @@ test.describe("API Limited Gacha", () => {
       });
 
       expect(response.status()).toBe(apiGachaLimitedData.expectedResponses.packageDetailSuccess.status);
-      expect(response.headers()["content-type"]).toContain("application/json");
+      expect(response.headers()["content-type"]).toContain(CONTENT_TYPE.JSON);
 
       const body = await response.json();
       expect(body).toMatchObject(apiGachaLimitedData.expectedResponses.packageDetailSuccess.bodySchema);
@@ -76,7 +76,7 @@ test.describe("API Limited Gacha", () => {
       });
 
       expect(response.status()).toBe(apiGachaLimitedData.expectedResponses.packageItemsSuccess.status);
-      expect(response.headers()["content-type"]).toContain("application/json");
+      expect(response.headers()["content-type"]).toContain(CONTENT_TYPE.JSON);
 
       const body = await response.json();
       expect(body).toMatchObject(apiGachaLimitedData.expectedResponses.packageItemsSuccess.bodySchema);
@@ -101,7 +101,7 @@ test.describe("API Limited Gacha", () => {
       const response = await api.getItem({ itemId });
 
       expect(response.status()).toBe(apiGachaLimitedData.expectedResponses.itemDetailSuccess.status);
-      expect(response.headers()["content-type"]).toContain("application/json");
+      expect(response.headers()["content-type"]).toContain(CONTENT_TYPE.JSON);
 
       const body = await response.json();
       expect(body).toMatchObject(apiGachaLimitedData.expectedResponses.itemDetailSuccess.bodySchema);
@@ -368,7 +368,7 @@ test.describe("API Limited Gacha", () => {
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

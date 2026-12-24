@@ -90,7 +90,7 @@ test.describe("AD302_Agency Streamer List - Backend API Automation Tests (100 Vi
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

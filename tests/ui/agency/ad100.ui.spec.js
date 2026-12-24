@@ -288,30 +288,30 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
     // @tc: [AD100-49] & [AD100-53] - Data mapping & Công thức doanh thu
     test("[AD100-49][AD100-53]: Row data accurately maps ID, Agency code, and total revenue formula", async () => {
       const rowCount = await agencyPage.getRowCount();
-      if (rowCount > 0) {
-        const row = await agencyPage.getRowData(0);
-        expect(row.id).toBeDefined();
-        expect(row.agencyCode).toBeDefined();
-      }
+      test.skip(rowCount === 0, "No agency rows available on AD100 table to verify row data");
+
+      const row = await agencyPage.getRowData(0);
+      expect(row.id).toBeDefined();
+      expect(row.agencyCode).toBeDefined();
     });
 
     // @tc: [AD100-51] & [AD100-52] - Cột ライバー数 (CR 06/11/2025)
     test("[AD100-51][AD100-52]: Streamer count column displays count and navigates to AD302 on click", async () => {
       const rowCount = await agencyPage.getRowCount();
-      if (rowCount > 0) {
-        await agencyPage.clickStreamerCount(0);
-        await expect(sharedPage).toHaveURL(ad100Data.routes.agencyStreamerTabRegex);
-      }
+      test.skip(rowCount === 0, "No agency rows available on AD100 table to verify AD302 navigation");
+
+      await agencyPage.clickStreamerCount(0);
+      await expect(sharedPage).toHaveURL(ad100Data.routes.agencyStreamerTabRegex);
     });
 
     // @tc: [AD100-57] - Click dòng hoặc nút chi tiết điều hướng sang AD301
     test("[AD100-57]: Clicking Agency row or detail icon navigates to AD301", async () => {
       await agencyPage.goto();
       const rowCount = await agencyPage.getRowCount();
-      if (rowCount > 0) {
-        await agencyPage.clickRowDetail(0);
-        await expect(sharedPage).toHaveURL(ad100Data.routes.agencyDetailRegex);
-      }
+      test.skip(rowCount === 0, "No agency rows available on AD100 table to verify AD301 navigation");
+
+      await agencyPage.clickRowDetail(0);
+      await expect(sharedPage).toHaveURL(ad100Data.routes.agencyDetailRegex);
     });
 
     // @tc: [AD100-58] - CR 13/08/2026: KHÔNG CÓ nút Xóa trên bảng AD100

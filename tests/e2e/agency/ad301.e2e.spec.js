@@ -1,7 +1,7 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, METHODS } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AD301Page, AD301AgencyDetailPage } from "../../../src/pages/agency/AD301Page.js";
-import { AD301API, AD301AgencyAPI } from "../../../src/api/agency/AD301API.js";
+import { AD301AgencyDetailPage } from "../../../src/pages/agency/AD301Page.js";
+import { AD301AgencyAPI } from "../../../src/api/agency/AD301API.js";
 import { ad301Data } from "../../../src/test-data/agency/ad301Data.js";
 
 /**
@@ -41,13 +41,13 @@ test.describe("AD301_Agency Information - End-to-End (E2E) Flow", () => {
       // 3. Đối soát qua Backend API xem thông tin đã được ghi nhận
       const detailRes = await agencyApi.getAgencyDetail(agencyId);
 
-      expect(detailRes.status()).toBeDefined();
+      expect(detailRes.status()).toBe(HTTP_STATUS_CODE.OK);
     } finally {
       // Khôi phục lại contact_name gốc của Agency
       if (originalContactName !== null) {
         await agencyApi
           .updateAgency(agencyId, {
-            method: "PATCH",
+            method: METHODS.PATCH,
             payload: { contact_name: originalContactName },
           })
           .catch(() => {});

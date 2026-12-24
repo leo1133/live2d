@@ -26,6 +26,6 @@ test.describe("AD302_Agency Streamer List - End-to-End (E2E) Flow", () => {
       queryParams: { q: "Sakura" },
     });
 
-    expect(apiRes.status()).toBeDefined();
+    expect(apiRes.status()).toBe(HTTP_STATUS_CODE.OK);
   });
 });

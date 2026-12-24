@@ -1,7 +1,7 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, METHODS } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AD100Page, AD100AgencyListPage } from "../../../src/pages/agency/AD100Page.js";
-import { AD100API, AD100AgencyAPI } from "../../../src/api/agency/AD100API.js";
+import { AD100AgencyListPage } from "../../../src/pages/agency/AD100Page.js";
+import { AD100AgencyAPI } from "../../../src/api/agency/AD100API.js";
 import { ad100Data } from "../../../src/test-data/agency/ad100Data.js";
 import { getUiSessionFile, ENDPOINTS } from "../../../src/config/endpoint.js";
 
@@ -23,8 +23,8 @@ test.describe("E2E AD100: Triple-Layer Data Consistency (UI <-> API)", () => {
     // 1. Lấy dữ liệu danh sách từ Backend API
     const api = new AD100AgencyAPI(authenticatedRequest);
     const apiResponse = await api.getAgencyList({
-      method: "POST",
-      payload: { page: 1, items_per_page: 10 },
+      method: METHODS.POST,
+      payload: { page: 1, items_per_page: ad100Data.pagination.defaultItemsPerPage },
     });
 
     expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.OK);

@@ -157,7 +157,7 @@ test.describe("API AF400: Gift Category (/gift/category/ & /gift/category/sort-o
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

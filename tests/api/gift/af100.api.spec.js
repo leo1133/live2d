@@ -195,7 +195,7 @@ test.describe("API AF100: Gift List & Delete (GET /gift/, DELETE /gift/{gift_id}
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

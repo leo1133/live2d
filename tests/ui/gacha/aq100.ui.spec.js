@@ -451,10 +451,10 @@ test.describe.serial("UI Gacha Management", () => {
       const endRecord = parseInt(match[3].replace(/,/g, ""), 10);
 
       expect(totalRecords).toBeGreaterThanOrEqual(0);
-      if (totalRecords > 0) {
-        expect(startRecord).toBe(1);
-        expect(endRecord).toBe(Math.min(pageSize, totalRecords));
-      }
+      test.skip(totalRecords === 0, "No gacha records available to verify pagination range");
+
+      expect(startRecord).toBe(1);
+      expect(endRecord).toBe(Math.min(pageSize, totalRecords));
     });
 
     test(`${padTc()}: Verify default records per page (<= ${pageSize})`, async () => {

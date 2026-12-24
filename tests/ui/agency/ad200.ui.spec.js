@@ -48,7 +48,7 @@ test.describe.serial("UI AD200: Register Agency", () => {
     });
 
     test("[AD200-4] Verify Screen Lifecycle on F5 page reload", async () => {
-      await createPage.nameInput.fill("Temporary Text");
+      await createPage.nameInput.fill(ad200Data.validAgency.tempName);
       await sharedPage.reload({ waitUntil: "domcontentloaded" });
       await sharedPage.waitForLoadState("networkidle").catch(() => {});
       await expect(createPage.pageTitle).toBeVisible();
@@ -188,7 +188,7 @@ test.describe.serial("UI AD200: Register Agency", () => {
       });
 
       test("[AD200-47] Show error when entering alphabetic characters in phone number field", async () => {
-        await createPage.contactPhoneInput.fill("090-ABCD-1234");
+        await createPage.contactPhoneInput.fill(ad200Data.validAgency.invalidPhoneAlpha);
         await createPage.submit();
         const hasError = await createPage.contactPhoneError.isVisible();
         if (hasError) {
@@ -213,8 +213,8 @@ test.describe.serial("UI AD200: Register Agency", () => {
       });
 
       test("[AD200-51] Enter valid email conforming to CMR42", async () => {
-        await createPage.contactEmailInput.fill("valid_owner@example.jp");
-        await expect(createPage.contactEmailInput).toHaveValue("valid_owner@example.jp");
+        await createPage.contactEmailInput.fill(ad200Data.validAgency.validEmailJp);
+        await expect(createPage.contactEmailInput).toHaveValue(ad200Data.validAgency.validEmailJp);
       });
 
       test("[AD200-54] Show error for invalid email format not matching a@b.c", async () => {
@@ -238,13 +238,13 @@ test.describe.serial("UI AD200: Register Agency", () => {
   // ==========================================
   test.describe("3. Action Buttons & Confirmation Modal", () => {
     test("[AD200-58][AD200-59] Clicking [Cancel] with form data shows MSG67 modal and cancels modal", async () => {
-      await createPage.nameInput.fill("Dirty Form Agency");
+      await createPage.nameInput.fill(ad200Data.validAgency.dirtyFormName);
       await createPage.cancelButton.click();
       await expect(createPage.cancelModal).toBeVisible();
 
       await createPage.cancelModalCancelBtn.click();
       await expect(createPage.cancelModal).not.toBeVisible();
-      await expect(createPage.nameInput).toHaveValue("Dirty Form Agency");
+      await expect(createPage.nameInput).toHaveValue(ad200Data.validAgency.dirtyFormName);
     });
 
     test("[AD200-63] Verify double-click submit prevention (Debounce)", async ({ authenticatedRequest }) => {

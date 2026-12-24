@@ -1,7 +1,7 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AD200Page, AD200AgencyCreatePage } from "../../../src/pages/agency/AD200Page.js";
-import { AD100API, AD100AgencyAPI } from "../../../src/api/agency/AD100API.js";
+import { AD200AgencyCreatePage } from "../../../src/pages/agency/AD200Page.js";
+import { AD100AgencyAPI } from "../../../src/api/agency/AD100API.js";
 import { ad200Data } from "../../../src/test-data/agency/ad200Data.js";
 
 /**
@@ -16,7 +16,7 @@ test.describe("AD200_Register Agency - End-to-End (E2E) Flow", () => {
     authenticatedRequest,
   }) => {
     const timestamp = Date.now();
-    const uniqueName = `E2E_Agency_${timestamp}`;
+    const uniqueName = `E2E_${timestamp.toString().slice(-8)}`;
     const uniqueCode = `ag${timestamp.toString().slice(-8)}`;
     const uniqueEmail = `owner_${timestamp}@example.com`;
 
@@ -29,8 +29,8 @@ test.describe("AD200_Register Agency - End-to-End (E2E) Flow", () => {
       await createPage.fillForm({
         name: uniqueName,
         code: uniqueCode,
-        contactName: "E2E Owner",
-        contactPhone: "09012345678",
+        contactName: ad200Data.validAgency.contactName,
+        contactPhone: ad200Data.validAgency.contactPhone,
         contactEmail: uniqueEmail,
       });
 
@@ -46,7 +46,7 @@ test.describe("AD200_Register Agency - End-to-End (E2E) Flow", () => {
         },
       });
 
-      expect(searchRes.status()).toBeDefined();
+      expect(searchRes.status()).toBe(HTTP_STATUS_CODE.OK);
     } finally {
       // 4. Thu dọn triệt để đúng Agency tạm vừa tạo (nếu đã được lưu vào DB) để tránh rác dữ liệu
       const cleanupSearch = await agencyApi

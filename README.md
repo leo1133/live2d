@@ -78,10 +78,15 @@ live2d/
 │   ├── fixtures/                     # Custom test fixtures (tự động inject auth, sidebar, page, db)
 │   │   └── baseTest.js
 │   ├── test-data/                    # Dữ liệu kiểm thử
-│   │   ├── <screenCode>Data.js       # Dữ liệu tĩnh, payload mẫu, selector config
-│   │   ├── menuData.js               # Cấu hình Data-Driven cho Sidebar Menu (MENU_ITEMS)
+│   │   ├── common/                   # Dữ liệu dùng chung: commonMessages.js (CMMSG*), commonComponentData.js, menuData.js
+│   │   ├── <domain>/<screen>Data.js  # Dữ liệu tĩnh, payload mẫu, selector config riêng từng màn
 │   │   └── csv/                      # File CSV phục vụ Data-Driven Testing (nếu có)
-│   └── utils/                        # Thư viện dùng chung: dataDiscovery.js, db.helper.js, csvHelper.js, constants.js
+│   └── utils/                        # Thư viện dùng chung: apiMatrixHelper.js, dataDiscovery.js, db.helper.js, csvHelper.js, constants.js
+│
+├── scripts/                          # Công cụ kiểm duyệt & CI
+│   ├── eslint-zero-hardcode.js       # Plugin ESLint (AST) 2 rule gốc chống hardcode toàn dự án
+│   ├── check_common_data.js          # Kiểm tra trùng lặp message/label giữa các file *Data.js (Rule of Two)
+│   └── detect-pr-tests.js            # Script CI phát hiện test cần chạy theo git diff
 │
 ├── tests/                            # Kịch bản kiểm thử (Test Suites)
 │   ├── auth/                         # Setup project khởi tạo session đăng nhập ban đầu
@@ -90,6 +95,7 @@ live2d/
 │   └── e2e/                          # Kiểm thử tích hợp UI + API (<screencode>.e2e.spec.js)
 │
 ├── .env.dev / .env.staging           # File cấu hình biến môi trường
+├── eslint.config.js                  # Cấu hình ESLint (AST) cho src/pages/ và tests/
 ├── playwright.config.js              # Cấu hình Playwright Runner (timeout, workers, retries)
 └── package.json                      # Các câu lệnh thực thi nhanh (NPM Scripts)
 ```
@@ -109,6 +115,9 @@ Mọi lệnh thực thi đều tuân theo chuẩn NPM Scripts trong `package.jso
 | **Mở giao diện trực quan (UI Mode)** | `npm run test:ui:dev` | **Khuyên dùng khi debug**: Xem live từng bước, timeline, time-travel |
 | **Xem báo cáo HTML gần nhất** | `npm run report` | Mở Playwright HTML Report trên trình duyệt |
 | **Bật công cụ bắt Locator (Codegen)**| `npm run codegen:dev` | Mở browser tự động sinh mã code khi click chuột |
+| **Kiểm tra Zero-Hardcode & Data** | `npm run lint` | Chạy ESLint (AST) trên `src/pages` & `tests` + kiểm tra trùng lặp `test-data` |
+| **Kiểm tra riêng Page Objects** | `npm run lint:pom` | Chạy ESLint trên `src/pages/` (bắt buộc `0 errors` trước khi tạo PR) |
+| **Kiểm tra trùng lặp `test-data`** | `npm run lint:data` | Phát hiện message/label lặp ở ≥ 2 màn hình để rút về `src/test-data/common/` |
 
 ### 2. Chạy theo từng Màn hình / Chức năng (`<screen_code>`)
 

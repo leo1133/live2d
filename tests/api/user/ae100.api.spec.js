@@ -1,9 +1,8 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE, METHODS } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { UserAPI } from "../../../src/api/user/AE100API.js";
 import { userData } from "../../../src/test-data/user/apiAe100Data.js";
 import { loadUserListCsvCases } from "../../../src/utils/csvHelper.js";
-import { METHODS } from "../../../src/utils/constants.js";
 import { generateOtherMethodNotChoose } from "../../../src/utils/helpers.js";
 
 const csvTestCases = loadUserListCsvCases(userData.csvPath);
@@ -25,7 +24,7 @@ test.describe("API GET List User Test Suite", () => {
       });
 
       expect(response.status()).toBe(userData.expectedResponses.success.status);
-      expect(response.headers()["content-type"]).toContain("application/json");
+      expect(response.headers()["content-type"]).toContain(CONTENT_TYPE.JSON);
 
       const body = await response.json();
 
@@ -132,7 +131,7 @@ test.describe("API GET List User Test Suite", () => {
         ({ tcId, title, headers, expectedStatus }) => {
           test(`[${tcId}] ${title}`, async () => {
             const response = await userApi.getUsers({
-              method: "GET",
+              method: METHODS.GET,
               queryParams: userData.defaultParams,
               headers,
             });
@@ -159,7 +158,7 @@ test.describe("API GET List User Test Suite", () => {
         ({ tcId, title, headers, expectedStatus }) => {
           test(`[${tcId}] ${title} should return ${expectedStatus}`, async () => {
             const response = await userApi.getUsers({
-              method: "GET",
+              method: METHODS.GET,
               queryParams: userData.defaultParams,
               headers,
             });
@@ -233,7 +232,7 @@ test.describe("API GET List User Test Suite", () => {
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

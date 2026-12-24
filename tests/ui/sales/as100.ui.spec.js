@@ -1,4 +1,4 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AS100Page } from "../../../src/pages/sales/AS100Page.js";
 import { as100Data, getJstDate, getPrevMonthRangeJst } from "../../../src/test-data/sales/as100Data.js";
@@ -56,8 +56,8 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   }
 
   test("[AS100-033][AS100-034] Search box [3] ID input & clear data", async () => {
-    await as100Page.streamerKeywordInput.fill("Liver_01@#");
-    await expect(as100Page.streamerKeywordInput).toHaveValue("Liver_01@#");
+    await as100Page.streamerKeywordInput.fill(as100Data.routes.sampleStreamerKeyword);
+    await expect(as100Page.streamerKeywordInput).toHaveValue(as100Data.routes.sampleStreamerKeyword);
     await as100Page.streamerKeywordInput.fill("");
     await expect(as100Page.streamerKeywordInput).toHaveValue("");
   });
@@ -102,7 +102,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   }
 
   test("[AS100-088] Clear button resets all filters & re-calls API 1", async () => {
-    await as100Page.userKeywordInput.fill("999999");
+    await as100Page.userKeywordInput.fill(as100Data.routes.sampleUserId);
     const res = await as100Page.clearFilters();
     expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
     await expect(as100Page.userKeywordInput).toHaveValue("");
@@ -126,7 +126,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   });
 
   test("[AS100-158] Empty State CMMSG47 when no results found", async () => {
-    await as100Page.userKeywordInput.fill("NON_EXISTENT_USER_ZZZ999");
+    await as100Page.userKeywordInput.fill(as100Data.routes.nonExistentUserKeyword);
     await as100Page.searchAndWaitResponse();
     await expect(as100Page.emptyState).toBeVisible();
     await expect(as100Page.pagination).toBeHidden();
@@ -241,12 +241,12 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
     await expect(as100Page.modalAs101).toBeHidden();
 
     await as100Page.openModalAs101();
-    await expect(as100Page.modalRateInput).toHaveValue("10");
+    await expect(as100Page.modalRateInput).toHaveValue(as100Data.routes.defaultModalRate);
   });
 
   test("[AS100-202][AS100-203] Global Error Handling: Mock HTTP 500 displays CMMSG1", async ({ page }) => {
     await page.route(`**${as100Data.endpoints.dashboard}*`, (route) =>
-      route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ detail: "Internal Server Error" }) })
+      route.fulfill({ status: HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR, contentType: CONTENT_TYPE.JSON, body: JSON.stringify({ detail: "Internal Server Error" }) })
     );
     await as100Page.searchButton.click();
     await expect(as100Page.toastMessage.or(as100Page.errorAlert)).toContainText(as100Data.messages.CMMSG1);

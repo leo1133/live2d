@@ -1,9 +1,8 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE, METHODS } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AQ100API, AQ100GachaAPI, GachaAPI } from "../../../src/api/gacha/AQ100API.js";
 import { apiAq100Data, apiGachaData } from "../../../src/test-data/gacha/apiAq100Data.js";
 import { loadGachaListCsvCases } from "../../../src/utils/csvHelper.js";
-import { METHODS } from "../../../src/utils/constants.js";
 import { generateOtherMethodNotChoose } from "../../../src/utils/helpers.js";
 
 const csvTestCases = loadGachaListCsvCases(apiGachaData.csvPath);
@@ -28,7 +27,7 @@ test.describe("API Gacha List", () => {
       });
 
       expect(response.status()).toBe(apiGachaData.expectedResponses.success.status);
-      expect(response.headers()["content-type"]).toContain("application/json");
+      expect(response.headers()["content-type"]).toContain(CONTENT_TYPE.JSON);
 
       const body = await response.json();
 
@@ -106,7 +105,7 @@ test.describe("API Gacha List", () => {
         ({ tcId, title, headers, expectedStatus }) => {
           test(`[${tcId}] ${title}`, async () => {
             const response = await gachaApi.getGachas({
-              method: "GET",
+              method: METHODS.GET,
               queryParams: apiGachaData.defaultParams,
               headers,
             });
@@ -128,7 +127,7 @@ test.describe("API Gacha List", () => {
         ({ tcId, title, headers, expectedStatus }) => {
           test(`[${tcId}] ${title} -> ${expectedStatus}`, async () => {
             const response = await gachaApi.getGachas({
-              method: "GET",
+              method: METHODS.GET,
               queryParams: apiGachaData.defaultParams,
               headers,
             });
@@ -232,7 +231,7 @@ test.describe("API Gacha List", () => {
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

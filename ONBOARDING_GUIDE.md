@@ -62,18 +62,22 @@ Cả 4 thư mục lớn (`api`, `pages`, `test-data`, `tests`) đều có **cùn
 ```text
 live2d/
 ├── .env.dev / .env.staging      # Biến môi trường cá nhân (bị .gitignore, không push lên Git)
+├── eslint.config.js             # Cấu hình ESLint (AST) chống hardcode toàn dự án (2 rule gốc)
 ├── playwright.config.js         # Cấu hình Runner, Timeout, Retries, Projects, Basic Auth
-├── package.json                 # Các lệnh shortcut npm run test:...
-├── scripts/detect-pr-tests.js   # Script CI: đọc git diff để chỉ chạy test của file vừa sửa
+├── package.json                 # Các lệnh shortcut npm run test:... & npm run lint:...
+├── scripts/
+│   ├── eslint-zero-hardcode.js  # Plugin ESLint 2 rule gốc (no-hardcoded-playwright-arg, no-ui-language-literal)
+│   ├── check_common_data.js     # Quét trùng lặp message/label giữa các màn (Rule of Two)
+│   └── detect-pr-tests.js       # Script CI: đọc git diff để chỉ chạy test của file vừa sửa
 │
 ├── src/
 │   ├── config/endpoint.js       # 100% đường dẫn API tập trung (ENDPOINTS.SALES_DASHBOARD...)
 │   ├── fixtures/baseTest.js     # Tiêm tự động: authenticatedRequest, sidebar, toast, db, discovery
 │   ├── components/              # 13 mảnh UI dùng chung (Sidebar, Table, Pagination, Modal...)
-│   ├── utils/                   # 6 công cụ thuần logic (constants, crudLifecycle, db, csv...)
+│   ├── utils/                   # 7 công cụ thuần logic (apiMatrixHelper, constants, crudLifecycle, db, csv...)
 │   ├── api/                     # API Object Model (login/, agency/, user/, gift/, gacha/, sales/)
 │   ├── pages/                   # Page Object Model (login/, agency/, user/, gift/, gacha/, sales/)
-│   └── test-data/               # Selectors tĩnh, dữ liệu mẫu, mảng DDT (common/, login/..sales/, csv/, assets/)
+│   └── test-data/               # Selectors tĩnh, dữ liệu mẫu, mảng DDT (common/commonMessages.js, login/..sales/, csv/, assets/)
 │
 └── tests/
     ├── auth/admin.setup.js      # Login 1 lần & cache session UI
@@ -88,8 +92,11 @@ live2d/
 
 Để không bị rối khi mới học, hãy nhớ nguyên tắc **mỗi file chỉ làm ĐÚNG 1 việc**:
 
-### Lớp 1: Test Data (`src/test-data/<domain>/<screen>Data.js`)
-Chứa **selectors tĩnh**, **routes**, **labels**, **helper sinh ngày động** và **mảng dữ liệu DDT**.
+### Lớp 1: Test Data (`src/test-data/<domain>/<screen>Data.js` & `src/test-data/common/`)
+Chứa **selectors tĩnh**, **routes**, **labels**, **timeouts**, **helper sinh ngày động** và **mảng dữ liệu DDT**.
+- **Dữ liệu dùng chung (`src/test-data/common/commonMessages.js`):** Chứa các message hệ thống/validation dùng chung (`CMMSG*` hoặc lặp ở ≥ 2 màn hình). Các file `*Data.js` chỉ cần `import { COMMON_MESSAGES } from "../common/commonMessages.js"` để tái sử dụng, tránh khai báo lặp.
+- **Công cụ kiểm tra tự động (ESLint AST):** Cài extension **ESLint** trên VS Code và chạy `npm run lint` trước khi tạo PR. Dự án dùng 2 rule gốc trong `eslint.config.js` (`no-hardcoded-playwright-arg` & `no-ui-language-literal`) để tự động gạch đỏ mọi selector/URL/timeout/text tiếng Nhật bị hardcode trong `src/pages/` và `tests/`, kèm `npm run lint:data` để phát hiện dữ liệu khai báo trùng lặp.
+- **API Matrix Helper (`src/utils/apiMatrixHelper.js`):** Dùng cho các file `tests/api/*.api.spec.js` chạy theo ma trận Data-Driven (`parseRawRequestParams`, `hasRawRequestMarker`, `resolveApiAuthMode`), giúp không phải parse regex thủ công hay rẽ nhánh bằng text tiêu đề.
 
 ```js
 // Ví dụ rút gọn từ src/test-data/sales/as100Data.js

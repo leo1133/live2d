@@ -1,4 +1,4 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, METHODS } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AF300GiftDetailAPI } from "../../../src/api/gift/AF300API.js";
 import { AF200GiftCreateAPI } from "../../../src/api/gift/AF200API.js";
@@ -61,7 +61,7 @@ test.describe.serial("API AF300: Gift Detail / Update / Delete (/gift/{gift_id}/
 
     test("[AF300-API-10] (MTD-005): Send POST to /gift/{gift_id}/ -> 405", async ({ authenticatedRequest }) => {
       const api = new AF300GiftDetailAPI(authenticatedRequest);
-      const res = await api.getGiftDetail(ephemeralGiftId || 1, { method: "POST" });
+      const res = await api.getGiftDetail(ephemeralGiftId || 1, { method: METHODS.POST });
       expect([HTTP_STATUS_CODE.METHOD_NOT_ALLOWED, HTTP_STATUS_CODE.NOT_FOUND]).toContain(res.status());
     });
   });
@@ -192,7 +192,7 @@ test.describe.serial("API AF300: Gift Detail / Update / Delete (/gift/{gift_id}/
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

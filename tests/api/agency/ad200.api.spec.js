@@ -1,4 +1,4 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../../src/utils/constants.js";
 import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
@@ -29,7 +29,7 @@ test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoi
       const token = await getOrFetchToken(playwright);
       const reqContext = await playwright.request.newContext({
         baseURL: getApiBaseUrl(),
-        extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+        extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: CONTENT_TYPE.JSON },
       });
 
       // 1. Tra cứu các Agency vừa tạo theo code (vì POST /agency/create/ chỉ trả {"detail": "..."} không trả id)
@@ -131,7 +131,7 @@ test.describe("AD200_Register Agency - Backend API Automation Tests (114 Viewpoi
     let isDbAvailable = false;
 
     test.beforeAll(async () => {
-      const { DBHelper } = await import("../../src/utils/db.helper.js");
+      const { DBHelper } = await import("../../../src/utils/db.helper.js");
       isDbAvailable = await DBHelper.isConnected();
     });
 

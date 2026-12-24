@@ -1,4 +1,4 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE, METHODS } from "../../../src/utils/constants.js";
 import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
 import { getApiBaseUrl } from "../../../src/config/endpoint.js";
@@ -89,7 +89,7 @@ test.describe("AD301_Agency Information - Backend API Automation Tests (91 Viewp
         if (!crudManager.isManagedId(id)) {
           throw new Error(`[SAFETY GUARD] Từ chối xóa Agency ID=${id} vì không phải dữ liệu tạm do test tạo ra.`);
         }
-        return agencyApi.deleteAgency(id, { method: "DELETE" });
+        return agencyApi.deleteAgency(id, { method: METHODS.DELETE });
       },
     });
 
@@ -112,7 +112,7 @@ test.describe("AD301_Agency Information - Backend API Automation Tests (91 Viewp
         const token = await getOrFetchToken(playwright);
         const reqContext = await playwright.request.newContext({
           baseURL: getApiBaseUrl(),
-          extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+          extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: CONTENT_TYPE.JSON },
         });
         await crudManager.cleanupAll(async (id) => {
           await reqContext.delete(`/agency/${id}/`);
@@ -213,7 +213,7 @@ test.describe("AD301_Agency Information - Backend API Automation Tests (91 Viewp
         // [AD301-API-81]: GET sau khi xóa mềm -> 404
         const deletedId = await crudManager.ensureDeletedEntity();
         test.skip(!deletedId || !crudManager.isManagedId(deletedId), "⚠️ Bỏ qua DEL-002: không tạo được Agency tạm để kiểm tra sau xóa");
-        response = await activeClient.getAgencyDetail(deletedId, { method: "GET", headers });
+        response = await activeClient.getAgencyDetail(deletedId, { method: METHODS.GET, headers });
       } else if (method === "DELETE") {
         if (tc.vpId === "DEL-001") {
           const suiteId = await crudManager.getOrCreateSuiteEntity();
@@ -240,12 +240,12 @@ test.describe("AD301_Agency Information - Backend API Automation Tests (91 Viewp
         );
 
         response = await activeClient.deleteAgency(targetAgencyId, {
-          method: "DELETE",
+          method: METHODS.DELETE,
           headers,
         });
       } else if (method === "GET") {
         response = await activeClient.getAgencyDetail(targetAgencyId, {
-          method: "GET",
+          method: METHODS.GET,
           headers,
         });
       } else if (tc.endpoint.includes("verify-email")) {
@@ -287,7 +287,7 @@ test.describe("Database Verification (API vs DB) - AD301", () => {
   let isDbAvailable = false;
 
   test.beforeAll(async () => {
-    const { DBHelper } = await import("../../src/utils/db.helper.js");
+    const { DBHelper } = await import("../../../src/utils/db.helper.js");
     isDbAvailable = await DBHelper.isConnected();
   });
 

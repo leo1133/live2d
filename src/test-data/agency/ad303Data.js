@@ -4,6 +4,9 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { AGENCY_COMMON } from "../common/agencyCommonData.js";
+
 export const ad303Data = {
   routes: {
     revenue: (agencyId = 1) => `/agencies/detail/${agencyId}?tab=revenue`,
@@ -70,7 +73,7 @@ export const ad303Data = {
 
   labels: {
     pageTitle: "事務所詳細",
-    breadcrumbs: "＞ 事務所管理 ＞ 事務所詳細",
+    breadcrumbs: AGENCY_COMMON.labels.detailBreadcrumbs,
     breadcrumbNav: "breadcrumb",
     sidebarMenu: "事務所管理",
     tabDetail: "詳細",
@@ -114,9 +117,9 @@ export const ad303Data = {
     deleteRewardSuccess: "報酬情報を削除しました。",
     deleteConfirm: "この報酬情報を削除しますか？",
     csvExportSuccess: "CSVファイルのダウンロードを開始しました。",
-    emptyFieldSuffix: "は空欄にできません。",
+    emptyFieldSuffix: COMMON_MESSAGES.CMMSG29,
     invalidDateFormat: "日付の形式が正しくありません。",
-    invalidAmountFormat: "半角数字で入力してください。",
+    invalidAmountFormat: COMMON_MESSAGES.CMMSG50,
   },
 
   sampleData: {
