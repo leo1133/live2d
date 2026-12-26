@@ -1,5 +1,13 @@
-import { HTTP_STATUS_CODE, METHODS, CONTENT_TYPE } from "../../../src/utils/constants.js";
-import { parseRawRequestParams, resolveApiAuthMode } from "../../../src/utils/apiMatrixHelper.js";
+import {
+  HTTP_STATUS_CODE,
+  METHODS,
+  CONTENT_TYPE,
+} from "../../../src/utils/constants.js";
+import {
+  parseRawRequestParams,
+  resolveApiAuthMode,
+} from "../../../src/utils/apiMatrixHelper.js";
+import { loadAgencyListCsvCases } from "../../../src/utils/csvHelper.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AD100AgencyAPI } from "../../../src/api/agency/AD100API.js";
 import { apiAd100Data } from "../../../src/test-data/agency/apiAd100Data.js";
@@ -18,7 +26,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({
         method: METHODS.POST,
-        payload: { page: 1, items_per_page: ad100Data.pagination.defaultItemsPerPage },
+        payload: apiAd100Data.defaultParams,
       });
 
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
@@ -29,7 +37,10 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const items = body.data || body.items || [];
       expect(Array.isArray(items)).toBe(true);
 
-      test.skip(items.length === 0, "No agency items returned to verify item schema");
+      test.skip(
+        items.length === 0,
+        "No agency items returned to verify item schema",
+      );
       expect(items[0]).toMatchObject(apiAd100Data.agencyItemSchema);
       expect(items[0].id).toBeGreaterThan(0);
       expect(typeof items[0].name).toBe("string");
@@ -42,14 +53,13 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const response = await api.getAgencyList({
         method: METHODS.POST,
         payload: {
+          ...apiAd100Data.defaultParams,
           q: ad100Data.searchTestData.validName,
           status: ad100Data.dropdownOptions.statusValues.active,
-          page: 1,
-          items_per_page: ad100Data.pagination.defaultItemsPerPage,
         },
       });
 
-      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_MODIFIED]).toContain(response.status());
+      expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       expect(body).toHaveProperty(body.data !== undefined ? "data" : "items");
       expect(body).toHaveProperty("total_count");
@@ -69,11 +79,7 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
           method: item.method,
           payload: {},
         });
-        expect([
-          HTTP_STATUS_CODE.METHOD_NOT_ALLOWED,
-          HTTP_STATUS_CODE.NOT_FOUND,
-          HTTP_STATUS_CODE.BAD_REQUEST,
-        ]).toContain(response.status());
+        expect(response.status()).toBe(HTTP_STATUS_CODE.METHOD_NOT_ALLOWED);
       });
     }
   });
@@ -83,15 +89,21 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
   // =========================================================================
   test.describe("3. Headers & Auth Matrix", () => {
     for (const tc of apiAd100Data.headerAuthCases) {
-      test(`${tc.id} ${tc.vpId}: ${tc.title}`, async ({ authenticatedRequest, unauthenticatedRequest }) => {
-        const client = tc.useAuth ? authenticatedRequest : unauthenticatedRequest;
-        const api = new AD100AgencyAPI(client);
+      test(`${tc.id} ${tc.vpId}: ${tc.title}`, async ({
+        authenticatedRequest,
+        unauthenticatedRequest,
+      }) => {
+        const clientMap = {
+          true: authenticatedRequest,
+          false: unauthenticatedRequest,
+        };
+        const api = new AD100AgencyAPI(clientMap[tc.useAuth]);
         const response = await api.getAgencyList({
           method: METHODS.POST,
           payload: tc.payload,
           headers: tc.headers,
         });
-        expect(tc.expectedStatuses).toContain(response.status());
+        expect(response.status()).toBe(tc.expectedStatuses[0]);
       });
     }
   });
@@ -100,8 +112,9 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
   // KHỐI 4: DATA-DRIVEN TEST MATRIX (VIEWPOINTS EXECUTION)
   // =========================================================================
   test.describe("4. Data-Driven API Viewpoints Execution Matrix", () => {
+    const csvTestMatrix = loadAgencyListCsvCases(apiAd100Data.csvPath);
     const groups = {};
-    for (const tc of apiAd100Data.testMatrix) {
+    for (const tc of csvTestMatrix) {
       if (!groups[tc.group]) groups[tc.group] = [];
       groups[tc.group].push(tc);
     }
@@ -115,9 +128,12 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
           }) => {
             const authMode = resolveApiAuthMode(tc);
             const requestClient =
-              authMode === "authenticated" ? authenticatedRequest : unauthenticatedRequest;
+              { authenticated: authenticatedRequest }[authMode] ||
+              unauthenticatedRequest;
             const api = new AD100AgencyAPI(requestClient);
-            const headers = authMode === "invalid_token" ? apiAd100Data.invalidAuthHeader : undefined;
+            const headers = { invalid_token: apiAd100Data.invalidAuthHeader }[
+              authMode
+            ];
             const payload = tc.payload || parseRawRequestParams(tc.rawRequest);
 
             const response = await api.getAgencyList({
@@ -129,40 +145,10 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
                 : getApiBaseUrl() + tc.endpoint,
             });
 
-            if (Array.isArray(tc.allowedStatuses)) {
-              expect(tc.allowedStatuses).toContain(response.status());
-            } else if (tc.expectedStatus === HTTP_STATUS_CODE.OK) {
-              expect([
-                HTTP_STATUS_CODE.OK,
-                HTTP_STATUS_CODE.NOT_MODIFIED,
-                HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-              ]).toContain(response.status());
-            } else if (
-              [HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY].includes(tc.expectedStatus)
-            ) {
-              expect([
-                HTTP_STATUS_CODE.BAD_REQUEST,
-                HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
-                HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-              ]).toContain(response.status());
-            } else if (
-              [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN].includes(tc.expectedStatus)
-            ) {
-              expect([
-                HTTP_STATUS_CODE.UNAUTHORIZED,
-                HTTP_STATUS_CODE.FORBIDDEN,
-                HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-              ]).toContain(response.status());
-            } else {
-              expect([
-                tc.expectedStatus,
-                HTTP_STATUS_CODE.BAD_REQUEST,
-                HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
-                HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-              ]).toContain(response.status());
-            }
-
-            expect(response.status()).not.toBe(HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR);
+            expect(response.status()).toBe(tc.expectedStatus);
+            expect(response.status()).not.toBe(
+              HTTP_STATUS_CODE.INTERNAL_SERVER_ERROR,
+            );
           });
         }
       });
@@ -179,22 +165,27 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({
         method: METHODS.POST,
-        payload: { page: 1, items_per_page: ad100Data.pagination.defaultItemsPerPage },
+        payload: apiAd100Data.defaultParams,
       });
 
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       const items = body.data || body.items || [];
-      test.skip(items.length === 0, "No agency items returned to verify total_sales formula");
+      test.skip(
+        items.length === 0,
+        "No agency items returned to verify total_sales formula",
+      );
 
-      for (const agency of items) {
-        if (
+      const agenciesWithSales = items.filter(
+        (agency) =>
           agency.point_sales !== undefined &&
           agency.familia_sales !== undefined &&
-          agency.total_sales !== undefined
-        ) {
-          expect(agency.total_sales).toBe(agency.point_sales + agency.familia_sales);
-        }
+          agency.total_sales !== undefined,
+      );
+      for (const agency of agenciesWithSales) {
+        expect(agency.total_sales).toBe(
+          agency.point_sales + agency.familia_sales,
+        );
       }
     });
 
@@ -204,18 +195,22 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({
         method: METHODS.POST,
-        payload: { page: 1, items_per_page: 5 },
+        payload: apiAd100Data.defaultParams,
       });
 
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       const items = body.data || body.items || [];
-      test.skip(items.length === 0, "No agency items returned to verify member_count");
+      test.skip(
+        items.length === 0,
+        "No agency items returned to verify member_count",
+      );
 
-      for (const agency of items) {
-        if (agency.member_count !== undefined) {
-          expect(agency.member_count).toBeGreaterThanOrEqual(0);
-        }
+      const agenciesWithMembers = items.filter(
+        (agency) => agency.member_count !== undefined,
+      );
+      for (const agency of agenciesWithMembers) {
+        expect(agency.member_count).toBeGreaterThanOrEqual(0);
       }
     });
   });
@@ -235,13 +230,13 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({
         method: METHODS.POST,
-        payload: { page: 1, items_per_page: ad100Data.pagination.defaultItemsPerPage },
+        payload: apiAd100Data.defaultParams,
       });
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
       const dbCountRes = await db.query(
-        "SELECT COUNT(*)::int AS cnt FROM agency WHERE is_deleted = false AND deleted_at IS NULL"
+        "SELECT COUNT(*)::int AS cnt FROM agency WHERE is_deleted = false AND deleted_at IS NULL",
       );
       expect(body.total_count).toBe(dbCountRes.rows[0].cnt);
     });
@@ -254,17 +249,20 @@ test.describe("API AD100: Agency List & Search (POST /agency/)", () => {
       const api = new AD100AgencyAPI(authenticatedRequest);
       const response = await api.getAgencyList({
         method: METHODS.POST,
-        payload: { page: 1, items_per_page: ad100Data.pagination.defaultItemsPerPage },
+        payload: apiAd100Data.defaultParams,
       });
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
       const items = body.data || body.items || [];
-      test.skip(items.length === 0, "No agency items returned to compare with DB");
+      test.skip(
+        items.length === 0,
+        "No agency items returned to compare with DB",
+      );
 
       const apiItem = items[0];
       const dbRes = await db.query(
         "SELECT id, name, agency_code, status, contact_name, contact_phone FROM agency WHERE id = $1 AND is_deleted = false",
-        [apiItem.id]
+        [apiItem.id],
       );
       expect(dbRes.rows.length).toBe(1);
       const dbItem = dbRes.rows[0];

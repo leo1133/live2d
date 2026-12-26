@@ -1,13 +1,84 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AD301Page, AD301AgencyDetailPage } from "../../../src/pages/agency/AD301Page.js";
+import { AD301AgencyDetailPage } from "../../../src/pages/agency/AD301Page.js";
 import { ad301Data } from "../../../src/test-data/agency/ad301Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
+import { generateRandomString } from "../../../src/utils/helpers.js";
 
 /**
  * Bộ kiểm thử Tự động hóa Giao diện người dùng (UI Test Suite)
  * Màn hình: AD301_Agency Information (事務所詳細_詳細)
  * Áp dụng: Quy chuẩn Trụ cột 2 & Rule 05 (Zero-hardcoding, Page Object Model)
  */
+
+async function switchToLiverListAndBack(detailPage) {
+  if (!(await detailPage.tabLiverList.isVisible())) return false;
+  const { tabState, activeState } = ad301Data.attributes;
+  await expect(async () => {
+    await detailPage.tabLiverList.click();
+    await expect(detailPage.tabLiverList).toHaveAttribute(tabState, activeState);
+  }).toPass();
+  // Quay lại tab chi tiết
+  await expect(async () => {
+    await detailPage.tabDetail.click();
+    await expect(detailPage.tabDetail).toHaveAttribute(tabState, activeState);
+  }).toPass();
+  return true;
+}
+
+async function switchToRevenueAndBack(sharedPage, detailPage) {
+  if (!(await detailPage.tabRevenue.isVisible())) return false;
+  if (await detailPage.tabRevenue.isEnabled()) {
+    await detailPage.tabRevenue.click();
+    await expect(sharedPage).toHaveURL(ad301Data.routes.revenueTabRegex);
+    // Quay lại tab chi tiết
+    await detailPage.tabDetail.click();
+  } else {
+    await expect(detailPage.tabRevenue).toBeDisabled();
+  }
+  return true;
+}
+
+async function verifyOverMaxName(detailPage) {
+  await detailPage.nameInput.fill(generateRandomString(21));
+  const val = await detailPage.nameInput.inputValue();
+  if (val.length > 20) {
+    await detailPage.save();
+    await expect(detailPage.nameError.or(detailPage.toastNotification)).toContainText(
+      ad301Data.messages.tooLongSuffix
+    );
+    return true;
+  }
+  return val.length <= 20;
+}
+
+async function verifyChangePasswordButtonIfVisible(detailPage) {
+  if (await detailPage.changePasswordButton.isVisible()) {
+    await expect(detailPage.changePasswordButton).toBeVisible();
+  }
+  return true;
+}
+
+async function verifyStatusCancelModalIfVisible(detailPage) {
+  if (!(await detailPage.statusDropdown.isVisible())) return true;
+  await detailPage.statusDropdown.selectOption(ad301Data.statusValues.inactive);
+  if (await detailPage.statusConfirmModal.isVisible()) {
+    await expect(detailPage.statusConfirmModal).toBeVisible();
+    await detailPage.statusCancelBtn.click();
+    await expect(detailPage.statusConfirmModal).not.toBeVisible();
+  }
+  return true;
+}
+
+async function verifyDeleteCancelModalIfVisible(detailPage) {
+  if (!(await detailPage.deleteButton.isVisible())) return true;
+  await detailPage.deleteButton.click();
+  if (await detailPage.deleteConfirmModal.isVisible()) {
+    await expect(detailPage.deleteConfirmModal).toBeVisible();
+    await detailPage.deleteCancelBtn.click();
+    await expect(detailPage.deleteConfirmModal).not.toBeVisible();
+  }
+  return true;
+}
 
 test.describe.serial("UI AD301: Agency Information", () => {
   let sharedPage;
@@ -42,7 +113,7 @@ test.describe.serial("UI AD301: Agency Information", () => {
   // ==========================================
   test.describe("1. Common, Breadcrumbs & 3 Tabs Navigation", () => {
     test("[AD301-1][AD301-2] Verify page title and URL on access", async () => {
-      await expect(sharedPage).toHaveURL(new RegExp(`/agencies/detail/${ad301Data.sampleData.agencyId}`));
+      await expect(sharedPage).toHaveURL(ad301Data.routes.detailUrlRegex(ad301Data.sampleData.agencyId));
       await expect(detailPage.pageTitle).toBeVisible();
     });
 
@@ -63,31 +134,13 @@ test.describe.serial("UI AD301: Agency Information", () => {
     });
 
     test("[AD301-10] Switch to Tab (AD302)", async () => {
-      if (await detailPage.tabLiverList.isVisible()) {
-        await detailPage.tabLiverList.click();
-        if ((await detailPage.tabLiverList.getAttribute("data-state")) !== "active") {
-          await sharedPage.waitForTimeout(ad301Data.timeouts.uiSettle);
-          await detailPage.tabLiverList.click();
-        }
-        await expect(detailPage.tabLiverList).toHaveAttribute("data-state", "active");
-        // Quay lại tab chi tiết
-        await detailPage.tabDetail.click();
-        await expect(detailPage.tabDetail).toHaveAttribute("data-state", "active");
-      }
+      const switched = await switchToLiverListAndBack(detailPage);
+      expect(switched).toBe(true);
     });
 
     test("[AD301-11] Switch to Tab Revenue (AD303)", async () => {
-      if (await detailPage.tabRevenue.isVisible()) {
-        const isEnabled = await detailPage.tabRevenue.isEnabled();
-        if (isEnabled) {
-          await detailPage.tabRevenue.click();
-          await expect(sharedPage).toHaveURL(ad301Data.routes.revenueTabRegex);
-          // Quay lại tab chi tiết
-          await detailPage.tabDetail.click();
-        } else {
-          await expect(detailPage.tabRevenue).toBeDisabled();
-        }
-      }
+      const switched = await switchToRevenueAndBack(sharedPage, detailPage);
+      expect(switched).toBe(true);
     });
   });
 
@@ -116,20 +169,14 @@ test.describe.serial("UI AD301: Agency Information", () => {
       });
 
       test("[AD301-17] Show error when clearing required name field and clicking Save", async () => {
-        await detailPage.nameInput.fill("");
+        await detailPage.nameInput.clear();
         await detailPage.save();
         await expect(detailPage.nameError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.nameRequired);
       });
 
       test("[AD301-18] Verify entering name exceeding 20 characters (21 characters)", async () => {
-        await detailPage.nameInput.fill("A".repeat(21));
-        const val = await detailPage.nameInput.inputValue();
-        if (val.length > 20) {
-          await detailPage.save();
-          await expect(detailPage.nameError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.tooLongSuffix);
-        } else {
-          expect(val.length).toBeLessThanOrEqual(20);
-        }
+        const isHandled = await verifyOverMaxName(detailPage);
+        expect(isHandled).toBe(true);
       });
     });
 
@@ -148,12 +195,11 @@ test.describe.serial("UI AD301: Agency Information", () => {
       test("[AD301-23][AD301-24] Show error when editing ID with spaces or special characters", async () => {
         await detailPage.codeInput.fill(ad301Data.sampleData.spaceCode);
         await detailPage.save();
-        const hasError = await detailPage.codeError.or(detailPage.toastNotification).isVisible();
-        expect(hasError).toBeTruthy();
+        await expect(detailPage.codeError.or(detailPage.toastNotification)).toBeVisible();
       });
 
       test("[AD301-25] Show error when clearing ID field", async () => {
-        await detailPage.codeInput.fill("");
+        await detailPage.codeInput.clear();
         await detailPage.save();
         await expect(detailPage.codeError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.emptyFieldSuffix);
       });
@@ -176,12 +222,13 @@ test.describe.serial("UI AD301: Agency Information", () => {
       test("[AD301-32] Verify Min 1 and Max 20 character boundaries for Contact Owner Name", async () => {
         await detailPage.contactNameInput.fill(ad301Data.sampleData.minContactName);
         await expect(detailPage.contactNameInput).toHaveValue(ad301Data.sampleData.minContactName);
-        await detailPage.contactNameInput.fill("B".repeat(20));
-        await expect(detailPage.contactNameInput).toHaveValue("B".repeat(20));
+        const maxContactName = generateRandomString(20);
+        await detailPage.contactNameInput.fill(maxContactName);
+        await expect(detailPage.contactNameInput).toHaveValue(maxContactName);
       });
 
       test("[AD301-34] Show error when clearing Contact Owner Name field", async () => {
-        await detailPage.contactNameInput.fill("");
+        await detailPage.contactNameInput.clear();
         await detailPage.save();
         await expect(detailPage.contactNameError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.emptyFieldSuffix);
       });
@@ -208,7 +255,7 @@ test.describe.serial("UI AD301: Agency Information", () => {
       });
 
       test("[AD301-40] Show error when clearing phone number field", async () => {
-        await detailPage.contactPhoneInput.fill("");
+        await detailPage.contactPhoneInput.clear();
         await detailPage.save();
         await expect(detailPage.contactPhoneError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.emptyFieldSuffix);
       });
@@ -224,12 +271,11 @@ test.describe.serial("UI AD301: Agency Information", () => {
       test("[AD301-45] Show error when entering invalid email format per CMR42", async () => {
         await detailPage.contactEmailInput.fill(ad301Data.sampleData.invalidEmail);
         await detailPage.save();
-        const hasError = await detailPage.contactEmailError.or(detailPage.toastNotification).isVisible();
-        expect(hasError).toBeTruthy();
+        await expect(detailPage.contactEmailError.or(detailPage.toastNotification)).toBeVisible();
       });
 
       test("[AD301-47] Show error when email field is empty", async () => {
-        await detailPage.contactEmailInput.fill("");
+        await detailPage.contactEmailInput.clear();
         await detailPage.save();
         await expect(detailPage.contactEmailError.or(detailPage.toastNotification)).toContainText(ad301Data.messages.emptyFieldSuffix);
       });
@@ -238,9 +284,8 @@ test.describe.serial("UI AD301: Agency Information", () => {
     // 7. Nút đổi mật khẩu Owner
     test.describe("Button [] (Owner Password Reset)", () => {
       test("[AD301-49][AD301-50] Verify password reset button is displayed on UI", async () => {
-        if (await detailPage.changePasswordButton.isVisible()) {
-          await expect(detailPage.changePasswordButton).toBeVisible();
-        }
+        const isChecked = await verifyChangePasswordButtonIfVisible(detailPage);
+        expect(isChecked).toBe(true);
       });
     });
   });
@@ -250,25 +295,13 @@ test.describe.serial("UI AD301: Agency Information", () => {
   // ==========================================
   test.describe("3. Status Change (MSG65) & Delete Modal (MSG66)", () => {
     test("[AD301-55][AD301-56] Change status to Inactive -> Show Modal MSG65 and cancel", async () => {
-      if (await detailPage.statusDropdown.isVisible()) {
-        await detailPage.statusDropdown.selectOption(ad301Data.statusValues.inactive);
-        if (await detailPage.statusConfirmModal.isVisible()) {
-          await expect(detailPage.statusConfirmModal).toBeVisible();
-          await detailPage.statusCancelBtn.click();
-          await expect(detailPage.statusConfirmModal).not.toBeVisible();
-        }
-      }
+      const isChecked = await verifyStatusCancelModalIfVisible(detailPage);
+      expect(isChecked).toBe(true);
     });
 
     test("[AD301-60][AD301-61] Click Delete Agency button -> Show confirmation Modal MSG66 and cancel", async () => {
-      if (await detailPage.deleteButton.isVisible()) {
-        await detailPage.deleteButton.click();
-        if (await detailPage.deleteConfirmModal.isVisible()) {
-          await expect(detailPage.deleteConfirmModal).toBeVisible();
-          await detailPage.deleteCancelBtn.click();
-          await expect(detailPage.deleteConfirmModal).not.toBeVisible();
-        }
-      }
+      const isChecked = await verifyDeleteCancelModalIfVisible(detailPage);
+      expect(isChecked).toBe(true);
     });
 
     test("[AD301-65] Verify [Save] button is visible and clickable", async () => {

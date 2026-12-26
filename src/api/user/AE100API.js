@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 
 export class AE100API {
   /**
@@ -12,7 +13,7 @@ export class AE100API {
   /**
    * Gọi API Get List User linh hoạt theo Method, Params và Headers
    */
-  async getUsers({ method = "GET", queryParams = {}, headers = {} }) {
+  async getUsers({ method = METHODS.GET, queryParams = {}, headers = {} }) {
     const options = {
       headers,
       params: queryParams,
@@ -21,13 +22,13 @@ export class AE100API {
     const httpMethod = method.toUpperCase();
 
     switch (httpMethod) {
-      case "GET":
+      case METHODS.GET:
         return await this.request.get(this.userEndpoint, options);
-      case "POST":
+      case METHODS.POST:
         return await this.request.post(this.userEndpoint, options);
-      case "PUT":
+      case METHODS.PUT:
         return await this.request.put(this.userEndpoint, options);
-      case "DELETE":
+      case METHODS.DELETE:
         return await this.request.delete(this.userEndpoint, options);
       default:
         return await this.request.fetch(this.userEndpoint, {

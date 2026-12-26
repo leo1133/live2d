@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 
 /**
  * API Client đóng gói các thao tác gọi dịch vụ Doanh thu & Quản lý thưởng Agency của màn hình AD303
@@ -17,7 +18,7 @@ export class AD303API {
   /**
    * Lấy tổng quan doanh thu & dữ liệu 2 bảng (GET /agency/{agency_id}/revenue/)
    */
-  async getRevenue(agencyId, { method = "GET", queryParams = {}, headers = {} } = {}) {
+  async getRevenue(agencyId, { method = METHODS.GET, queryParams = {}, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.REVENUE(agencyId);
     return await this.request.fetch(endpoint, {
       method,
@@ -29,7 +30,7 @@ export class AD303API {
   /**
    * Tạo bản ghi chuyển thưởng cho Agency (POST /agency/{agency_id}/reward/) - AD3031
    */
-  async createReward(agencyId, { method = "POST", payload = {}, headers = {} } = {}) {
+  async createReward(agencyId, { method = METHODS.POST, payload = {}, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.REWARD_CREATE(agencyId);
     return await this.request.post(endpoint, {
       headers,
@@ -40,7 +41,7 @@ export class AD303API {
   /**
    * Chỉnh sửa bản ghi thưởng (PATCH /agency/{agency_id}/reward/{reward_id}/) - AD3032
    */
-  async updateReward(agencyId, rewardId, { method = "PATCH", payload = {}, headers = {} } = {}) {
+  async updateReward(agencyId, rewardId, { method = METHODS.PATCH, payload = {}, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.REWARD_UPDATE(agencyId, rewardId);
     return await this.request.patch(endpoint, {
       headers,
@@ -51,7 +52,7 @@ export class AD303API {
   /**
    * Xóa bản ghi thưởng (DELETE /agency/{agency_id}/reward/{reward_id}/)
    */
-  async deleteReward(agencyId, rewardId, { method = "DELETE", headers = {} } = {}) {
+  async deleteReward(agencyId, rewardId, { method = METHODS.DELETE, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.REWARD_DELETE(agencyId, rewardId);
     return await this.request.fetch(endpoint, {
       method,
@@ -62,7 +63,7 @@ export class AD303API {
   /**
    * Tải chứng từ chi trả PDF (GET /agency/{agency_id}/statement/{reward_id}/pdf) - AD3033
    */
-  async getStatementPdf(agencyId, rewardId, { method = "GET", headers = {} } = {}) {
+  async getStatementPdf(agencyId, rewardId, { method = METHODS.GET, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.STATEMENT_PDF(agencyId, rewardId);
     return await this.request.fetch(endpoint, {
       method,

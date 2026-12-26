@@ -1,10 +1,11 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { menuData } from "../../../src/test-data/common/menuData.js";
+import { UI_ROUTES } from "../../../src/config/endpoint.js";
 
 test.describe("Sidebar Navigation Menu — Data-Driven Suite (menuData.js)", () => {
   test.beforeEach(async ({ page, sidebar }) => {
-    await page.goto("/", { waitUntil: "load" });
-    await sidebar.container.waitFor({ state: "visible", timeout: 15000 });
+    await page.goto(UI_ROUTES.DASHBOARD, { waitUntil: "load" });
+    await sidebar.container.waitFor({ state: "visible", timeout: menuData.timeouts.navigation });
   });
 
   for (const item of menuData.MENU_ITEMS) {
@@ -14,7 +15,7 @@ test.describe("Sidebar Navigation Menu — Data-Driven Suite (menuData.js)", () 
     }) => {
       await sidebar.navigateTo(item.parent, item.label);
       await expect(page).toHaveURL(item.urlPattern);
-      await expect(sidebar.getSubMenu(item.label)).toBeVisible({ timeout: 10000 });
+      await expect(sidebar.getSubMenu(item.label)).toBeVisible({ timeout: menuData.timeouts.visibility });
     });
   }
 });

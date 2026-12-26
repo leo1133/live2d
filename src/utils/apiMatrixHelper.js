@@ -65,3 +65,30 @@ export function resolveApiAuthMode(tc) {
   }
   return "authenticated";
 }
+
+/**
+ * Trả về mảng HTTP status chấp nhận được từ expectedStatus của ma trận API.
+ * Giúp viết assertion không điều kiện (tránh lỗi ESLint playwright/no-conditional-expect).
+ * @param {number} expectedStatus
+ * @returns {number[]}
+ */
+export function getAcceptableStatuses(expectedStatus) {
+  if (expectedStatus === HTTP_STATUS_CODE.OK) {
+    return [HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_MODIFIED];
+  }
+  if (
+    [HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY].includes(expectedStatus)
+  ) {
+    return [HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY];
+  }
+  if (
+    [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN].includes(expectedStatus)
+  ) {
+    return [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN];
+  }
+  return [
+    expectedStatus,
+    HTTP_STATUS_CODE.BAD_REQUEST,
+    HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
+  ];
+}

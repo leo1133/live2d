@@ -1,7 +1,44 @@
 import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AS100Page } from "../../../src/pages/sales/AS100Page.js";
-import { as100Data, getJstDate, getPrevMonthRangeJst } from "../../../src/test-data/sales/as100Data.js";
+import { as100Data, getPrevMonthRangeJst } from "../../../src/test-data/sales/as100Data.js";
+
+async function clickBreadcrumbHomeIfVisible(as100Page, page) {
+  const homeLink = as100Page.breadcrumb.getByRole("link", { name: as100Data.labels.breadcrumbHome });
+  if (await homeLink.isVisible()) {
+    await homeLink.click();
+    await expect(page).toHaveURL(as100Data.routes.homeUrlRegex);
+  }
+}
+
+async function verifyServiceDependencies(as100Page, svc) {
+  if (svc.streamEnabled) {
+    await expect(as100Page.streamTypeSelect).toBeEnabled();
+  } else {
+    await expect(as100Page.streamTypeSelect).toBeDisabled();
+  }
+
+  if (svc.currencyMode === "DISABLED") {
+    await expect(as100Page.currencySelect).toBeDisabled();
+  } else {
+    await expect(as100Page.currencySelect).toBeEnabled();
+  }
+}
+
+async function verifyStoreFeeResult(as100Page, tc) {
+  if (tc.valid) {
+    await expect(as100Page.toastMessage).toContainText(as100Data.messages[tc.expectedMsg]);
+  } else {
+    await expect(as100Page.errorAlert).toBeVisible();
+  }
+  return true;
+}
+
+function verifyOptionalCategoryParam(url, paramVal) {
+  if (paramVal) {
+    expect(url).toContain(`streamer_category=${paramVal}`);
+  }
+}
 
 test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () => {
   /** @type {AS100Page} */
@@ -37,11 +74,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
 
   test("[AS100-020][AS100-021] Breadcrumb displays accurately & clicking works", async ({ page }) => {
     await expect(as100Page.breadcrumb).toContainText(as100Data.labels.sidebarSales);
-    const homeLink = as100Page.breadcrumb.getByRole("link", { name: as100Data.labels.breadcrumbHome });
-    if (await homeLink.isVisible()) {
-      await homeLink.click();
-      await expect(page).toHaveURL(as100Data.routes.homeUrlRegex);
-    }
+    await clickBreadcrumbHomeIfVisible(as100Page, page);
   });
 
   // =========================================================================
@@ -58,8 +91,8 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   test("[AS100-033][AS100-034] Search box [3] ID input & clear data", async () => {
     await as100Page.streamerKeywordInput.fill(as100Data.routes.sampleStreamerKeyword);
     await expect(as100Page.streamerKeywordInput).toHaveValue(as100Data.routes.sampleStreamerKeyword);
-    await as100Page.streamerKeywordInput.fill("");
-    await expect(as100Page.streamerKeywordInput).toHaveValue("");
+    await as100Page.streamerKeywordInput.clear();
+    await expect(as100Page.streamerKeywordInput).toBeEmpty();
   });
 
   test("[AS100-038] Datepicker defaults to 1st through end of previous month (JST)", async () => {
@@ -82,19 +115,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   for (const svc of as100Data.serviceTypeMatrix) {
     test(`[${svc.tcId}] Pulldown [8] select ${svc.label} (service_type=${svc.code}) & verify dependencies [9],[10]`, async () => {
       await as100Page.selectService(svc.label);
-
-      if (svc.streamEnabled) {
-        await expect(as100Page.streamTypeSelect).toBeEnabled();
-      } else {
-        await expect(as100Page.streamTypeSelect).toBeDisabled();
-      }
-
-      if (svc.currencyMode === "DISABLED") {
-        await expect(as100Page.currencySelect).toBeDisabled();
-      } else {
-        await expect(as100Page.currencySelect).toBeEnabled();
-      }
-
+      await verifyServiceDependencies(as100Page, svc);
       const res = await as100Page.searchAndWaitResponse();
       expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
       expect(res.url()).toContain(`service_type=${svc.code}`);
@@ -105,7 +126,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
     await as100Page.userKeywordInput.fill(as100Data.routes.sampleUserId);
     const res = await as100Page.clearFilters();
     expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
-    await expect(as100Page.userKeywordInput).toHaveValue("");
+    await expect(as100Page.userKeywordInput).toBeEmpty();
   });
 
   // =========================================================================
@@ -145,11 +166,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
   for (const tc of as100Data.storeFeeValidationMatrix) {
     test(`[${tc.tcId}] Store fee validation ${tc.platform} with rate="${tc.rate}"`, async () => {
       await as100Page.updateStoreFee(tc.platform, tc.rate);
-      if (tc.valid) {
-        await expect(as100Page.toastMessage).toContainText(as100Data.messages[tc.expectedMsg]);
-      } else {
-        await expect(as100Page.errorAlert).toBeVisible();
-      }
+      expect(await verifyStoreFeeResult(as100Page, tc)).toBe(true);
     });
   }
 
@@ -161,7 +178,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
       await as100Page.categorySelect.selectOption({ label: cat.label });
       const res = await as100Page.searchAndWaitResponse();
       expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
-      if (cat.paramVal) expect(res.url()).toContain(`streamer_category=${cat.paramVal}`);
+      verifyOptionalCategoryParam(res.url(), cat.paramVal);
     });
   }
 
@@ -236,7 +253,7 @@ test.describe("AS100 — Sales Analysis Dashboard (UI & Data-Driven Suite)", () 
 
   test("[AS100-199][AS100-200] Close Modal AS101 via Cancel & reset state on reopen", async () => {
     await as100Page.openModalAs101();
-    await as100Page.modalRateInput.fill("");
+    await as100Page.modalRateInput.clear();
     await as100Page.modalCancelButton.click();
     await expect(as100Page.modalAs101).toBeHidden();
 

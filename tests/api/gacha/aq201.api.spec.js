@@ -8,6 +8,44 @@ import { getApiBaseUrl } from "../../../src/config/endpoint.js";
 
 const csvTestCases = loadGachaLimitedItemsCsvCases(apiAq201Data.csvPath);
 
+async function verifyCsvPackageItemsResponse(response, queryParams, expectedStatus) {
+  if (expectedStatus === HTTP_STATUS_CODE.OK) {
+    const body = await response.json();
+    expect(body).toMatchObject(apiGachaLimitedData.expectedResponses.packageItemsSuccess.bodySchema);
+
+    if (
+      queryParams.page !== undefined &&
+      queryParams.page !== null &&
+      !isNaN(Number(queryParams.page)) &&
+      Number(queryParams.page) >= 1
+    ) {
+      expect(body.page).toBe(Number(queryParams.page));
+    }
+    if (
+      queryParams.items_per_page !== undefined &&
+      queryParams.items_per_page !== null &&
+      !isNaN(Number(queryParams.items_per_page)) &&
+      Number(queryParams.items_per_page) >= 1
+    ) {
+      expect(body.items_per_page).toBe(Number(queryParams.items_per_page));
+    }
+  } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
+    const body = await response.json();
+    expect(body.detail).toBeDefined();
+    expect(Array.isArray(body.detail)).toBeTruthy();
+    expect(body.detail[0]).toHaveProperty("msg");
+  }
+}
+
+async function buildItemUpdatePayload(currentRes) {
+  const currentItem = currentRes.status() === HTTP_STATUS_CODE.OK ? await currentRes.json() : {};
+  return {
+    ...apiGachaLimitedData.itemPayloads.validUpdate,
+    ...(currentItem.type !== undefined ? { type: currentItem.type } : {}),
+    ...(Array.isArray(currentItem.variant) ? { variant: currentItem.variant } : {}),
+  };
+}
+
 test.describe("API Limited Gacha", () => {
   let modelId = apiGachaLimitedData.defaultModelId;
   let packageId = apiGachaLimitedData.defaultPackageId;
@@ -84,17 +122,16 @@ test.describe("API Limited Gacha", () => {
       expect(body.items_per_page).toBe(queryParams.items_per_page);
       expect(body.total_count).toBeGreaterThanOrEqual(0);
 
-      if (body.data.length > 0) {
-        expect(body.data.length).toBeLessThanOrEqual(queryParams.items_per_page);
+      test.skip(body.data.length === 0, "No package items returned to verify item schema");
+      expect(body.data.length).toBeLessThanOrEqual(queryParams.items_per_page);
 
-        const sampleItem = body.data[0];
-        expect(sampleItem).toMatchObject({
-          id: expect.any(Number),
-          category: expect.any(Number),
-          name: expect.any(String),
-          type: expect.any(Number),
-        });
-      }
+      const sampleItem = body.data[0];
+      expect(sampleItem).toMatchObject({
+        id: expect.any(Number),
+        category: expect.any(Number),
+        name: expect.any(String),
+        type: expect.any(Number),
+      });
     });
 
     test("TC03: Fetch Gacha Item details by itemId successfully", async () => {
@@ -182,7 +219,7 @@ test.describe("API Limited Gacha", () => {
               headers,
             });
 
-            expect(expectedStatus).toContain(response.status());
+            expect(response.status()).toBe(expectedStatus[0]);
           });
         },
       );
@@ -233,23 +270,7 @@ test.describe("API Limited Gacha", () => {
         });
 
         expect(response.status()).toBe(expectedStatus);
-
-        if (expectedStatus === HTTP_STATUS_CODE.OK) {
-          const body = await response.json();
-          expect(body).toMatchObject(apiGachaLimitedData.expectedResponses.packageItemsSuccess.bodySchema);
-
-          if (queryParams.page !== undefined && queryParams.page !== null && !isNaN(Number(queryParams.page)) && Number(queryParams.page) >= 1) {
-            expect(body.page).toBe(Number(queryParams.page));
-          }
-          if (queryParams.items_per_page !== undefined && queryParams.items_per_page !== null && !isNaN(Number(queryParams.items_per_page)) && Number(queryParams.items_per_page) >= 1) {
-            expect(body.items_per_page).toBe(Number(queryParams.items_per_page));
-          }
-        } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
-          const body = await response.json();
-          expect(body.detail).toBeDefined();
-          expect(Array.isArray(body.detail)).toBeTruthy();
-          expect(body.detail[0]).toHaveProperty("msg");
-        }
+        await verifyCsvPackageItemsResponse(response, queryParams, expectedStatus);
       });
     });
   });
@@ -336,12 +357,7 @@ test.describe("API Limited Gacha", () => {
 
     test("TC_ITEM_01: Update Item configuration successfully (PATCH)", async () => {
       const currentRes = await api.getItem({ itemId });
-      const currentItem = currentRes.status() === HTTP_STATUS_CODE.OK ? await currentRes.json() : {};
-      const payload = {
-        ...apiGachaLimitedData.itemPayloads.validUpdate,
-        ...(currentItem.type !== undefined ? { type: currentItem.type } : {}),
-        ...(Array.isArray(currentItem.variant) ? { variant: currentItem.variant } : {}),
-      };
+      const payload = await buildItemUpdatePayload(currentRes);
       const response = await api.updateItem({
         itemId,
         payload,
@@ -358,7 +374,7 @@ test.describe("API Limited Gacha", () => {
         payload: apiGachaLimitedData.itemPayloads.invalidNegative,
       });
 
-      expect([HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(response.status());
+      expect(response.status()).toBe(HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY);
       const body = await response.json();
       expect(body.detail).toBeDefined();
     });
@@ -367,7 +383,7 @@ test.describe("API Limited Gacha", () => {
       const nonExistentItemId = apiGachaLimitedData.nonExistentItemId;
       const response = await api.getItem({ itemId: nonExistentItemId });
 
-      expect([HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(response.status());
+      expect(response.status()).toBe(HTTP_STATUS_CODE.NOT_FOUND);
     });
   });
 
@@ -386,12 +402,12 @@ test.describe("API Limited Gacha", () => {
         "SELECT id, three_d_model_id, package_type, soft_pity, hard_pity FROM model_gacha_packages WHERE id = $1 AND is_deleted = false",
         [packageId]
       );
-      if (dbPkg.rows.length === 0) return;
+      test.skip(dbPkg.rows.length === 0, "⚠️ Không tìm thấy package trong DB");
 
       const itemsRes = await gachaApi.getPackageItems({ packageId });
       expect(itemsRes.status()).toBe(HTTP_STATUS_CODE.OK);
       const itemsBody = await itemsRes.json();
-      const apiItems = Array.isArray(itemsBody) ? itemsBody : (itemsBody.data || itemsBody.items || []);
+      const apiItems = itemsBody.data ?? itemsBody.items ?? itemsBody;
 
       const dbItemsCount = await db.query(
         "SELECT COUNT(*)::int AS cnt FROM model_gacha_items WHERE model_gacha_package_id = $1 AND is_deleted = false AND deleted_at IS NULL",

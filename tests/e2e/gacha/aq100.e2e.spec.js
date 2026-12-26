@@ -1,10 +1,23 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AQ100Page, AQ100GachaListPage, GachaPage } from "../../../src/pages/gacha/AQ100Page.js";
-import { AQ100API, AQ100GachaAPI, GachaAPI } from "../../../src/api/gacha/AQ100API.js";
-import { aq100Data, gachaData } from "../../../src/test-data/gacha/aq100Data.js";
-import { apiAq100Data, apiGachaData } from "../../../src/test-data/gacha/apiAq100Data.js";
+import { GachaPage } from "../../../src/pages/gacha/AQ100Page.js";
+import { GachaAPI } from "../../../src/api/gacha/AQ100API.js";
+import { gachaData } from "../../../src/test-data/gacha/aq100Data.js";
+import { apiGachaData } from "../../../src/test-data/gacha/apiAq100Data.js";
 import { METHODS, HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
 import { ENDPOINTS, getUiSessionFile } from "../../../src/config/endpoint.js";
+
+function verifySummaryTotalCount(summaryText, expectedTotal) {
+  if (!summaryText || !gachaData.pagination.summaryRegex.test(summaryText)) return;
+  const match = summaryText.match(gachaData.pagination.summaryRegex);
+  const uiTotalCount = parseInt(match[1].replace(/,/g, ""), 10);
+  expect(uiTotalCount).toBe(expectedTotal);
+}
+
+function getExpectedStatusLabel(status) {
+  return status === apiGachaData.filterParams.status.public
+    ? gachaData.filterOptions.status[1]
+    : gachaData.filterOptions.status[2];
+}
 
 test.describe.serial("E2E Gacha Management", () => {
   let sharedPage;
@@ -83,11 +96,7 @@ test.describe.serial("E2E Gacha Management", () => {
     const summaryText = await gachaPage.paginationSummary
       .innerText()
       .catch(() => "");
-    if (summaryText && gachaData.pagination.summaryRegex.test(summaryText)) {
-      const match = summaryText.match(gachaData.pagination.summaryRegex);
-      const uiTotalCount = parseInt(match[1].replace(/,/g, ""), 10);
-      expect(uiTotalCount).toBe(body.total_count);
-    }
+    verifySummaryTotalCount(summaryText, body.total_count);
 
     await expect(gachaPage.tableRows).toHaveCount(body.data.length);
   });
@@ -107,11 +116,7 @@ test.describe.serial("E2E Gacha Management", () => {
       await expect(row).toContainText(item.id.toString());
       await expect(row).toContainText(item.name);
 
-      const expectedStatusText =
-        item.status === apiGachaData.filterParams.status.public
-          ? gachaData.filterOptions.status[1]
-          : gachaData.filterOptions.status[2];
-      await expect(row).toContainText(expectedStatusText);
+      await expect(row).toContainText(getExpectedStatusLabel(item.status));
     }
   });
 
@@ -119,10 +124,7 @@ test.describe.serial("E2E Gacha Management", () => {
     await ensureGachaPage();
 
     const listBody = await fetchGachaApi();
-    const keyword =
-      listBody.data.length > 0
-        ? listBody.data[0].name
-        : apiGachaData.filterParams.keyword.valid;
+    const keyword = listBody.data[0]?.name ?? apiGachaData.filterParams.keyword.valid;
 
     await executeWithApiResponse(() => gachaPage.searchModel(keyword));
 
@@ -130,10 +132,9 @@ test.describe.serial("E2E Gacha Management", () => {
 
     await expect(gachaPage.tableRows).toHaveCount(searchBody.data.length);
 
-    if (searchBody.data.length > 0) {
-      const firstRow = gachaPage.tableRows.first();
-      await expect(firstRow).toContainText(keyword);
-    }
+    test.skip(searchBody.data.length === 0, "Không có kết quả tìm kiếm để đối chiếu dòng đầu tiên");
+    const firstRow = gachaPage.tableRows.first();
+    await expect(firstRow).toContainText(keyword);
   });
 
   test("TC04: Sync Status filter (UI vs API)", async () => {

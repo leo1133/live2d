@@ -3,9 +3,12 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
+import { COMMON_LABELS } from "../common/commonMessages.js";
+
 export const ad302Data = {
   routes: {
     liverList: (agencyId = 1) => `/agencies/detail/${agencyId}?tab=list-streamer`,
+    detailUrlRegex: (agencyId = 1) => new RegExp(`/agencies/detail/${agencyId}`),
     buildQuery: (params = {}) => {
       const searchParams = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
@@ -59,8 +62,8 @@ export const ad302Data = {
     tabDetail: "詳細",
     tabLiverList: "ライバー一覧",
     tabRevenue: "売上",
-    btnSearch: "検索",
-    btnClear: "クリア",
+    btnSearch: COMMON_LABELS.search,
+    btnClear: COMMON_LABELS.clear,
     btnApprove: "承認",
     btnReject: "却下",
     btnExpandColumns: "»",

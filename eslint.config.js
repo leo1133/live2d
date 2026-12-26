@@ -17,6 +17,7 @@ export default [
     rules: {
       "zero-hardcode/no-hardcoded-playwright-arg": "error",
       "zero-hardcode/no-ui-language-literal": "error",
+      "zero-hardcode/no-array-status-assertion": "error",
     },
   },
   {

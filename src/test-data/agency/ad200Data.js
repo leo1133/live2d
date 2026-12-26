@@ -3,12 +3,17 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
-import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
 import { AGENCY_COMMON } from "../common/agencyCommonData.js";
+import { generateRandomString, generateRandomNumber, generateRandomEmail } from "../../utils/helpers.js";
+import { UI_ROUTES } from "../../config/endpoint.js";
+
+const generateRandomDigits = (length) =>
+  Array.from({ length }, () => generateRandomNumber(0, 9)).join("");
 
 export const ad200Data = {
   routes: {
-    create: "/agencies/create",
+    create: UI_ROUTES.AGENCY.CREATE,
     buildQuery: (params = {}) => {
       const searchParams = new URLSearchParams();
       Object.entries(params).forEach(([k, v]) => {
@@ -60,8 +65,8 @@ export const ad200Data = {
     contactEmailLabel: "メールアドレス",
     btnSelectImage: "画像を選択",
     btnSelectImageRegex: /画像(を選択|をアップロード|アップロード)/,
-    btnCancel: "キャンセル",
-    btnSubmit: "登録",
+    btnCancel: COMMON_LABELS.cancel,
+    btnSubmit: COMMON_LABELS.register,
     btnDiscard: /はい|破棄/,
     btnKeepEditing: /いいえ|キャンセル/,
   },
@@ -100,30 +105,30 @@ export const ad200Data = {
     name: "AutoTest_Agency",
     code: "autotestag01",
     contactName: "山田 太郎",
-    contactPhone: "09012345678",
-    contactEmail: "autotest_owner@example.com",
+    contactPhone: `090${generateRandomDigits(8)}`,
+    contactEmail: generateRandomEmail(true),
     logoFileName: "test_logo.png",
     tempName: "Temporary Text",
     dirtyFormName: "Dirty Form Agency",
     invalidPhoneAlpha: "090-ABCD-1234",
-    validEmailJp: "valid_owner@example.jp",
+    validEmailJp: `${generateRandomString(8)}@${generateRandomString(6)}.jp`,
   },
 
   boundaryCases: {
-    nameMin: "A",
-    nameMax: "A".repeat(20),
-    nameOver: "A".repeat(21),
-    codeMin: "ag1",
-    codeMax: "a".repeat(20),
-    codeUnder: "ag",
-    codeOver: "a".repeat(21),
-    contactNameMin: "B",
-    contactNameMax: "B".repeat(20),
-    contactNameOver: "B".repeat(21),
-    phoneMin: "01234",
-    phoneMax: "09012345678901234567",
-    phoneUnder: "0123",
-    phoneOver: "0".repeat(21),
+    nameMin: generateRandomString(1),
+    nameMax: generateRandomString(20),
+    nameOver: generateRandomString(21),
+    codeMin: generateRandomString(3, true).toLowerCase(),
+    codeMax: generateRandomString(20, true).toLowerCase(),
+    codeUnder: generateRandomString(2, true).toLowerCase(),
+    codeOver: generateRandomString(21, true).toLowerCase(),
+    contactNameMin: generateRandomString(1),
+    contactNameMax: generateRandomString(20),
+    contactNameOver: generateRandomString(21),
+    phoneMin: generateRandomDigits(5),
+    phoneMax: generateRandomDigits(20),
+    phoneUnder: generateRandomDigits(4),
+    phoneOver: generateRandomDigits(21),
     invalidCodes: ["Agency_01", "東京01", "agency 01", "agency@01"],
     invalidPhones: ["090-abcd-efgh", "090123456a", "０９０１２３４５６７８"],
     invalidEmails: ["plainaddress", "test@", "@example.com", "test..123@example.com"],

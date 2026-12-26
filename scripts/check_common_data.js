@@ -80,3 +80,39 @@ for (const [val, fileList] of valueToFiles.entries()) {
 }
 
 console.log(`\n[lint:data] Scanned ${files.length} screen data file(s): ${warnings} duplication warning(s).`);
+
+// Also scan API test-data files for common reuse violations (hardcoded endpoint / Bearer token)
+function collectApiDataFiles(dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (full === COMMON_DIR) continue;
+      out.push(...collectApiDataFiles(full));
+    } else if (entry.isFile() && /^api.*Data\.js$/i.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out.sort();
+}
+
+const apiFiles = collectApiDataFiles(DATA_DIR);
+let apiWarnings = 0;
+for (const file of apiFiles) {
+  const rel = path.relative(ROOT_DIR, file);
+  const content = fs.readFileSync(file, "utf-8");
+  if (/^\s*endpoint\s*:\s*["'`]\//m.test(content)) {
+    apiWarnings++;
+    console.log(`[WARN] Hardcoded endpoint in ${rel} -> import from src/config/endpoint.js (ENDPOINTS)`);
+  }
+  if (/Authorization\s*:\s*["'`]Bearer\s+[^"'`]+["'`]/m.test(content)) {
+    apiWarnings++;
+    console.log(`[WARN] Hardcoded Bearer token in ${rel} -> reuse testTokens / invalidAuthHeader from src/test-data/common/commonApiData.js`);
+  }
+  if (/^\s*testMatrix\s*:\s*\[/m.test(content)) {
+    apiWarnings++;
+    console.log(`[WARN] Inline testMatrix array in ${rel} -> move test cases to src/test-data/csv/*.csv and load via csvPath + csvHelper.js`);
+  }
+}
+console.log(`[lint:data] Scanned ${apiFiles.length} API data file(s): ${apiWarnings} common-reuse warning(s).`);

@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 
 /**
  * API Client cho AF300 (GET/PATCH/DELETE /gift/{gift_id}/)
@@ -9,10 +10,10 @@ export class AF300API {
     this.baseUrl = getApiBaseUrl();
   }
 
-  async getGiftDetail(id, { method = "GET", headers = {} } = {}) {
+  async getGiftDetail(id, { method = METHODS.GET, headers = {} } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GIFT.DETAIL(id)}`;
     const m = method.toUpperCase();
-    if (m === "POST") return this.request.post(url, { headers });
+    if (m === METHODS.POST) return this.request.post(url, { headers });
     return this.request.get(url, { headers });
   }
 

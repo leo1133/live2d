@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 
 /**
  * API Client đóng gói các thao tác gọi dịch vụ Agency của màn hình AD100
@@ -18,7 +19,7 @@ export class AD100API {
    * Hỗ trợ Method, Payload, QueryParams và Headers linh hoạt phục vụ 419 Viewpoints
    */
   async getAgencyList({
-    method = "POST",
+    method = METHODS.POST,
     payload = {},
     queryParams = {},
     headers = {},
@@ -30,25 +31,21 @@ export class AD100API {
     };
 
     if (payload !== undefined && payload !== null) {
-      if (typeof payload === "string") {
-        options.data = payload;
-      } else {
-        options.data = payload;
-      }
+      options.data = payload;
     }
 
     const httpMethod = method.toUpperCase();
 
     switch (httpMethod) {
-      case "POST":
+      case METHODS.POST:
         return await this.request.post(endpoint, options);
-      case "GET":
+      case METHODS.GET:
         return await this.request.get(endpoint, options);
-      case "PUT":
+      case METHODS.PUT:
         return await this.request.put(endpoint, options);
-      case "PATCH":
+      case METHODS.PATCH:
         return await this.request.patch(endpoint, options);
-      case "DELETE":
+      case METHODS.DELETE:
         return await this.request.delete(endpoint, options);
       default:
         return await this.request.fetch(endpoint, {

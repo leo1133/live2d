@@ -1,19 +1,26 @@
 import { expect } from "@playwright/test";
 import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../utils/constants.js";
+import { COMMON_MESSAGES } from "../common/commonMessages.js";
 import {
   COMMON_API_ERROR_MESSAGES,
   testTokens,
   commonAcceptTestCases,
   createAuthTestCases,
   commonExpectedResponses,
+  commonPaginationSchema,
 } from "../common/commonApiData.js";
+
+const PACKAGE_TYPES = {
+  NORMAL: 1,
+  LIMITED: 2,
+};
 
 export const ERROR_MESSAGES = {
   ...COMMON_API_ERROR_MESSAGES,
   PAGE_MIN: "PagingParamRequest.pageは1以上の値を入力してください。",
   ITEMS_PER_PAGE_MAX: "PagingParamRequest.items_per_pageは100以下の値を入力してください。",
-  PITY_UPDATE_SUCCESS: "正常に更新されました。",
-  ITEM_UPDATE_SUCCESS: "正常に更新されました。",
+  PITY_UPDATE_SUCCESS: COMMON_MESSAGES.CMMSG13,
+  ITEM_UPDATE_SUCCESS: COMMON_MESSAGES.CMMSG13,
   MIN_VALUE_ZERO: "0以上の値を入力してください",
   INVALID_FORMAT: "入力形式が正しくありません",
 };
@@ -30,10 +37,7 @@ export const apiGachaLimitedData = {
     return Number(process.env.LIMITED_GACHA_ITEM_ID) || 133;
   },
   nonExistentItemId: 99999999,
-  packageTypes: {
-    NORMAL: 1,
-    LIMITED: 2,
-  },
+  packageTypes: PACKAGE_TYPES,
   defaultParams: {
     page: 1,
     items_per_page: 10,
@@ -56,7 +60,7 @@ export const apiGachaLimitedData = {
       bodySchema: {
         id: expect.any(Number),
         model_name: expect.any(String),
-        type: 2,
+        type: PACKAGE_TYPES.LIMITED,
         hard_pity: expect.any(Number),
         soft_pity: expect.any(Number),
         gift_hard_pity: expect.any(Number),
@@ -67,12 +71,7 @@ export const apiGachaLimitedData = {
     packageItemsSuccess: {
       status: HTTP_STATUS_CODE.OK,
       contentType: CONTENT_TYPE.JSON,
-      bodySchema: {
-        page: expect.any(Number),
-        items_per_page: expect.any(Number),
-        total_count: expect.any(Number),
-        data: expect.any(Array),
-      },
+      bodySchema: commonPaginationSchema,
     },
 
     itemDetailSuccess: {
@@ -88,12 +87,12 @@ export const apiGachaLimitedData = {
 
     pityUpdateSuccess: {
       status: HTTP_STATUS_CODE.OK,
-      body: { detail: "正常に更新されました。" },
+      body: { detail: ERROR_MESSAGES.PITY_UPDATE_SUCCESS },
     },
 
     itemUpdateSuccess: {
       status: HTTP_STATUS_CODE.OK,
-      body: { detail: "正常に更新されました。" },
+      body: { detail: ERROR_MESSAGES.ITEM_UPDATE_SUCCESS },
     },
 
     subModelSuccess: {

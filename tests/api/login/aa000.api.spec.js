@@ -1,12 +1,12 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import {
-  loginData,
+  apiAa000Data as loginData,
   invalidContentTypePayloads,
   missingFieldCases,
   invalidValueCases,
   headerTestCases,
-} from "../../../src/test-data/login/aa000Data.js";
+} from "../../../src/test-data/login/apiAa000Data.js";
 import {
   generateRandomString,
   generateRandomEmail,
@@ -115,6 +115,32 @@ test.describe("API Login Suite: Server & Security Checks", () => {
     });
   });
 
+function resolveExpectedContentTypeStatus(type, actualStatus, defaultStatus) {
+  if (type === CONTENT_TYPE.XML && actualStatus === HTTP_STATUS_CODE.FORBIDDEN) {
+    return HTTP_STATUS_CODE.FORBIDDEN;
+  }
+  return defaultStatus;
+}
+
+async function verifyInvalidContentTypeResponse(response, type, expectedStatus, contentType) {
+  if (type === CONTENT_TYPE.XML && response.status() === HTTP_STATUS_CODE.FORBIDDEN) {
+    expect(response.status()).toBe(HTTP_STATUS_CODE.FORBIDDEN);
+    return;
+  }
+  expect(response.status()).toBe(expectedStatus);
+  expect(response.headers()["content-type"]).toContain(contentType);
+  const body = await response.json();
+  expect(body).toHaveProperty("detail");
+}
+
+async function verifyMissingFieldDetail(response, field, isOptional) {
+  if (!isOptional) {
+    await expect(response.json()).resolves.toMatchObject({
+      detail: [{ type: "missing", loc: ["body", field] }],
+    });
+  }
+}
+
   invalidContentTypePayloads.forEach(({ type, payload }, index) => {
     test(`Case ${26 + index}: Login fails - Invalid Content-Type: ${type}`, async ({
       authAPI,
@@ -123,17 +149,9 @@ test.describe("API Login Suite: Server & Security Checks", () => {
       const { status, contentType } =
         loginData.expectedResponses.invalidBodyFormat;
 
-      if (type === "application/xml") {
-        expect([status, 403]).toContain(response.status());
-        if (response.status() === HTTP_STATUS_CODE.FORBIDDEN) return;
-      } else {
-        expect(response.status()).toBe(status);
-      }
-
-      expect(response.headers()["content-type"]).toContain(contentType);
-
-      const body = await response.json();
-      expect(body).toHaveProperty("detail");
+      const expectedStatus = resolveExpectedContentTypeStatus(type, response.status(), status);
+      expect(response.status()).toBe(expectedStatus);
+      await verifyInvalidContentTypeResponse(response, type, expectedStatus, contentType);
     });
   });
 
@@ -162,12 +180,7 @@ test.describe("API Login Suite: Server & Security Checks", () => {
         const response = await authAPI.login(payloadWithoutField);
 
         expect(response.status()).toBe(expectedStatus);
-
-        if (!isOptional) {
-          await expect(response.json()).resolves.toMatchObject({
-            detail: [{ type: "missing", loc: ["body", field] }],
-          });
-        }
+        await verifyMissingFieldDetail(response, field, isOptional);
       });
     },
   );

@@ -15,7 +15,7 @@ test.describe("AS100 — Sales Analysis Dashboard (E2E Integration Suite)", () =
     const baseBody = await baseRes.json();
 
     // Điều hướng deep-link như từ AE200
-    const targetUserId = "456";
+    const targetUserId = as100Data.routes.sampleUserId;
     const apiPromise = page.waitForResponse(
       (res) => res.url().includes(as100Data.endpoints.dashboard) && res.url().includes(`user_keyword=${targetUserId}`)
     );

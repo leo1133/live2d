@@ -1,7 +1,7 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AQ201Page, AQ201GachaLimitedPage, GachaLimitedPage } from "../../../src/pages/gacha/AQ201Page.js";
-import { aq201Data, gachaLimitedData } from "../../../src/test-data/gacha/aq201Data.js";
-import { aq100Data, gachaData } from "../../../src/test-data/gacha/aq100Data.js";
+import { GachaLimitedPage } from "../../../src/pages/gacha/AQ201Page.js";
+import { gachaLimitedData } from "../../../src/test-data/gacha/aq201Data.js";
+import { gachaData } from "../../../src/test-data/gacha/aq100Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
 let tcIndex = 1;
@@ -138,70 +138,65 @@ test.describe
       const previewButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.preview,
       });
+      test.skip((await previewButtons.count()) === 0, "No preview button available");
 
-      if ((await previewButtons.count()) > 0) {
-        await previewButtons.first().click();
-        await expect(gachaLimitedPage.closePreviewButton).toBeVisible({
-          timeout: gachaLimitedData.timeouts.modal,
-        });
-        await gachaLimitedPage.closePreviewButton.click();
-        await expect(gachaLimitedPage.closePreviewButton).toBeHidden({
-          timeout: gachaLimitedData.timeouts.modal,
-        });
-      }
+      await previewButtons.first().click();
+      await expect(gachaLimitedPage.closePreviewButton).toBeVisible({
+        timeout: gachaLimitedData.timeouts.modal,
+      });
+      await gachaLimitedPage.closePreviewButton.click();
+      await expect(gachaLimitedPage.closePreviewButton).toBeHidden({
+        timeout: gachaLimitedData.timeouts.modal,
+      });
     });
 
     test(`${padTc()}: Open Edit Item modal and close modal safely`, async () => {
       const editButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.edit,
       });
+      test.skip((await editButtons.count()) === 0, "No edit button available");
 
-      if ((await editButtons.count()) > 0) {
-        await editButtons.first().click();
-        await expect(gachaLimitedPage.colorChangeTab).toBeVisible({
-          timeout: gachaLimitedData.timeouts.modal,
-        });
-        // Nhấn Escape để đóng modal chỉnh sửa
-        await sharedPage.keyboard.press("Escape");
-        await expect(gachaLimitedPage.colorChangeTab).toBeHidden({
-          timeout: gachaLimitedData.timeouts.modal,
-        });
-      }
+      await editButtons.first().click();
+      await expect(gachaLimitedPage.colorChangeTab).toBeVisible({
+        timeout: gachaLimitedData.timeouts.modal,
+      });
+      // Nhấn Escape để đóng modal chỉnh sửa
+      await sharedPage.keyboard.press("Escape");
+      await expect(gachaLimitedPage.colorChangeTab).toBeHidden({
+        timeout: gachaLimitedData.timeouts.modal,
+      });
     });
 
     test(`${padTc()}: Open Delete Item confirmation and cancel via Cancel`, async () => {
       const deleteButtons = gachaLimitedPage.dataTable.getByRole("button", {
         name: gachaLimitedData.table.actionRegex.delete,
       });
+      test.skip((await deleteButtons.count()) === 0, "No delete button available");
 
-      if ((await deleteButtons.count()) > 0) {
-        await deleteButtons.first().click();
-        const cancelBtn = sharedPage.getByRole("button", {
-          name: gachaLimitedData.table.cancelButtonText,
-        });
-        await expect(cancelBtn).toBeVisible({ timeout: gachaLimitedData.timeouts.modal });
-        await cancelBtn.click();
-        await expect(cancelBtn).toBeHidden({ timeout: gachaLimitedData.timeouts.modal });
-      }
+      await deleteButtons.first().click();
+      const cancelBtn = sharedPage.getByRole("button", {
+        name: gachaLimitedData.table.cancelButtonText,
+      });
+      await expect(cancelBtn).toBeVisible({ timeout: gachaLimitedData.timeouts.modal });
+      await cancelBtn.click();
+      await expect(cancelBtn).toBeHidden({ timeout: gachaLimitedData.timeouts.modal });
     });
   });
 
   // ==================== 6. Phân trang (Pagination) ====================
   test.describe("6. Pagination", () => {
     test(`${padTc()}: Display Item total records summary string`, async () => {
-      if (await gachaLimitedPage.paginationSummary.isVisible()) {
-        await expect(gachaLimitedPage.paginationSummary).toBeVisible();
-      }
+      test.skip(!(await gachaLimitedPage.paginationSummary.isVisible()), "Pagination summary not visible");
+      await expect(gachaLimitedPage.paginationSummary).toBeVisible();
     });
 
     test(`${padTc()}: Display pagination navigation buttons`, async () => {
-      if (
-        (await gachaLimitedPage.paginationSummary.isVisible()) &&
-        (await gachaLimitedPage.paginationPrev.count()) > 0
-      ) {
-        await expect(gachaLimitedPage.paginationPrev).toBeVisible();
-        await expect(gachaLimitedPage.paginationNext).toBeVisible();
-      }
+      const isPaginationVisible = await gachaLimitedPage.paginationSummary.isVisible();
+      const hasPrevButton = (await gachaLimitedPage.paginationPrev.count()) > 0;
+      test.skip(!isPaginationVisible || !hasPrevButton, "Pagination navigation buttons not rendered");
+
+      await expect(gachaLimitedPage.paginationPrev).toBeVisible();
+      await expect(gachaLimitedPage.paginationNext).toBeVisible();
     });
   });
 });

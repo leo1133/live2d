@@ -2,10 +2,16 @@
  * Test Data & Selectors cho màn hình AF200 — Gift Manage: Gift Create (ギフト登録)
  * Nguồn Spec: Google Sheet AF200 + AF500 + CMR50
  */
+import { UI_ROUTES } from "../../config/endpoint.js";
+import { COMMON_LABELS } from "../common/commonMessages.js";
+import { generateRandomNumber, generateRandomString } from "../../utils/helpers.js";
+
+const SAMPLE_ICON_PATH = "src/test-data/assets/test_banner.png";
+
 export const af200Data = {
   routes: {
-    giftList: "/gifts",
-    giftCreate: "/gifts/create",
+    giftList: UI_ROUTES.GIFT.LIST,
+    giftCreate: UI_ROUTES.GIFT.CREATE,
   },
   timeouts: {
     pageLoad: 15000,
@@ -14,9 +20,9 @@ export const af200Data = {
     suiteTimeout: 90000,
   },
   selectors: {
-    sidebarMenu: "a[href*='/gifts/create']",
+    sidebarMenu: `a[href*='${UI_ROUTES.GIFT.CREATE}']`,
     breadcrumb: "nav[aria-label='breadcrumb'], .breadcrumb",
-    breadcrumbGiftList: "nav[aria-label='breadcrumb'] a[href*='/gifts'], .breadcrumb a[href*='/gifts']",
+    breadcrumbGiftList: `nav[aria-label='breadcrumb'] a[href*='${UI_ROUTES.GIFT.LIST}'], .breadcrumb a[href*='${UI_ROUTES.GIFT.LIST}']`,
     animationTypeRadio: (val) => `#animation_type-${val}`,
     nameInput: "input[placeholder='ギフト名を入力してください']",
     fileInputs: "input[type='file']",
@@ -33,28 +39,25 @@ export const af200Data = {
     addCategoryBtn: "[data-testid='add-category-popover-btn']",
     popoverCategoryNameInput: "[data-testid='popover-category-name-input']",
     popoverCategorySubmitBtn: "button:has-text('追加する')",
-    cancelBtn: "button:has-text('キャンセル')",
-    submitBtn: "button:has-text('登録')",
+    cancelBtn: `button:has-text('${COMMON_LABELS.cancel}')`,
+    submitBtn: `button:has-text('${COMMON_LABELS.register}')`,
     previewModal: "[role='dialog']",
     alertModal: "[role='dialog'], [role='alertdialog']",
-    previewCloseBtn: "button:has-text('閉じる')",
+    previewCloseBtn: `button:has-text('${COMMON_LABELS.close}')`,
     modalOkBtn: "button:has-text('OK'), button:has-text('はい')",
-    modalCancelBtn: "[role='dialog'] button:has-text('キャンセル'), [role='alertdialog'] button:has-text('キャンセル')",
+    modalCancelBtn: `[role='dialog'] button:has-text('${COMMON_LABELS.cancel}'), [role='alertdialog'] button:has-text('${COMMON_LABELS.cancel}')`,
     fileChangeBtn: "button:has-text('変更')",
-    fileDeleteBtn: "button:has-text('削除')",
+    fileDeleteBtn: `button:has-text('${COMMON_LABELS.delete}')`,
   },
   placeholders: {
     nameInput: "ギフト名を入力してください",
     priceInput: "値段を入力してください",
   },
   labels: {
-    btnSubmit: "登録",
-    btnCancel: "キャンセル",
+    btnSubmit: COMMON_LABELS.register,
+    btnCancel: COMMON_LABELS.cancel,
     btnAddCategory: "追加する",
-    btnClosePreview: "閉じる",
-    msgEmptyName: "ギフト名は空欄にできません。",
-    msgMaxName: "10文字以内で入力してください。",
-    msgSuccess: "CMMSG12",
+    btnClosePreview: COMMON_LABELS.close,
   },
   animationTypes: {
     normal: "1",
@@ -66,13 +69,13 @@ export const af200Data = {
     private: "false",
   },
   assets: {
-    sampleIconPath: "src/test-data/assets/test_banner.png",
+    sampleIconPath: SAMPLE_ICON_PATH,
   },
   nameValidationCases: [
     { tcId: "[AF200-15]", title: "Nhập chữ Nhật hợp lệ (スター)", value: "スター", valid: true },
     { tcId: "[AF200-16]", title: "Nhập chữ Latin hợp lệ (StarGift10)", value: "StarGift10", valid: true },
-    { tcId: "[AF200-17]", title: "Biên đúng Max = 10 ký tự", value: "1234567890", valid: true },
-    { tcId: "[AF200-18]", title: "Vượt Max = 11 ký tự (CMMSG49)", value: "12345678901", valid: false },
+    { tcId: "[AF200-17]", title: "Biên đúng Max = 10 ký tự", value: generateRandomString(10, true), valid: true },
+    { tcId: "[AF200-18]", title: "Vượt Max = 11 ký tự (CMMSG49)", value: generateRandomString(11, true), valid: false },
     { tcId: "[AF200-19]", title: "Space đầu/cuối (  Star#1  )", value: "  Star#1  ", valid: true },
     { tcId: "[AF200-20]", title: "Toàn khoảng trắng", value: "     ", valid: false },
     { tcId: "[AF200-22]", title: "Paste chuỗi XSS không thực thi script", value: "<script>1</script>", valid: false },
@@ -103,7 +106,7 @@ export const af200Data = {
     },
   },
   popoverCategoryCases: {
-    overMax21: "123456789012345678901",
+    overMax21: generateRandomString(21, true),
   },
   dynamicHelpers: {
     uniqueGiftName: () => `G${Date.now().toString().slice(-6)}`,
@@ -112,8 +115,8 @@ export const af200Data = {
   buildGiftFormData: (overrides = {}) => ({
     name: `G${Date.now().toString().slice(-6)}`,
     sortOrder: "1",
-    price: "250",
-    iconPath: "src/test-data/assets/test_banner.png",
+    price: String(generateRandomNumber(100, 9999)),
+    iconPath: SAMPLE_ICON_PATH,
     ...overrides,
   }),
 };

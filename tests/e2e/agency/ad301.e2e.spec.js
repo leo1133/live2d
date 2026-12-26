@@ -10,6 +10,23 @@ import { ad301Data } from "../../../src/test-data/agency/ad301Data.js";
  * Luồng: Chỉnh sửa thông tin Agency trên UI -> Bấm Lưu -> Đối soát cập nhật qua API
  */
 
+async function fetchOriginalContactName(agencyApi, agencyId) {
+  const beforeRes = await agencyApi.getAgencyDetail(agencyId);
+  if (beforeRes.status() !== HTTP_STATUS_CODE.OK) return null;
+  const beforeJson = await beforeRes.json().catch(() => ({}));
+  return beforeJson?.contact_name ?? null;
+}
+
+async function restoreOriginalContactName(agencyApi, agencyId, originalContactName) {
+  if (originalContactName === null) return;
+  await agencyApi
+    .updateAgency(agencyId, {
+      method: METHODS.PATCH,
+      payload: { contact_name: originalContactName },
+    })
+    .catch(() => {});
+}
+
 test.describe("AD301_Agency Information - End-to-End (E2E) Flow", () => {
   test("[AD301-E2E-01] Agency info update flow from UI and integrity verification via Backend API", async ({
     page,
@@ -20,38 +37,19 @@ test.describe("AD301_Agency Information - End-to-End (E2E) Flow", () => {
     const agencyId = ad301Data.sampleData.agencyId;
     const agencyApi = new AD301AgencyAPI(authenticatedRequest);
 
-    // Lưu lại giá trị contact_name gốc để khôi phục sau khi test xong (tránh làm biến đổi data thật)
-    let originalContactName = null;
-    const beforeRes = await agencyApi.getAgencyDetail(agencyId);
-    if (beforeRes.status() === HTTP_STATUS_CODE.OK) {
-      const beforeJson = await beforeRes.json().catch(() => ({}));
-      originalContactName = beforeJson?.contact_name ?? null;
-    }
+    const originalContactName = await fetchOriginalContactName(agencyApi, agencyId);
 
     try {
       const detailPage = new AD301AgencyDetailPage(page);
       await detailPage.goto(agencyId);
 
-      // 1. Chỉnh sửa thông tin trên UI
       await detailPage.contactNameInput.fill(updatedContactName);
-
-      // 2. Bấm nút Lưu (保存)
       await detailPage.save();
 
-      // 3. Đối soát qua Backend API xem thông tin đã được ghi nhận
       const detailRes = await agencyApi.getAgencyDetail(agencyId);
-
       expect(detailRes.status()).toBe(HTTP_STATUS_CODE.OK);
     } finally {
-      // Khôi phục lại contact_name gốc của Agency
-      if (originalContactName !== null) {
-        await agencyApi
-          .updateAgency(agencyId, {
-            method: METHODS.PATCH,
-            payload: { contact_name: originalContactName },
-          })
-          .catch(() => {});
-      }
+      await restoreOriginalContactName(agencyApi, agencyId, originalContactName);
     }
   });
 });

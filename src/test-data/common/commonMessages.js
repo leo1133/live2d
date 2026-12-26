@@ -28,4 +28,31 @@ export const COMMON_MESSAGES = {
 
 export const COMMON_LABELS = {
   toggleSidebar: "Toggle Sidebar",
+  dashboard: "ダッシュボード",
+  save: "保存",
+  cancel: "キャンセル",
+  delete: "削除",
+  register: "登録",
+  create: "新規登録",
+  add: "追加",
+  search: "検索",
+  clear: "クリア",
+  close: "閉じる",
+};
+
+export const COMMON_PAGINATION_LABELS = {
+  firstPage: "最初のページへ",
+  prevPage: "前のページへ",
+  nextPage: "次のページへ",
+  lastPage: "最後のページへ",
+};
+
+export const COMMON_PAGINATION = {
+  defaultItemsPerPage: 10,
+  ...COMMON_PAGINATION_LABELS,
+  summaryText: "件を表示",
+  firstPagePrefix: "中 1〜",
+  summaryLocatorRegex: /全 .* 件中 .* 件を表示/,
+  summaryRegex: /全\s*([\d,]+)\s*件中\s*([\d,]+)〜([\d,]+)\s*件を表示/,
+  pageButtonRegex: (pageNumber) => new RegExp(`${pageNumber}ページへ移動|^${pageNumber}$`),
 };

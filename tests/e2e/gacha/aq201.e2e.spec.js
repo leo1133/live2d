@@ -1,10 +1,28 @@
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
-import { AQ201Page, AQ201GachaLimitedPage, GachaLimitedPage } from "../../../src/pages/gacha/AQ201Page.js";
-import { AQ201API, AQ201GachaLimitedAPI, GachaLimitedAPI } from "../../../src/api/gacha/AQ201API.js";
-import { aq201Data, gachaLimitedData } from "../../../src/test-data/gacha/aq201Data.js";
-import { apiAq201Data, apiGachaLimitedData } from "../../../src/test-data/gacha/apiAq201Data.js";
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { GachaLimitedPage } from "../../../src/pages/gacha/AQ201Page.js";
+import { GachaLimitedAPI } from "../../../src/api/gacha/AQ201API.js";
+import { gachaLimitedData } from "../../../src/test-data/gacha/aq201Data.js";
+import { apiGachaLimitedData } from "../../../src/test-data/gacha/apiAq201Data.js";
+import { HTTP_STATUS_CODE, METHODS } from "../../../src/utils/constants.js";
 import { ENDPOINTS, getUiSessionFile, getApiBaseUrl } from "../../../src/config/endpoint.js";
+
+function getExpectedPity(val) {
+  return val !== null && val !== undefined && val !== "" ? String(val) : /^(100|0|)$/;
+}
+
+async function verifyPaginationSummaryIfVisible(gachaLimitedPage, totalCount) {
+  if (!(await gachaLimitedPage.paginationSummary.isVisible().catch(() => false))) return;
+  const summaryText = await gachaLimitedPage.paginationSummary.innerText().catch(() => "");
+  if (summaryText && gachaLimitedData.pagination.summaryRegex.test(summaryText)) {
+    expect(summaryText).toContain(String(totalCount));
+  }
+}
+
+async function ensureBannerUploadedIfMissing(gachaLimitedPage, originalDetail) {
+  if (!originalDetail.image) {
+    await gachaLimitedPage.bannerFileInput.setInputFiles(gachaLimitedData.assets.testBannerPath);
+  }
+}
 
 test.describe.serial("E2E Limited Gacha Management", () => {
   let sharedPage;
@@ -107,9 +125,6 @@ test.describe.serial("E2E Limited Gacha Management", () => {
     await expect(gachaLimitedPage.pageHeading).toContainText(apiData.model_name);
 
     // 2. Giá trị trong các ô Pity khớp chuẩn với API
-    const getExpectedPity = (val) =>
-      val !== null && val !== undefined && val !== "" ? String(val) : /^(100|0|)$/;
-
     await expect(gachaLimitedPage.hardPityInput).toHaveValue(getExpectedPity(apiData.hard_pity));
     await expect(gachaLimitedPage.softPityInput).toHaveValue(getExpectedPity(apiData.soft_pity));
     await expect(gachaLimitedPage.giftHardPityInput).toHaveValue(getExpectedPity(apiData.gift_hard_pity));
@@ -122,12 +137,7 @@ test.describe.serial("E2E Limited Gacha Management", () => {
     const itemsData = await fetchPackageItemsApi();
 
     // 1. Kiểm tra chuỗi tổng kết phân trang
-    if (await gachaLimitedPage.paginationSummary.isVisible().catch(() => false)) {
-      const summaryText = await gachaLimitedPage.paginationSummary.innerText().catch(() => "");
-      if (summaryText && gachaLimitedData.pagination.summaryRegex.test(summaryText)) {
-        expect(summaryText).toContain(String(itemsData.total_count));
-      }
-    }
+    await verifyPaginationSummaryIfVisible(gachaLimitedPage, itemsData.total_count);
 
     // 2. Số lượng dòng hiển thị trên Table khớp với mảng data của API
     const rowsCount = await gachaLimitedPage.tableRows.count();
@@ -162,17 +172,14 @@ test.describe.serial("E2E Limited Gacha Management", () => {
     await gachaLimitedPage.fillPitySettings(testPity);
 
     // Đảm bảo có banner nếu form yêu cầu
-    if (!originalDetail.image) {
-      const bannerPath = gachaLimitedData.assets.testBannerPath;
-      await gachaLimitedPage.bannerFileInput.setInputFiles(bannerPath);
-    }
+    await ensureBannerUploadedIfMissing(gachaLimitedPage, originalDetail);
 
     // Chờ request PATCH pity khi click Lưu (保存)
     const [patchResponse] = await Promise.all([
       sharedPage.waitForResponse(
         (resp) =>
           resp.url().includes(ENDPOINTS.GACHA_LIMITED.UPDATE_PITY(packageId)) &&
-          resp.request().method() === "PATCH",
+          resp.request().method() === METHODS.PATCH,
         { timeout: gachaLimitedData.timeouts.actionResponse },
       ),
       gachaLimitedPage.saveButton.click(),
@@ -215,12 +222,11 @@ test.describe.serial("E2E Limited Gacha Management", () => {
       name: gachaLimitedData.table.actionRegex.preview,
     });
 
-    if ((await previewButtons.count()) > 0) {
-      await previewButtons.first().click();
-      await expect(gachaLimitedPage.closePreviewButton).toBeVisible({ timeout: gachaLimitedData.timeouts.modal });
-      await gachaLimitedPage.closePreviewButton.click();
-      await expect(gachaLimitedPage.closePreviewButton).toBeHidden({ timeout: gachaLimitedData.timeouts.modal });
-    }
+    test.skip((await previewButtons.count()) === 0, "Không có nút preview ảnh để kiểm tra");
+    await previewButtons.first().click();
+    await expect(gachaLimitedPage.closePreviewButton).toBeVisible({ timeout: gachaLimitedData.timeouts.modal });
+    await gachaLimitedPage.closePreviewButton.click();
+    await expect(gachaLimitedPage.closePreviewButton).toBeHidden({ timeout: gachaLimitedData.timeouts.modal });
   });
 });
 

@@ -4,14 +4,15 @@
  * Nguyên tắc Zero-Hardcode: Tuyệt đối không gán chuỗi literal trực tiếp trong test specs hay POM.
  */
 
-import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { COMMON_MESSAGES, COMMON_LABELS, COMMON_PAGINATION_LABELS } from "../common/commonMessages.js";
 import { AGENCY_COMMON } from "../common/agencyCommonData.js";
+import { UI_ROUTES } from "../../config/endpoint.js";
 
 export const ad100Data = {
   // Đường dẫn Route UI & Query Builders động
   routes: {
-    agencyList: "/agencies",
-    agencyCreate: "/agencies/create",
+    agencyList: UI_ROUTES.AGENCY.LIST,
+    agencyCreate: UI_ROUTES.AGENCY.CREATE,
     agencyCreateRegex: /.*create/,
     agencyStreamerTabRegex: /.*tab=list-streamer|.*livers|.*302/,
     agencyDetailRegex: /\/agencies\/detail\/\d+/,
@@ -25,7 +26,7 @@ export const ad100Data = {
         }
       }
       const qs = query.toString();
-      return qs ? `/agencies?${qs}` : "/agencies";
+      return qs ? `${UI_ROUTES.AGENCY.LIST}?${qs}` : UI_ROUTES.AGENCY.LIST;
     },
   },
 
@@ -42,10 +43,10 @@ export const ad100Data = {
     loadingSpinner: '.loading-spinner, [data-testid="loading-indicator"]',
     skeleton: '[data-slot="skeleton"]',
     paginationContainer: 'nav[data-slot="pagination"], nav[aria-label="pagination" i], .pagination',
-    prevPageButton: 'button[aria-label="前のページへ"], button[aria-label="Previous Page"]',
-    nextPageButton: 'button[aria-label="次のページへ"], button[aria-label="Next Page"]',
-    firstPageButton: 'button[aria-label="最初のページへ"], button[aria-label="First Page"]',
-    lastPageButton: 'button[aria-label="最後のページへ"], button[aria-label="Last Page"]',
+    prevPageButton: `button[aria-label="${COMMON_PAGINATION_LABELS.prevPage}"], button[aria-label="Previous Page"]`,
+    nextPageButton: `button[aria-label="${COMMON_PAGINATION_LABELS.nextPage}"], button[aria-label="Next Page"]`,
+    firstPageButton: `button[aria-label="${COMMON_PAGINATION_LABELS.firstPage}"], button[aria-label="First Page"]`,
+    lastPageButton: `button[aria-label="${COMMON_PAGINATION_LABELS.lastPage}"], button[aria-label="Last Page"]`,
     deleteButtons: 'button[aria-label="Delete"], .btn-delete, [data-testid="delete-btn"]',
     btnEdit: 'button[aria-label="編集"], button:has(.lucide-pencil)',
 
@@ -78,9 +79,9 @@ export const ad100Data = {
     sidebarMenu: "事務所管理",
     sidebarSubmenu: "事務所一覧",
     statusDropdown: "ステータス",
-    btnSearch: "検索",
-    btnClear: "クリア",
-    btnCreate: "新規登録",
+    btnSearch: COMMON_LABELS.search,
+    btnClear: COMMON_LABELS.clear,
+    btnCreate: COMMON_LABELS.create,
     emptyState: COMMON_MESSAGES.CMMSG47,
   },
 

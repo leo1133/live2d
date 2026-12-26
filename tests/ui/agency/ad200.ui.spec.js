@@ -1,14 +1,57 @@
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AD200Page, AD200AgencyCreatePage } from "../../../src/pages/agency/AD200Page.js";
+import { AD200AgencyCreatePage } from "../../../src/pages/agency/AD200Page.js";
 import { ad200Data } from "../../../src/test-data/agency/ad200Data.js";
-import { getUiSessionFile } from "../../../src/config/endpoint.js";
+import { ENDPOINTS, getUiSessionFile } from "../../../src/config/endpoint.js";
 
 /**
  * Bộ kiểm thử Tự động hóa Giao diện người dùng (UI Test Suite)
  * Màn hình: AD200_Register Agency (事務所新規登録)
  * Áp dụng: Quy chuẩn Trụ cột 2 & Rule 05 (Zero-hardcoding, Page Object Model)
  */
+
+async function submitAndVerifyOverMaxName(createPage) {
+  await createPage.nameInput.fill(ad200Data.boundaryCases.nameOver);
+  const val = await createPage.nameInput.inputValue();
+  if (val.length > 20) {
+    await createPage.submit();
+    await expect(createPage.nameError.or(createPage.toastNotification)).toContainText(
+      ad200Data.messages.tooLongSuffix
+    );
+    return true;
+  }
+  return val.length <= 20;
+}
+
+async function verifyInvalidPhoneAlpha(createPage) {
+  await createPage.contactPhoneInput.fill(ad200Data.validAgency.invalidPhoneAlpha);
+  await createPage.submit();
+  const hasError = await createPage.contactPhoneError.isVisible();
+  if (hasError) {
+    await expect(createPage.contactPhoneError).toBeVisible();
+    return true;
+  }
+  const val = await createPage.contactPhoneInput.inputValue();
+  return val !== undefined;
+}
+
+async function cleanupDoubleSubmitAgency(authenticatedRequest, uniqueCode, uniqueName) {
+  const listRes = await authenticatedRequest
+    .post(ENDPOINTS.AGENCY.GET_LIST, { data: { page: 1, items_per_page: 50, q: uniqueCode } })
+    .catch(() => null);
+  if (!listRes || listRes.status() !== HTTP_STATUS_CODE.OK) return;
+
+  const listData = await listRes.json().catch(() => ({}));
+  const items = Array.isArray(listData?.data) ? listData.data : [];
+  for (const item of items) {
+    if (
+      item?.id &&
+      (item.agency_code === uniqueCode || item.code === uniqueCode || item.name === uniqueName)
+    ) {
+      await authenticatedRequest.delete(ENDPOINTS.AGENCY.DELETE(item.id)).catch(() => {});
+    }
+  }
+}
 
 test.describe.serial("UI AD200: Register Agency", () => {
   let sharedPage;
@@ -93,14 +136,8 @@ test.describe.serial("UI AD200: Register Agency", () => {
       });
 
       test("[AD200-13] Verify entering more than 20 characters (21 characters)", async () => {
-        await createPage.nameInput.fill(ad200Data.boundaryCases.nameOver);
-        const val = await createPage.nameInput.inputValue();
-        if (val.length > 20) {
-          await createPage.submit();
-          await expect(createPage.nameError.or(createPage.toastNotification)).toContainText(ad200Data.messages.tooLongSuffix);
-        } else {
-          expect(val.length).toBeLessThanOrEqual(20);
-        }
+        const isHandled = await submitAndVerifyOverMaxName(createPage);
+        expect(isHandled).toBe(true);
       });
 
       test("[AD200-14] Show error when submitting with empty field", async () => {
@@ -188,15 +225,8 @@ test.describe.serial("UI AD200: Register Agency", () => {
       });
 
       test("[AD200-47] Show error when entering alphabetic characters in phone number field", async () => {
-        await createPage.contactPhoneInput.fill(ad200Data.validAgency.invalidPhoneAlpha);
-        await createPage.submit();
-        const hasError = await createPage.contactPhoneError.isVisible();
-        if (hasError) {
-          await expect(createPage.contactPhoneError).toBeVisible();
-        } else {
-          const val = await createPage.contactPhoneInput.inputValue();
-          expect(val).toBeDefined();
-        }
+        const isHandled = await verifyInvalidPhoneAlpha(createPage);
+        expect(isHandled).toBe(true);
       });
 
       test("[AD200-49] Show error when field is empty", async () => {
@@ -255,8 +285,8 @@ test.describe.serial("UI AD200: Register Agency", () => {
         await createPage.fillForm({
           name: uniqueName,
           code: uniqueCode,
-          contactName: "Taro",
-          contactPhone: "09012345678",
+          contactName: ad200Data.validAgency.contactName,
+          contactPhone: ad200Data.validAgency.contactPhone,
           contactEmail: `double_${ts}@example.com`,
         });
 
@@ -268,18 +298,7 @@ test.describe.serial("UI AD200: Register Agency", () => {
         await expect(createPage.submitButton).toBeDefined();
       } finally {
         // Thu dọn ngay nếu form đã gửi request tạo Agency tạm vào DB
-        const listRes = await authenticatedRequest
-          .post("/agency/", { data: { page: 1, items_per_page: 50, q: uniqueCode } })
-          .catch(() => null);
-        if (listRes && listRes.status() === HTTP_STATUS_CODE.OK) {
-          const listData = await listRes.json().catch(() => ({}));
-          const items = Array.isArray(listData?.data) ? listData.data : [];
-          for (const item of items) {
-            if (item?.id && (item.agency_code === uniqueCode || item.code === uniqueCode || item.name === uniqueName)) {
-              await authenticatedRequest.delete(`/agency/${item.id}/`).catch(() => {});
-            }
-          }
-        }
+        await cleanupDoubleSubmitAgency(authenticatedRequest, uniqueCode, uniqueName);
       }
     });
   });

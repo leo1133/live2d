@@ -1,6 +1,6 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AE100Page, AE100UserListPage, UserPage } from "../../../src/pages/user/AE100Page.js";
-import { ae100Data, userData } from "../../../src/test-data/user/ae100Data.js";
+import { UserPage } from "../../../src/pages/user/AE100Page.js";
+import { userData } from "../../../src/test-data/user/ae100Data.js";
 import { ENDPOINTS, getUiSessionFile } from "../../../src/config/endpoint.js";
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
 
@@ -52,9 +52,8 @@ test.describe("E2E User List Suite: UI + API Integration", () => {
 
     expect(uiTotalCount).toBe(apiTotalCount);
 
-    if (apiTotalCount > 0) {
-      const rowsCount = await userPage.tableRows.count();
-      expect(rowsCount).toBe(body.data.length);
-    }
+    test.skip(apiTotalCount === 0, "Không có user nào để đối chiếu số dòng bảng");
+    const rowsCount = await userPage.tableRows.count();
+    expect(rowsCount).toBe(body.data.length);
   });
 });

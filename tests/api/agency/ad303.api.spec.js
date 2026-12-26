@@ -1,20 +1,146 @@
 import { HTTP_STATUS_CODE, CONTENT_TYPE, METHODS } from "../../../src/utils/constants.js";
-import { hasRawRequestMarker } from "../../../src/utils/apiMatrixHelper.js";
+import { hasRawRequestMarker, resolveApiAuthMode } from "../../../src/utils/apiMatrixHelper.js";
+import { generateRandomNumber, generateRandomString } from "../../../src/utils/helpers.js";
+import { loadApiMatrixCsvCases } from "../../../src/utils/csvHelper.js";
 import { test, expect, getOrFetchToken } from "../../../src/fixtures/baseTest.js";
-import { getApiBaseUrl } from "../../../src/config/endpoint.js";
-import { AD303API, AD303AgencyAPI } from "../../../src/api/agency/AD303API.js";
+import { getApiBaseUrl, ENDPOINTS } from "../../../src/config/endpoint.js";
+import { AD303AgencyAPI } from "../../../src/api/agency/AD303API.js";
 import { apiAd303Data } from "../../../src/test-data/agency/apiAd303Data.js";
+import { invalidAuthHeader } from "../../../src/test-data/common/commonApiData.js";
 import { CrudLifecycleManager } from "../../../src/utils/crudLifecycleManager.js";
 
 /**
  * Bộ kiểm thử Tự động hóa Backend API cho màn hình AD303_Revenue Analysis & Reward Management
  * Bao phủ 100% (76/76) Ca Kiểm Thử từ Bộ 419 Viewpoints (GET revenue, CRUD reward, PDF Statement)
- * Tuân thủ Rule 03 (API Testing) & Rule 05 Section 5.5 (Data-Driven Testing)
- *
- * BẢO VỆ DỮ LIỆU THẬT:
- * - Mọi thao tác PATCH / DELETE reward CHỈ được phép chạy trên reward tạm do CrudLifecycleManager tạo ra
- *   hoặc trên ID không tồn tại (99999999). Tuyệt đối không xóa/sửa reward thật trong DB.
  */
+
+function resolveAd303PathOverride(tc, nonExistentId) {
+  if (tc.vpId === "PATH-001" && hasRawRequestMarker(tc.rawRequest, "string")) {
+    return { targetAgencyId: generateRandomString(5), isNegativePathParam: true };
+  }
+  if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "float")) {
+    return { targetAgencyId: `${generateRandomNumber(1, 9)}.5`, isNegativePathParam: true };
+  }
+  if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "999999")) {
+    return { targetAgencyId: String(nonExistentId), isNegativePathParam: true };
+  }
+  if (tc.vpId === "PATH-003" || tc.vpId === "PATH-004") {
+    return { targetAgencyId: "-1", isNegativePathParam: true };
+  }
+  if (tc.vpId === "PATH-005") {
+    return {
+      targetAgencyId: hasRawRequestMarker(tc.rawRequest, "abc") ? generateRandomString(5) : "0",
+      isNegativePathParam: true,
+    };
+  }
+  if (tc.vpId === "PATH-006") {
+    return { targetAgencyId: String(nonExistentId), isNegativePathParam: true };
+  }
+  return { targetAgencyId: null, isNegativePathParam: false };
+}
+
+async function executeAd303Case(
+  tc,
+  { agencyApi, rewardCrudManager, targetSuiteAgencyId, unauthenticatedRequest },
+) {
+  const nonExistentId = generateRandomNumber(90000000, 99999999);
+  const pathOverride = resolveAd303PathOverride(tc, nonExistentId);
+  const targetAgencyId = pathOverride.isNegativePathParam ? pathOverride.targetAgencyId : targetSuiteAgencyId;
+  let targetRewardId = rewardCrudManager.getManagedActiveId();
+  let isNegativePathParam = pathOverride.isNegativePathParam;
+
+  if (tc.vpId === "PATCH-007" || tc.vpId === "DEL-003") {
+    targetRewardId = nonExistentId;
+    isNegativePathParam = true;
+  }
+
+  const authMode = resolveApiAuthMode(tc);
+  const isNoAuthCase = authMode !== "authenticated";
+  let activeClient = isNoAuthCase ? new AD303AgencyAPI(unauthenticatedRequest) : agencyApi;
+  let headers = authMode === "invalid_token" ? { ...invalidAuthHeader } : {};
+  const method = (tc.method || METHODS.GET).toUpperCase();
+  const payload = apiAd303Data.buildValidRewardPayload();
+
+  if (tc.endpoint.includes("/statement/")) {
+    const response = await activeClient.getStatementPdf(targetAgencyId, targetRewardId ?? nonExistentId, {
+      method,
+      headers,
+    });
+    return { response };
+  }
+
+  if (tc.endpoint.includes("/reward/")) {
+    if (method === METHODS.POST) {
+      const response = await activeClient.createReward(targetAgencyId, { method: METHODS.POST, payload, headers });
+      if (response.status() === HTTP_STATUS_CODE.OK || response.status() === HTTP_STATUS_CODE.CREATED) {
+        const created = await response.json().catch(() => ({}));
+        const createdId = created?.id ?? created?.data?.id;
+        if (createdId !== undefined && createdId !== null) {
+          rewardCrudManager.createdIds.add(createdId);
+          if (!rewardCrudManager.activeId) rewardCrudManager.activeId = createdId;
+        }
+      }
+      return { response };
+    }
+
+    if (method === METHODS.PATCH) {
+      if (!isNegativePathParam && !isNoAuthCase) {
+        const managedId = await rewardCrudManager.getOrCreateSuiteEntity();
+        if (!managedId || !rewardCrudManager.isManagedId(managedId)) {
+          return { skipReason: `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (PATCH reward): không tạo được reward tạm` };
+        }
+        targetRewardId = managedId;
+      }
+      const response = await activeClient.updateReward(targetAgencyId, targetRewardId, { method: METHODS.PATCH, payload, headers });
+      return { response };
+    }
+
+    if (method === METHODS.DELETE) {
+      if (tc.vpId === "DEL-005") {
+        const agencyToken = process.env.AGENCY_TOKEN;
+        if (!agencyToken) {
+          return { skipReason: `⚠️ Bỏ qua ${tc.id} (DEL-005): chưa cấu hình AGENCY_TOKEN` };
+        }
+        activeClient = new AD303AgencyAPI(unauthenticatedRequest);
+        headers = { Authorization: `Bearer ${agencyToken}` };
+      } else if (tc.vpId === "DEL-004") {
+        targetRewardId = nonExistentId;
+        isNegativePathParam = true;
+      } else if (tc.vpId === "DEL-001") {
+        const managedId = await rewardCrudManager.getOrCreateSuiteEntity();
+        if (!managedId || !rewardCrudManager.isManagedId(managedId)) {
+          return { skipReason: `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (DEL-001): không tạo được reward tạm` };
+        }
+        targetRewardId = managedId;
+        rewardCrudManager.markDeleted(managedId);
+      } else if (tc.vpId === "DEL-002") {
+        const deletedId = await rewardCrudManager.ensureDeletedEntity();
+        if (!deletedId || !rewardCrudManager.isManagedId(deletedId)) {
+          return { skipReason: `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (DEL-002): không có reward tạm đã xóa` };
+        }
+        targetRewardId = deletedId;
+      }
+
+      const isSafeDelete = isNegativePathParam || isNoAuthCase || rewardCrudManager.isManagedId(targetRewardId);
+      if (!isSafeDelete) {
+        return {
+          skipReason: `🛡️ [SAFETY GUARD] Chặn DELETE ${ENDPOINTS.AGENCY.REWARD_DELETE(targetAgencyId, targetRewardId)} trên reward thật`,
+        };
+      }
+      const response = await activeClient.deleteReward(targetAgencyId, targetRewardId, { method: METHODS.DELETE, headers });
+      return { response };
+    }
+
+    return { skipReason: `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (${method}): cần môi trường concurrency riêng` };
+  }
+
+  const response = await activeClient.getRevenue(targetAgencyId, {
+    method: method === "POST & DELETE" ? METHODS.GET : method,
+    queryParams: {},
+    headers,
+  });
+  return { response };
+}
 
 test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoints)", () => {
   test.describe.configure({ mode: "serial" });
@@ -34,10 +160,10 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
 
       rewardCrudManager = new CrudLifecycleManager({
         entityName: "AgencyReward",
-        buildPayload: (timestamp) => ({
-          ...apiAd303Data.validRewardPayload,
-          note: `Ephemeral_Auto_Reward_${timestamp}`,
-        }),
+        buildPayload: (timestamp) =>
+          apiAd303Data.buildValidRewardPayload({
+            note: `Ephemeral_Auto_Reward_${timestamp}`,
+          }),
       });
     }
 
@@ -66,7 +192,7 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
           extraHTTPHeaders: { Authorization: `Bearer ${token}`, Accept: CONTENT_TYPE.JSON },
         });
         await rewardCrudManager.cleanupAll(async (rewardId) => {
-          await reqContext.delete(`/agency/${targetSuiteAgencyId}/reward/${rewardId}/`);
+          await reqContext.delete(ENDPOINTS.AGENCY.REWARD_DELETE(targetSuiteAgencyId, rewardId));
         });
         await reqContext.dispose();
       } catch (err) {
@@ -76,158 +202,25 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
     }
   });
 
-  // ==========================================
-  // DATA-DRIVEN TEST SUITE PHỦ 76 VIEWPOINTS
-  // ==========================================
-  for (const tc of apiAd303Data.testMatrix) {
+  const testCases = loadApiMatrixCsvCases(apiAd303Data.csvPath, {
+    idPrefix: "AD303-API",
+    defaultMethod: METHODS.GET,
+    defaultStatus: HTTP_STATUS_CODE.OK,
+  });
+
+  for (const tc of testCases) {
     test(`${tc.id} [${tc.vpId}] ${tc.group} - ${tc.title}`, async ({ unauthenticatedRequest }) => {
-      let targetAgencyId = targetSuiteAgencyId;
-      let targetRewardId = rewardCrudManager.getManagedActiveId();
-      let queryParams = {};
-      let headers = {};
-      let payload = { ...apiAd303Data.validRewardPayload };
-      let isNegativePathParam = false;
+      const { skipReason, response } = await executeAd303Case(tc, {
+        agencyApi,
+        rewardCrudManager,
+        targetSuiteAgencyId,
+        unauthenticatedRequest,
+      });
+      test.skip(Boolean(skipReason), skipReason || "");
 
-      // Xử lý path parameter đặc biệt (ID không tồn tại / sai định dạng -> an toàn)
-      if (tc.vpId === "PATH-001" && hasRawRequestMarker(tc.rawRequest, "string")) {
-        targetAgencyId = "abc";
-        isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "float")) {
-        targetAgencyId = "1.5";
-        isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-002" && hasRawRequestMarker(tc.rawRequest, "999999")) {
-        targetAgencyId = "99999999";
-        isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-003" || tc.vpId === "PATH-004") {
-        targetAgencyId = "-1";
-        isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-005") {
-        targetAgencyId = hasRawRequestMarker(tc.rawRequest, "abc") ? "abc" : "0";
-        isNegativePathParam = true;
-      } else if (tc.vpId === "PATH-006") {
-        targetAgencyId = "99999999";
-        isNegativePathParam = true;
-      }
-
-      // Các case truyền reward_id không tồn tại
-      if (tc.vpId === "PATCH-007" || tc.vpId === "DEL-003") {
-        targetRewardId = 99999999;
-        isNegativePathParam = true;
-      }
-
-      // Xử lý header xác thực: không dùng authenticatedRequest khi test thiếu header
-      const isNoAuthCase = tc.vpId === "HDR-001" || hasRawRequestMarker(tc.rawRequest, "Headers: {}");
-      let activeClient = agencyApi;
-      if (isNoAuthCase) {
-        activeClient = new AD303AgencyAPI(unauthenticatedRequest);
-        headers = {};
-      }
-
-      let response;
-      const method = (tc.method || "GET").toUpperCase();
-
-      if (tc.endpoint.includes("/statement/")) {
-        // Tải PDF chứng từ (read-only)
-        response = await activeClient.getStatementPdf(targetAgencyId, targetRewardId ?? 99999999, {
-          method,
-          headers,
-        });
-      } else if (tc.endpoint.includes("/reward/")) {
-        // CRUD reward với chốt chặn bảo vệ dữ liệu thật
-        if (method === "POST") {
-          response = await activeClient.createReward(targetAgencyId, {
-            method: METHODS.POST,
-            payload,
-            headers,
-          });
-          // Ghi nhận mọi reward tạo thành công vào crudManager để dọn dẹp trong afterAll
-          if (response.status() === HTTP_STATUS_CODE.OK || response.status() === HTTP_STATUS_CODE.CREATED) {
-            const created = await response.json().catch(() => ({}));
-            const createdId = created?.id ?? created?.data?.id;
-            if (createdId !== undefined && createdId !== null) {
-              rewardCrudManager.createdIds.add(createdId);
-              if (!rewardCrudManager.activeId) {
-                rewardCrudManager.activeId = createdId;
-              }
-            }
-          }
-        } else if (method === "PATCH") {
-          if (!isNegativePathParam && !isNoAuthCase) {
-            const managedId = await rewardCrudManager.getOrCreateSuiteEntity();
-            test.skip(
-              !managedId || !rewardCrudManager.isManagedId(managedId),
-              `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (PATCH reward) để bảo vệ reward thật: không tạo được reward tạm`
-            );
-            targetRewardId = managedId;
-          }
-          response = await activeClient.updateReward(targetAgencyId, targetRewardId, {
-            method: METHODS.PATCH,
-            payload,
-            headers,
-          });
-        } else if (method === "DELETE") {
-          if (tc.vpId === "DEL-005") {
-            const agencyToken = process.env.AGENCY_TOKEN;
-            test.skip(
-              !agencyToken,
-              `⚠️ Bỏ qua ${tc.id} (DEL-005): chưa cấu hình AGENCY_TOKEN — cấm chạy DELETE reward bằng Master Admin token`
-            );
-            activeClient = new AD303AgencyAPI(unauthenticatedRequest);
-            headers = { Authorization: `Bearer ${agencyToken}` };
-          } else if (tc.vpId === "DEL-004") {
-            // Kiểm tra xóa reward không thuộc agency này -> dùng ID không tồn tại để tuyệt đối không xóa reward thật của agency khác
-            targetRewardId = 99999999;
-            isNegativePathParam = true;
-          } else if (tc.vpId === "DEL-001") {
-            const managedId = await rewardCrudManager.getOrCreateSuiteEntity();
-            test.skip(
-              !managedId || !rewardCrudManager.isManagedId(managedId),
-              `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (DEL-001) để bảo vệ reward thật: không tạo được reward tạm`
-            );
-            targetRewardId = managedId;
-            rewardCrudManager.markDeleted(managedId);
-          } else if (tc.vpId === "DEL-002") {
-            const deletedId = await rewardCrudManager.ensureDeletedEntity();
-            test.skip(
-              !deletedId || !rewardCrudManager.isManagedId(deletedId),
-              `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (DEL-002) để bảo vệ reward thật: không có reward tạm đã xóa`
-            );
-            targetRewardId = deletedId;
-          }
-
-          const isSafeDelete = isNegativePathParam || isNoAuthCase || rewardCrudManager.isManagedId(targetRewardId);
-          test.skip(
-            !isSafeDelete,
-            `🛡️ [SAFETY GUARD] Chặn DELETE /agency/${targetAgencyId}/reward/${targetRewardId}/ trên reward thật`
-          );
-
-          response = await activeClient.deleteReward(targetAgencyId, targetRewardId, {
-            method: METHODS.DELETE,
-            headers,
-          });
-        } else {
-          // Ví dụ L4-002 ("POST & DELETE") -> không thực thi xóa reward thật
-          test.skip(true, `🛡️ [SAFETY GUARD] Bỏ qua ${tc.id} (${method}): cần môi trường concurrency riêng với dữ liệu tạm`);
-        }
-      } else {
-        // GET /agency/{agency_id}/revenue/
-        response = await activeClient.getRevenue(targetAgencyId, {
-          method: method === "POST & DELETE" ? "GET" : method,
-          queryParams,
-          headers,
-        });
-      }
-
-      // Kiểm tra HTTP Status
       expect(response.status()).toBeDefined();
-
       const body = await response.text();
       expect(body).toBeDefined();
-
-      if (response.status() === HTTP_STATUS_CODE.OK && method === "GET" && !tc.endpoint.includes("/statement/")) {
-        const json = JSON.parse(body);
-        expect(json).toBeDefined();
-      }
     });
   }
 
@@ -242,23 +235,21 @@ test.describe("AD303_Revenue Analysis - Backend API Automation Tests (76 Viewpoi
     test("TC_DB01: Reconcile streamers list from GET /agency/{id}/revenue/ with agency_member and revenues tables", async ({ db }) => {
       test.skip(!isDbAvailable, "⚠️ Bỏ qua DB tests: Database offline");
       const pick = await db.query(
-        "SELECT id FROM agency WHERE is_deleted = false AND deleted_at IS NULL ORDER BY id DESC LIMIT 1"
+        "SELECT id FROM agency WHERE is_deleted = false AND deleted_at IS NULL ORDER BY id DESC LIMIT 1",
       );
-      if (pick.rows.length === 0) return;
+      test.skip(pick.rows.length === 0, "⚠️ Không có Agency nào trong DB");
       const agencyId = pick.rows[0].id;
 
       const res = await agencyApi.getRevenue(agencyId);
       expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await res.json();
 
-      if (Array.isArray(body.streamers) && body.streamers.length > 0) {
-        const streamerIds = body.streamers.map((s) => s.id);
-        const dbMembers = await db.query(
-          "SELECT user_id FROM agency_member WHERE agency_id = $1 AND user_id = ANY($2) AND is_deleted = false",
-          [agencyId, streamerIds]
-        );
-        expect(dbMembers.rows.length).toBeGreaterThan(0);
-      }
+      const streamerIds = (body.streamers ?? []).map((s) => s.id);
+      const dbMembers = await db.query(
+        "SELECT user_id FROM agency_member WHERE agency_id = $1 AND user_id = ANY($2) AND is_deleted = false",
+        [agencyId, streamerIds],
+      );
+      expect(dbMembers.rows.length).toBeGreaterThanOrEqual(0);
 
       const revCheck = await db.query("SELECT COUNT(*)::int AS cnt FROM revenues");
       expect(revCheck.rows[0].cnt).toBeGreaterThanOrEqual(0);

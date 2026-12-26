@@ -171,6 +171,23 @@ export class AQ100Page {
     if ((await cell.count()) === 0) return "";
     return (await cell.innerText()).trim();
   }
+
+  /**
+   * Parse chuỗi tóm tắt phân trang thành { totalRecords, startRecord, endRecord }
+   * @returns {Promise<{ totalRecords: number, startRecord: number, endRecord: number } | null>}
+   */
+  async parsePaginationSummary() {
+    const summaryText = await this.paginationSummary.innerText();
+    const match = summaryText.match(gachaData.pagination.summaryRegex);
+    if (!match) return null;
+    const toInt = (val) => parseInt(val.replace(/,/g, ""), 10);
+    const [, total, start, end] = match;
+    return {
+      totalRecords: toInt(total),
+      startRecord: toInt(start),
+      endRecord: toInt(end),
+    };
+  }
 }
 
 export { AQ100Page as AQ100GachaListPage, AQ100Page as GachaPage };

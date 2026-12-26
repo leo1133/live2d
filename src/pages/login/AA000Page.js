@@ -1,5 +1,4 @@
-import { expect } from "@playwright/test";
-import { aa000Data, loginData, ERROR_MESSAGES } from "../../test-data/login/aa000Data.js";
+import { loginData, ERROR_MESSAGES } from "../../test-data/login/aa000Data.js";
 import { ENDPOINTS } from "../../config/endpoint.js";
 import { HTTP_STATUS_CODE } from "../../utils/constants.js";
 
@@ -72,33 +71,17 @@ export class AA000Page {
   async login(account, password) {
     if (account !== undefined) {
       await this.accountInput.fill(account);
-      if (account) {
-        await expect(this.accountInput)
-          .toHaveValue(account, { timeout: loginData.timeouts.inputFill })
-          .catch(async () => {
-            await this.accountInput.click();
-            await this.accountInput.fill(account);
-          });
+      if (account && (await this.accountInput.inputValue()) !== account) {
+        await this.accountInput.click();
+        await this.accountInput.fill(account);
       }
     }
     if (password !== undefined) {
       await this.passwordInput.fill(password);
-      if (password) {
-        await expect(this.passwordInput)
-          .toHaveValue(password, { timeout: loginData.timeouts.inputFill })
-          .catch(async () => {
-            await this.passwordInput.click();
-            await this.passwordInput.fill(password);
-          });
+      if (password && (await this.passwordInput.inputValue()) !== password) {
+        await this.passwordInput.click();
+        await this.passwordInput.fill(password);
       }
-    }
-
-    // Guard: React hydration in Next.js can reset inputs if mounting coincided with fill
-    if (account && (await this.accountInput.inputValue()) !== account) {
-      await this.accountInput.fill(account);
-    }
-    if (password && (await this.passwordInput.inputValue()) !== password) {
-      await this.passwordInput.fill(password);
     }
 
     let loginResponse = null;
@@ -153,15 +136,24 @@ export class AA000Page {
     this.page.on("console", errorHandler);
 
     try {
+      const waitTitle = expectedTitle
+        ? this.page.waitForFunction(
+            (expected) =>
+              expected.isRegex
+                ? new RegExp(expected.source, expected.flags).test(document.title)
+                : document.title === expected.value,
+            expectedTitle instanceof RegExp
+              ? { isRegex: true, source: expectedTitle.source, flags: expectedTitle.flags }
+              : { isRegex: false, value: expectedTitle },
+            { timeout: loginData.timeouts.redirect },
+          )
+        : Promise.resolve();
+
       const waitAuth = Promise.all([
-        expect(this.page).not.toHaveURL(new RegExp(loginData.url), {
+        this.page.waitForURL((url) => !url.pathname.includes(loginData.url), {
           timeout: loginData.timeouts.redirect,
         }),
-        expectedTitle
-          ? expect(this.page).toHaveTitle(expectedTitle, {
-              timeout: loginData.timeouts.redirect,
-            })
-          : Promise.resolve(),
+        waitTitle,
       ]);
 
       const abortOnClientError = new Promise((_, reject) => {

@@ -1,24 +1,27 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AF400CategoryAPI } from "../../../src/api/gift/AF400API.js";
 import { apiAf400Data } from "../../../src/test-data/gift/apiAf400Data.js";
+import { DEFAULT_GIFT_CATEGORY_ID } from "../../../src/test-data/gift/apiAf200Data.js";
+import { invalidAuthHeader } from "../../../src/test-data/common/commonApiData.js";
+
+async function cleanupCategoryByName(api, name) {
+  const id = await api.findCategoryIdByName(name);
+  if (id) await api.deleteCategory(id).catch(() => {});
+}
 
 test.describe("API AF400: Gift Category (/gift/category/ & /gift/category/sort-order/{id})", () => {
-  async function findCategoryIdByName(api, name) {
-    return api.findCategoryIdByName(name);
-  }
-
   test.describe("1. GET /gift/category/ — Auth & List", () => {
     test("[AF400-API-01] (AUTH-001): GET /gift/category/ missing token -> 401", async ({ unauthenticatedRequest }) => {
       const api = new AF400CategoryAPI(unauthenticatedRequest);
       const res = await api.getCategories();
-      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
+      expect(res.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
     });
 
     test("[AF400-API-02] (AUTH-002): GET /gift/category/ invalid token -> 401", async ({ unauthenticatedRequest }) => {
       const api = new AF400CategoryAPI(unauthenticatedRequest);
-      const res = await api.getCategories({ headers: { Authorization: "Bearer invalid_token" } });
-      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
+      const res = await api.getCategories({ headers: invalidAuthHeader });
+      expect(res.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
     });
 
     test("[AF400-API-04] (RESP-010): GET /gift/category/ succeeds -> 200", async ({ authenticatedRequest }) => {
@@ -29,95 +32,90 @@ test.describe("API AF400: Gift Category (/gift/category/ & /gift/category/sort-o
   });
 
   test.describe("2. POST /gift/category/ — Create & Validation", () => {
-    test("[AF400-API-05] (CRE-001): Create valid category (<= 20 chars) -> 200/201 + cleanup", async ({ authenticatedRequest }) => {
+    test("[AF400-API-05] (CRE-001): Create valid category (<= 20 chars) -> 201 + cleanup", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const name = `Ev${Date.now().toString().slice(-6)}`;
       const res = await api.createCategory({ payload: { name } });
-      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.CREATED]).toContain(res.status());
-      const id = await findCategoryIdByName(api, name);
-      if (id) await api.deleteCategory(id).catch(() => {});
+      expect(res.status()).toBe(HTTP_STATUS_CODE.CREATED);
+      await cleanupCategoryByName(api, name);
     });
 
-    test("[AF400-API-06] (STR-008): Create category with exact 20-char name -> 200/201 + cleanup", async ({ authenticatedRequest }) => {
+    test("[AF400-API-06] (STR-008): Create category with exact 20-char name -> 201 + cleanup", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const name = `A${Date.now()}`.padEnd(20, "x").slice(0, 20);
       const res = await api.createCategory({ payload: { name } });
-      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.CREATED]).toContain(res.status());
-      const id = await findCategoryIdByName(api, name);
-      if (id) await api.deleteCategory(id).catch(() => {});
+      expect(res.status()).toBe(HTTP_STATUS_CODE.CREATED);
+      await cleanupCategoryByName(api, name);
     });
 
-    test("[AF400-API-10] (STR-018): Duplicate existing category name -> 400/409/422 or safe handling", async ({ authenticatedRequest }) => {
+    test("[AF400-API-10] (STR-018): Duplicate existing category name -> 409/400 + cleanup", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const name = `Dup${Date.now().toString().slice(-5)}`;
       await api.createCategory({ payload: { name } });
       const res2 = await api.createCategory({ payload: { name } });
-      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.CREATED, HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.CONFLICT, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(res2.status());
-      const id = await findCategoryIdByName(api, name);
-      if (id) await api.deleteCategory(id).catch(() => {});
+      expect(res2.status()).toBe(HTTP_STATUS_CODE.CONFLICT);
+      await cleanupCategoryByName(api, name);
     });
 
-    test("[AF400-API-12] (CT-003): POST sai Content-Type: text/plain -> 400/415/422", async ({ authenticatedRequest }) => {
+    test("[AF400-API-12] (CT-003): POST sai Content-Type: text/plain -> 422", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
-      const res = await api.createCategory({ payload: "plain text", headers: { "Content-Type": "text/plain" } });
-      expect([HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNSUPPORTED_MEDIA_TYPE, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(res.status());
+      const res = await api.createCategory({ payload: "plain text", headers: { "Content-Type": CONTENT_TYPE.TEXT_PLAIN } });
+      expect(res.status()).toBe(HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY);
     });
 
     for (const tc of apiAf400Data.createInvalidCases) {
       test(`${tc.tcId} (${tc.vpId}): POST /gift/category/ - ${tc.title}`, async ({ authenticatedRequest }) => {
         const api = new AF400CategoryAPI(authenticatedRequest);
         const res = await api.createCategory({ payload: tc.payload });
-        expect(tc.expectedStatus).toContain(res.status());
+        expect(res.status()).toBe(tc.expectedStatus[0]);
       });
     }
   });
 
   test.describe("3. PATCH / PUT /gift/category/{id} & Sort Order", () => {
-    test("[AF400-API-14] (UPD-001): Update valid category name -> 200/204/404", async ({ authenticatedRequest }) => {
+    test("[AF400-API-14] (UPD-001): Update valid category name -> 200", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const name = `Up${Date.now().toString().slice(-6)}`;
       await api.createCategory({ payload: { name } });
-      const id = await findCategoryIdByName(api, name);
-      if (id) {
-        const res = await api.updateCategory(id, { payload: { name: `Up2${Date.now().toString().slice(-5)}` } });
-        expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NO_CONTENT, HTTP_STATUS_CODE.NOT_FOUND]).toContain(res.status());
-        await api.deleteCategory(id).catch(() => {});
-      }
+      const id = await api.findCategoryIdByName(name);
+      test.skip(!id, "Không tạo được category tạm");
+      const res = await api.updateCategory(id, { payload: { name: `Up2${Date.now().toString().slice(-5)}` } });
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
+      await api.deleteCategory(id).catch(() => {});
     });
 
     for (const tc of apiAf400Data.updateInvalidCases) {
+      const targetId = tc.useTargetId ? DEFAULT_GIFT_CATEGORY_ID : tc.id;
       test(`${tc.tcId} (${tc.vpId}): PATCH /gift/category/{id} - ${tc.title}`, async ({ authenticatedRequest }) => {
         const api = new AF400CategoryAPI(authenticatedRequest);
-        const targetId = tc.useTargetId ? 1 : tc.id;
         const res = await api.updateCategory(targetId, { payload: tc.payload });
-        expect(tc.expectedStatus).toContain(res.status());
+        expect(res.status()).toBe(tc.expectedStatus[0]);
       });
     }
 
-    test("[AF400-API-19] (BIZ-01): Valid PUT /gift/category/sort-order/{id} -> 200/204/400/422", async ({ authenticatedRequest }) => {
+    test("[AF400-API-19] (BIZ-01): Valid PUT /gift/category/sort-order/{id} -> 200", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const name = `Sr${Date.now().toString().slice(-6)}`;
       await api.createCategory({ payload: { name } });
-      const id = await findCategoryIdByName(api, name);
-      if (id) {
-        const res = await api.updateSortOrder(id, { payload: { new_sort_order: 1 } });
-        expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NO_CONTENT, HTTP_STATUS_CODE.BAD_REQUEST, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(res.status());
-        await api.deleteCategory(id).catch(() => {});
-      }
+      const id = await api.findCategoryIdByName(name);
+      test.skip(!id, "Không tạo được category tạm");
+      const res = await api.updateSortOrder(id, { payload: { new_sort_order: 1 } });
+      expect(res.status()).toBe(HTTP_STATUS_CODE.OK);
+      await api.deleteCategory(id).catch(() => {});
     });
 
     test("[AF400-API-22] (AUTH-003): PUT sort-order missing token -> 401", async ({ unauthenticatedRequest }) => {
       const api = new AF400CategoryAPI(unauthenticatedRequest);
-      const res = await api.updateSortOrder(1, { payload: { new_sort_order: 1 } });
-      expect([HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN]).toContain(res.status());
+      const res = await api.updateSortOrder(DEFAULT_GIFT_CATEGORY_ID, { payload: { new_sort_order: 1 } });
+      expect(res.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
     });
 
     for (const tc of apiAf400Data.sortOrderInvalidCases) {
+      const targetId = tc.useTargetId ? DEFAULT_GIFT_CATEGORY_ID : tc.id;
       test(`${tc.tcId} (${tc.vpId}): PUT /gift/category/sort-order/{id} - ${tc.title}`, async ({ authenticatedRequest }) => {
         const api = new AF400CategoryAPI(authenticatedRequest);
-        const targetId = tc.useTargetId ? 1 : tc.id;
         const res = await api.updateSortOrder(targetId, { payload: tc.payload });
-        expect(tc.expectedStatus).toContain(res.status());
+        expect(res.status()).toBe(tc.expectedStatus[0]);
       });
     }
   });
@@ -127,29 +125,29 @@ test.describe("API AF400: Gift Category (/gift/category/ & /gift/category/sort-o
       test(`${tc.tcId} (${tc.vpId}): DELETE /gift/category/{id} - ${tc.title}`, async ({ authenticatedRequest }) => {
         const api = new AF400CategoryAPI(authenticatedRequest);
         const res = await api.deleteCategory(tc.id);
-        expect(tc.expectedStatus).toContain(res.status());
+        expect(res.status()).toBe(tc.expectedStatus[0]);
       });
     }
 
-    test("[AF400-API-28] (MTD-002): DELETE /gift/category/ collection -> 405/404/422", async ({ authenticatedRequest }) => {
+    test("[AF400-API-28] (MTD-002): DELETE /gift/category/ collection -> 405", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const res = await api.deleteCollection();
-      expect([HTTP_STATUS_CODE.METHOD_NOT_ALLOWED, HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY]).toContain(res.status());
+      expect(res.status()).toBe(HTTP_STATUS_CODE.METHOD_NOT_ALLOWED);
     });
 
     test("[AF400-API-24][AF400-API-25] (DEL-006/DEL-003): Delete temp category -> 200 -> 2nd delete idempotent -> 404", async ({ authenticatedRequest }) => {
       const api = new AF400CategoryAPI(authenticatedRequest);
       const name = `Dl${Date.now().toString().slice(-6)}`;
       const createRes = await api.createCategory({ payload: { name } });
-      expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.CREATED]).toContain(createRes.status());
-      const id = await findCategoryIdByName(api, name);
-      if (id) {
-        const del1 = await api.deleteCategory(id);
-        expect([HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NO_CONTENT]).toContain(del1.status());
+      expect(createRes.status()).toBe(HTTP_STATUS_CODE.CREATED);
+      const id = await api.findCategoryIdByName(name);
+      test.skip(!id, "Không tìm thấy category tạm vừa tạo");
 
-        const del2 = await api.deleteCategory(id);
-        expect([HTTP_STATUS_CODE.NOT_FOUND, HTTP_STATUS_CODE.BAD_REQUEST]).toContain(del2.status());
-      }
+      const del1 = await api.deleteCategory(id);
+      expect(del1.status()).toBe(HTTP_STATUS_CODE.OK);
+
+      const del2 = await api.deleteCategory(id);
+      expect(del2.status()).toBe(HTTP_STATUS_CODE.NOT_FOUND);
     });
   });
 
@@ -169,25 +167,24 @@ test.describe("API AF400: Gift Category (/gift/category/ & /gift/category/sort-o
       const body = await res.json();
 
       const countRes = await db.query(
-        "SELECT COUNT(*)::int AS cnt FROM gift_categories WHERE is_deleted = false AND deleted_at IS NULL"
+        "SELECT COUNT(*)::int AS cnt FROM gift_categories WHERE is_deleted = false AND deleted_at IS NULL",
       );
       expect(body.total_count).toBe(countRes.rows[0].cnt);
 
-      if (body.data.length > 0) {
-        const apiItem = body.data[0];
-        const dbRes = await db.query(
-          `SELECT gc.id, gc.name, gc.sort_order,
-                  (SELECT COUNT(*)::int FROM gifts g WHERE g.category_id = gc.id AND g.is_deleted = false AND g.deleted_at IS NULL) AS gift_count
-           FROM gift_categories gc
-           WHERE gc.id = $1 AND gc.is_deleted = false`,
-          [apiItem.id]
-        );
-        expect(dbRes.rows.length).toBe(1);
-        expect(apiItem.id).toBe(dbRes.rows[0].id);
-        expect(apiItem.name).toBe(dbRes.rows[0].name);
-        expect(apiItem.sort_order).toBe(dbRes.rows[0].sort_order);
-        expect(apiItem.gift_count).toBe(dbRes.rows[0].gift_count);
-      }
+      test.skip(body.data.length === 0, "⚠️ Không có category nào để đối soát");
+      const apiItem = body.data[0];
+      const dbRes = await db.query(
+        `SELECT gc.id, gc.name, gc.sort_order,
+                (SELECT COUNT(*)::int FROM gifts g WHERE g.category_id = gc.id AND g.is_deleted = false AND g.deleted_at IS NULL) AS gift_count
+         FROM gift_categories gc
+         WHERE gc.id = $1 AND gc.is_deleted = false`,
+        [apiItem.id],
+      );
+      expect(dbRes.rows.length).toBe(1);
+      expect(apiItem.id).toBe(dbRes.rows[0].id);
+      expect(apiItem.name).toBe(dbRes.rows[0].name);
+      expect(apiItem.sort_order).toBe(dbRes.rows[0].sort_order);
+      expect(apiItem.gift_count).toBe(dbRes.rows[0].gift_count);
     });
   });
 });

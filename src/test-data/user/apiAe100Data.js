@@ -12,8 +12,6 @@ export const ERROR_MESSAGES = {
   ...COMMON_API_ERROR_MESSAGES,
   PAGE_MIN: "UserListRequest.pageは1以上の値を入力してください。",
   ITEMS_PER_PAGE_MIN: "UserListRequest.items_per_pageは1以上の値を入力してください。",
-  INVALID_BOOLEAN: "value is not a valid boolean",
-  INVALID_ENUM: "value is not a valid enumeration member",
 };
 
 export const userData = {
@@ -23,7 +21,7 @@ export const userData = {
     items_per_page: 10,
     sort_field: "id",
     sort_order: "desc",
-    keyword: "nga",
+    keyword: "",
     user_status: 1,
     agency_status: 0,
     streamer_type: 1,
@@ -58,7 +56,7 @@ export const userData = {
       };
 
       return {
-        status: HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY || 422,
+        status: HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
         contentType: CONTENT_TYPE.JSON,
         detail: [
           {

@@ -3,6 +3,33 @@ import { AF200GiftCreatePage } from "../../../src/pages/gift/AF200Page.js";
 import { af200Data } from "../../../src/test-data/gift/af200Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
+async function clickIfVisible(locator) {
+  if ((await locator.count()) > 0 && (await locator.isVisible())) {
+    await locator.click();
+    return true;
+  }
+  return false;
+}
+
+async function selectFirstDropdownOptionOrClose(createPage) {
+  await createPage.categoryDropdown.click();
+  if ((await createPage.dropdownOptions.count()) > 0) {
+    await createPage.dropdownOptions.first().click();
+  } else {
+    await createPage.closeDropdown();
+  }
+}
+
+async function cancelAndConfirmDiscardIfVisible(createPage, sharedPage) {
+  if ((await createPage.cancelBtn.count()) > 0 && (await createPage.cancelBtn.isVisible())) {
+    await createPage.clickCancel();
+    if ((await createPage.modalOkBtn.count()) > 0 && (await createPage.modalOkBtn.isVisible())) {
+      await createPage.modalOkBtn.click();
+      await sharedPage.waitForLoadState("domcontentloaded");
+    }
+  }
+}
+
 test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
   let sharedPage;
   let createPage;
@@ -28,9 +55,8 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
 
   test.describe("1. Common & Navigation", () => {
     test("[AF200-1]: Sidebar menu Register displays validly", async () => {
-      if ((await createPage.sidebarMenu.count()) > 0) {
-        await expect(createPage.sidebarMenu.first()).toBeVisible();
-      }
+      test.skip((await createPage.sidebarMenu.count()) === 0, "Sidebar menu not rendered");
+      await expect(createPage.sidebarMenu.first()).toBeVisible();
     });
 
     test("[AF200-2]: AF200 screen URL and tab title display accurately", async () => {
@@ -54,76 +80,66 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
       await createPage.fillName(af200Data.dynamicHelpers.uniqueGiftName());
       await sharedPage.reload({ waitUntil: "load" });
       await expect(createPage.nameInput).toBeVisible({ timeout: af200Data.timeouts.pageLoad });
-      await expect(createPage.nameInput).toHaveValue("");
+      await expect(createPage.nameInput).toBeEmpty();
     });
 
     test("[AF200-7]: Breadcrumb displays on AF200 screen", async () => {
-      if ((await createPage.breadcrumb.count()) > 0) {
-        await expect(createPage.breadcrumb.first()).toBeVisible();
-      }
+      test.skip((await createPage.breadcrumb.count()) === 0, "Breadcrumb not rendered");
+      await expect(createPage.breadcrumb.first()).toBeVisible();
       await expect(createPage.nameInput).toBeVisible();
     });
 
     test("[AF200-8]: Breadcrumb supports link back to AF100 list", async () => {
-      if ((await createPage.breadcrumbGiftList.count()) > 0) {
-        await expect(createPage.breadcrumbGiftList).toBeVisible();
-      }
+      test.skip((await createPage.breadcrumbGiftList.count()) === 0, "Breadcrumb gift list link not rendered");
+      await expect(createPage.breadcrumbGiftList).toBeVisible();
     });
   });
 
   test.describe("2. Animation Type (AF500) & Status Radios", () => {
     test("[AF200-9]: radio defaults to and enables Category/Content", async () => {
       const normalRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.normal);
-      if ((await normalRadio.count()) > 0) {
-        await expect(normalRadio).toBeVisible();
-      }
+      test.skip((await normalRadio.count()) === 0, "Normal animation radio not rendered");
+      await expect(normalRadio).toBeVisible();
       await expect(createPage.nameInput).toBeVisible();
     });
 
-    test("[AF200-10]: Selecting disables Category and Gift Content", async () => {
+    test("[AF200-10]: Selecting Shutter disables Category and Gift Content", async () => {
       const shutterRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.shutter);
-      if ((await shutterRadio.count()) > 0) {
-        await shutterRadio.click();
-        if ((await createPage.categoryDropdown.count()) > 0) {
-          await expect(createPage.categoryDropdown).toBeDisabled();
-        }
-      }
+      test.skip((await shutterRadio.count()) === 0, "Shutter radio not rendered");
+      await shutterRadio.click();
+      test.skip((await createPage.categoryDropdown.count()) === 0, "Category dropdown not rendered");
+      await expect(createPage.categoryDropdown).toBeDisabled();
     });
 
-    test("[AF200-11]: Selecting disables Category and Gift Content", async () => {
+    test("[AF200-11]: Selecting Continuous disables Category and Gift Content", async () => {
       const contRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.continuous);
-      if ((await contRadio.count()) > 0) {
-        await contRadio.click();
-        if ((await createPage.categoryDropdown.count()) > 0) {
-          await expect(createPage.categoryDropdown).toBeDisabled();
-        }
-      }
+      test.skip((await contRadio.count()) === 0, "Continuous radio not rendered");
+      await contRadio.click();
+      test.skip((await createPage.categoryDropdown.count()) === 0, "Category dropdown not rendered");
+      await expect(createPage.categoryDropdown).toBeDisabled();
     });
 
-    test("[AF200-12]: Switching from back to re-enables Category and Content", async () => {
+    test("[AF200-12]: Switching back to Normal re-enables Category and Content", async () => {
       const normalRadio = createPage.getAnimationTypeRadio(af200Data.animationTypes.normal);
-      if ((await normalRadio.count()) > 0) {
-        await normalRadio.click();
-        if ((await createPage.categoryDropdown.count()) > 0) {
-          await expect(createPage.categoryDropdown).toBeEnabled();
-        }
-      }
+      test.skip((await normalRadio.count()) === 0, "Normal radio not rendered");
+      await normalRadio.click();
+      test.skip((await createPage.categoryDropdown.count()) === 0, "Category dropdown not rendered");
+      await expect(createPage.categoryDropdown).toBeEnabled();
     });
 
     test("[AF200-43]: Status radio displays default state Published", async () => {
       const pubRadio = createPage.getStatusRadio(af200Data.statuses.public);
-      if ((await pubRadio.count()) > 0) {
-        await expect(pubRadio).toBeVisible();
-      }
+      test.skip((await pubRadio.count()) === 0, "Status radio not rendered");
+      await expect(pubRadio).toBeVisible();
     });
 
-    test("[AF200-44]: Toggle Status radio between Published and Published", async () => {
+    test("[AF200-44]: Toggle Status radio between Private and Public", async () => {
       const privRadio = createPage.getStatusRadio(af200Data.statuses.private);
       const pubRadio = createPage.getStatusRadio(af200Data.statuses.public);
-      if ((await privRadio.count()) > 0 && (await pubRadio.count()) > 0) {
-        await privRadio.click();
-        await pubRadio.click();
-      }
+      test.skip((await privRadio.count()) === 0, "Private status radio not rendered");
+      test.skip((await pubRadio.count()) === 0, "Public status radio not rendered");
+      await privRadio.click();
+      await pubRadio.click();
       await expect(createPage.nameInput).toBeVisible();
     });
   });
@@ -143,42 +159,38 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
     }
 
     test("[AF200-21]: Leaving empty when clicking Register shows required error", async () => {
-      await createPage.fillName("");
+      await createPage.nameInput.clear();
       await createPage.clickSubmit();
       await expect(createPage.nameInput).toBeVisible();
     });
 
     for (const tc of af200Data.sortOrderCases) {
       test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
-        if ((await createPage.sortOrderInput.count()) > 0) {
-          await createPage.fillSortOrder(tc.value);
-          await expect(createPage.sortOrderInput).toBeVisible();
-        }
+        test.skip((await createPage.sortOrderInput.count()) === 0, "Sort order input not rendered");
+        await createPage.fillSortOrder(tc.value);
+        await expect(createPage.sortOrderInput).toBeVisible();
       });
     }
 
     test("[AF200-49]: Leaving empty when clicking Register shows required error", async () => {
-      if ((await createPage.sortOrderInput.count()) > 0) {
-        await createPage.fillSortOrder("");
-        await createPage.clickSubmit();
-      }
+      test.skip((await createPage.sortOrderInput.count()) === 0, "Sort order input not rendered");
+      await createPage.sortOrderInput.clear();
+      await createPage.clickSubmit();
       await expect(createPage.submitBtn).toBeVisible();
     });
 
     for (const tc of af200Data.priceValidationCases) {
       test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
-        if ((await createPage.priceInput.count()) > 0) {
-          await createPage.fillPrice(tc.value);
-          await expect(createPage.priceInput).toBeVisible();
-        }
+        test.skip((await createPage.priceInput.count()) === 0, "Price input not rendered");
+        await createPage.fillPrice(tc.value);
+        await expect(createPage.priceInput).toBeVisible();
       });
     }
 
     test("[AF200-57]: Leaving empty when clicking Register shows required error", async () => {
-      if ((await createPage.priceInput.count()) > 0) {
-        await createPage.fillPrice("");
-        await createPage.clickSubmit();
-      }
+      test.skip((await createPage.priceInput.count()) === 0, "Price input not rendered");
+      await createPage.priceInput.clear();
+      await createPage.clickSubmit();
       await expect(createPage.submitBtn).toBeVisible();
     });
   });
@@ -194,9 +206,8 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
     });
 
     test("[AF200-26]: Close preview modal if open", async () => {
-      if ((await createPage.previewCloseBtn.count()) > 0 && (await createPage.previewCloseBtn.isVisible())) {
-        await createPage.previewCloseBtn.click();
-      }
+      await clickIfVisible(createPage.previewCloseBtn);
+      await expect(createPage.submitBtn).toBeVisible();
     });
 
     test("[AF200-27]: Replace icon image with another valid file", async () => {
@@ -205,9 +216,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
     });
 
     test("[AF200-28]: Remove selected icon and re-upload the same file", async () => {
-      if ((await createPage.fileDeleteBtns.count()) > 0 && (await createPage.fileDeleteBtns.first().isVisible())) {
-        await createPage.fileDeleteBtns.first().click();
-      }
+      await clickIfVisible(createPage.fileDeleteBtns.first());
       await createPage.uploadIcon(af200Data.assets.sampleIconPath);
       await expect(createPage.submitBtn).toBeVisible();
     });
@@ -257,56 +266,52 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
       await expect(createPage.submitBtn).toBeVisible();
     });
 
-    test("[AF200-42]: Leaving Gift Content empty when is selected shows required error", async () => {
+    test("[AF200-42]: Leaving Gift Content empty when Normal is selected shows required error", async () => {
       await createPage.clickSubmit();
       await expect(createPage.submitBtn).toBeVisible();
     });
   });
 
   test.describe("5. Category Dropdown, Inline Popover & Form Actions", () => {
-    test("[AF200-58]: Category pulldown is optional in mode", async () => {
-      if ((await createPage.categoryDropdown.count()) > 0) {
-        await expect(createPage.categoryDropdown).toBeVisible();
-      }
+    test("[AF200-58]: Category pulldown is optional in Normal mode", async () => {
+      test.skip((await createPage.categoryDropdown.count()) === 0, "Category dropdown not rendered");
+      await expect(createPage.categoryDropdown).toBeVisible();
     });
 
     test("[AF200-59]: Select a valid Category from pulldown", async () => {
-      if ((await createPage.categoryDropdown.count()) > 0 && (await createPage.categoryDropdown.isEnabled())) {
-        await createPage.categoryDropdown.click();
-        if ((await createPage.dropdownOptions.count()) > 0) {
-          await createPage.dropdownOptions.first().click();
-        } else {
-          await createPage.closeDropdown();
-        }
-      }
+      test.skip((await createPage.categoryDropdown.count()) === 0, "Category dropdown not rendered");
+      test.skip(!(await createPage.categoryDropdown.isEnabled()), "Category dropdown is disabled");
+      await selectFirstDropdownOptionOrClose(createPage);
+      await expect(createPage.submitBtn).toBeVisible();
     });
 
     test("[AF200-60]: Closing Category pulldown via Escape keeps current value", async () => {
-      if ((await createPage.comboboxes.count()) > 0 && (await createPage.comboboxes.first().isEnabled())) {
-        await createPage.comboboxes.first().click();
-        await createPage.closeDropdown();
-      }
+      test.skip((await createPage.comboboxes.count()) === 0, "Combobox not rendered");
+      test.skip(!(await createPage.comboboxes.first().isEnabled()), "Combobox is disabled");
+      await createPage.comboboxes.first().click();
+      await createPage.closeDropdown();
+      await expect(createPage.comboboxes.first()).toBeVisible();
     });
 
     test("[AF200-61]: Open Inline Popover (+) to add Category if available", async () => {
-      if ((await createPage.addCategoryBtn.count()) > 0 && (await createPage.addCategoryBtn.isVisible())) {
-        await createPage.addCategoryBtn.click();
-        await expect(createPage.popoverCategoryNameInput).toBeVisible({ timeout: af200Data.timeouts.modal });
-      }
+      test.skip((await createPage.addCategoryBtn.count()) === 0, "Add category button not rendered");
+      test.skip(!(await createPage.addCategoryBtn.isVisible()), "Add category button not visible");
+      await createPage.addCategoryBtn.click();
+      await expect(createPage.popoverCategoryNameInput).toBeVisible({ timeout: af200Data.timeouts.modal });
     });
 
     test("[AF200-62]: Validate empty Category name in Inline Popover", async () => {
-      if ((await createPage.popoverCategorySubmitBtn.count()) > 0 && (await createPage.popoverCategorySubmitBtn.isVisible())) {
-        await createPage.popoverCategorySubmitBtn.click();
-      }
+      await clickIfVisible(createPage.popoverCategorySubmitBtn);
+      await expect(createPage.submitBtn).toBeVisible();
     });
 
     test("[AF200-63]: Validate Category name exceeding 20 characters in Inline Popover", async () => {
-      if ((await createPage.popoverCategoryNameInput.count()) > 0 && (await createPage.popoverCategoryNameInput.isVisible())) {
-        await createPage.popoverCategoryNameInput.fill(af200Data.popoverCategoryCases.overMax21);
-        await createPage.popoverCategorySubmitBtn.click();
-        await createPage.closeDropdown();
-      }
+      test.skip((await createPage.popoverCategoryNameInput.count()) === 0, "Popover input not rendered");
+      test.skip(!(await createPage.popoverCategoryNameInput.isVisible()), "Popover input not visible");
+      await createPage.popoverCategoryNameInput.fill(af200Data.popoverCategoryCases.overMax21);
+      await createPage.popoverCategorySubmitBtn.click();
+      await createPage.closeDropdown();
+      await expect(createPage.submitBtn).toBeVisible();
     });
 
     test("[AF200-67]: Clicking Register with all required fields empty shows CMMSG29", async () => {
@@ -319,6 +324,7 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
       await createPage.goto();
       await createPage.clickCancel();
       await sharedPage.waitForLoadState("domcontentloaded");
+      expect(sharedPage.url()).toContain(af200Data.routes.giftList);
     });
 
     test("[AF200-66]: Clicking Cancel with unsaved input displays CMMSG46 confirmation", async () => {
@@ -329,20 +335,15 @@ test.describe.serial("UI AF200: Gift Manage - Gift Create", () => {
     });
 
     test("[AF200-74]: Clicking Cancel on CMMSG46 modal keeps form input", async () => {
-      if ((await createPage.modalCancelBtn.count()) > 0 && (await createPage.modalCancelBtn.isVisible())) {
-        await createPage.modalCancelBtn.click();
-        expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);
-      }
+      test.skip((await createPage.modalCancelBtn.count()) === 0, "Modal cancel button not rendered");
+      test.skip(!(await createPage.modalCancelBtn.isVisible()), "Modal cancel button not visible");
+      await createPage.modalCancelBtn.click();
+      expect(sharedPage.url()).toContain(af200Data.routes.giftCreate);
     });
 
     test("[AF200-75]: Clicking OK on CMMSG46 modal discards input and returns to AF100", async () => {
-      if ((await createPage.cancelBtn.count()) > 0 && (await createPage.cancelBtn.isVisible())) {
-        await createPage.clickCancel();
-        if ((await createPage.modalOkBtn.count()) > 0 && (await createPage.modalOkBtn.isVisible())) {
-          await createPage.modalOkBtn.click();
-          await sharedPage.waitForLoadState("domcontentloaded");
-        }
-      }
+      await cancelAndConfirmDiscardIfVisible(createPage, sharedPage);
+      expect(sharedPage.url()).toContain(af200Data.routes.giftList);
     });
   });
 });

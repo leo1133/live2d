@@ -1,4 +1,4 @@
-import { CONTENT_TYPE } from "../../utils/constants.js";
+import { CONTENT_TYPE, METHODS } from "../../utils/constants.js";
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
 
 export class AA000API {
@@ -42,13 +42,13 @@ export class AA000API {
     const httpMethod = method.toUpperCase();
 
     switch (httpMethod) {
-      case "GET":
+      case METHODS.GET:
         return await this.request.get(this.loginEndpoint, { headers });
-      case "PUT":
+      case METHODS.PUT:
         return await this.request.put(this.loginEndpoint, { headers });
-      case "PATCH":
+      case METHODS.PATCH:
         return await this.request.patch(this.loginEndpoint, { headers });
-      case "DELETE":
+      case METHODS.DELETE:
         return await this.request.delete(this.loginEndpoint, { headers });
       default:
         throw new Error(`Unsupported HTTP method: ${method}`);

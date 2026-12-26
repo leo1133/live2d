@@ -1,11 +1,45 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AE100Page, AE100UserListPage, UserPage } from "../../../src/pages/user/AE100Page.js";
-import { AA000Page, LoginPage } from "../../../src/pages/login/AA000Page.js";
-import { aa000Data, loginData } from "../../../src/test-data/login/aa000Data.js";
-import { ae100Data, userData } from "../../../src/test-data/user/ae100Data.js";
+import { UserPage } from "../../../src/pages/user/AE100Page.js";
+import { userData } from "../../../src/test-data/user/ae100Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
 let tcIndex = 1;
+
+async function verifySearchResultState(sharedPage, userPage, expectData) {
+  if (expectData) {
+    await expect(userPage.tableRows.first()).toBeVisible();
+  } else {
+    const noDataCell = sharedPage.getByRole("cell").filter({ hasText: userData.labels.noDataMessage });
+    await expect(noDataCell).toBeVisible();
+  }
+  return true;
+}
+
+async function closeOpenListbox(sharedPage, userPage) {
+  await sharedPage.keyboard.press("Escape");
+  if (await sharedPage.getByRole("listbox").isVisible()) {
+    await userPage.pageHeading.click();
+  }
+}
+
+async function verifySecondPagePaginationIfMultiPage(userPage, totalRecords) {
+  if (totalRecords <= 10) return;
+  await userPage.paginationNextPageButton.click();
+  await expect(userPage.paginationSummary).toContainText(userData.secondPageRangePrefix);
+
+  const textPage2 = await userPage.paginationSummary.innerText();
+  const matchPage2 = textPage2.match(userData.pagination.summaryRegex);
+
+  const startRecord2 = parseInt(matchPage2[2].replace(/,/g, ""), 10);
+  const endRecord2 = parseInt(matchPage2[3].replace(/,/g, ""), 10);
+
+  expect(startRecord2).toBe(11);
+  expect(endRecord2).toBe(Math.min(20, totalRecords));
+
+  // Trở về trang 1
+  await userPage.paginationPrevPageButton.click();
+  await expect(userPage.paginationSummary).toContainText(userData.pagination.firstPagePrefix);
+}
 
 test.describe.serial("UI User Management Suite", () => {
   let sharedPage;
@@ -30,6 +64,10 @@ test.describe.serial("UI User Management Suite", () => {
     await sharedPage.goto(userData.dashboardUrl, {
       waitUntil: "domcontentloaded",
     });
+  });
+
+  test.afterAll(async () => {
+    if (sharedPage) await sharedPage.close();
   });
 
   async function ensureUserPage() {
@@ -92,14 +130,7 @@ test.describe.serial("UI User Management Suite", () => {
     for (const tc of userData.searchTestCases) {
       test(`TC${tcIndex++} - Searchbox: ${tc.desc}`, async () => {
         await userPage.searchUsers({ usernameOrId: tc.input });
-        if (tc.expectData) {
-          await expect(userPage.tableRows.first()).toBeVisible();
-        } else {
-          const noDataCell = sharedPage
-            .getByRole("cell")
-            .filter({ hasText: userData.labels.noDataMessage });
-          await expect(noDataCell).toBeVisible();
-        }
+        expect(await verifySearchResultState(sharedPage, userPage, tc.expectData)).toBe(true);
       });
     }
 
@@ -327,10 +358,7 @@ test.describe.serial("UI User Management Suite", () => {
         await expect(sharedPage.getByRole("listbox")).toBeVisible();
 
         // Thao tác đóng dropdown: ấn Escape hoặc click ngoài vùng dropdown
-        await sharedPage.keyboard.press("Escape");
-        if (await sharedPage.getByRole("listbox").isVisible()) {
-          await sharedPage.mouse.click(10, 10);
-        }
+        await closeOpenListbox(sharedPage, userPage);
 
         await expect(sharedPage.getByRole("listbox")).toBeHidden();
       });
@@ -463,24 +491,7 @@ test.describe.serial("UI User Management Suite", () => {
       const currentRowsCount = await userPage.tableRows.count();
       expect(currentRowsCount).toBe(endRecord - startRecord + 1);
 
-      if (totalRecords > 10) {
-        await userPage.paginationNextPageButton.click();
-
-        await expect(userPage.paginationSummary).toContainText(userData.secondPageRangePrefix);
-
-        const textPage2 = await userPage.paginationSummary.innerText();
-        const matchPage2 = textPage2.match(userData.pagination.summaryRegex);
-
-        const startRecord2 = parseInt(matchPage2[2].replace(/,/g, ""), 10);
-        const endRecord2 = parseInt(matchPage2[3].replace(/,/g, ""), 10);
-
-        expect(startRecord2).toBe(11);
-        expect(endRecord2).toBe(Math.min(20, totalRecords));
-
-        // Trở về trang 1
-        await userPage.paginationPrevPageButton.click();
-        await expect(userPage.paginationSummary).toContainText(userData.pagination.firstPagePrefix);
-      }
+      await verifySecondPagePaginationIfMultiPage(userPage, totalRecords);
     });
   });
 

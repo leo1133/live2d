@@ -1,10 +1,36 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { aa000Data, loginData } from "../../../src/test-data/login/aa000Data.js";
+import { loginData } from "../../../src/test-data/login/aa000Data.js";
+import { apiAa000Data } from "../../../src/test-data/login/apiAa000Data.js";
 import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
 import {
   generateRandomEmail,
   generateRandomString,
 } from "../../../src/utils/helpers.js";
+
+const cooldown = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function verifyLoginOutcomeWithRetry(page, loginPage, apiStatus, identifier, password, caseLabel) {
+  if (apiStatus !== HTTP_STATUS_CODE.OK) {
+    await expect(loginPage.toastErrorMsg).toBeVisible();
+    return;
+  }
+  try {
+    await loginPage.verifyLoginSuccess(loginData.credentials.textLoginSuccess);
+  } catch {
+    console.warn(`Retrying UI login in ${caseLabel} after transient delay...`);
+    await cooldown(loginData.timeouts.uiSettle);
+    await page.context().clearCookies();
+    await page
+      .evaluate(() => {
+        localStorage.clear();
+        sessionStorage.clear();
+      })
+      .catch(() => {});
+    await loginPage.goto();
+    await loginPage.login(identifier, password);
+    await loginPage.verifyLoginSuccess(loginData.credentials.textLoginSuccess);
+  }
+}
 
 // Ensure login E2E suite starts with a clean unauthenticated browser
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -21,9 +47,9 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
   });
 
   const baseApiPayload = {
-    email_user_id: loginData.apiCredentials.email_user_id,
-    password: loginData.apiCredentials.password,
-    login_type: loginData.apiCredentials.login_type,
+    email_user_id: apiAa000Data.apiCredentials.email_user_id,
+    password: apiAa000Data.apiCredentials.password,
+    login_type: apiAa000Data.apiCredentials.login_type,
   };
 
   test("Case 50: Login succeeds with Email", async ({
@@ -35,44 +61,21 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       authAPI.login(baseApiPayload),
       loginPage.goto(),
     ]);
-    expect([
-      HTTP_STATUS_CODE.OK,
-      HTTP_STATUS_CODE.UNAUTHORIZED,
-      HTTP_STATUS_CODE.FORBIDDEN,
-    ]).toContain(apiResponse.status());
+    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.OK);
 
     await loginPage.login(
       loginData.credentials.account,
       loginData.credentials.password,
     );
 
-    if (apiResponse.status() === HTTP_STATUS_CODE.OK) {
-      try {
-        await loginPage.verifyLoginSuccess(
-          loginData.credentials.textLoginSuccess,
-        );
-      } catch (e) {
-        console.warn("Retrying UI login in Case 50 after transient delay...");
-        await page.waitForTimeout(loginData.timeouts.uiSettle);
-        await page.context().clearCookies();
-        await page
-          .evaluate(() => {
-            localStorage.clear();
-            sessionStorage.clear();
-          })
-          .catch(() => {});
-        await loginPage.goto();
-        await loginPage.login(
-          loginData.credentials.account,
-          loginData.credentials.password,
-        );
-        await loginPage.verifyLoginSuccess(
-          loginData.credentials.textLoginSuccess,
-        );
-      }
-    } else {
-      await expect(loginPage.toastErrorMsg).toBeVisible();
-    }
+    await verifyLoginOutcomeWithRetry(
+      page,
+      loginPage,
+      apiResponse.status(),
+      loginData.credentials.account,
+      loginData.credentials.password,
+      "Case 50",
+    );
   });
 
   test("Case 51: Login succeeds with ID", async ({
@@ -80,8 +83,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
     authAPI,
     loginPage,
   }) => {
-    // 1s cooldown to prevent Firebase token exchange rate-limiting on same account UID
-    await page.waitForTimeout(loginData.timeouts.uiSettle);
+    await cooldown(loginData.timeouts.uiSettle);
 
     const idPayload = {
       ...baseApiPayload,
@@ -91,52 +93,28 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       authAPI.login(idPayload),
       loginPage.goto(),
     ]);
-    expect([
-      HTTP_STATUS_CODE.OK,
-      HTTP_STATUS_CODE.UNAUTHORIZED,
-      HTTP_STATUS_CODE.FORBIDDEN,
-    ]).toContain(apiResponse.status());
+    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.OK);
 
     await loginPage.login(
       loginData.credentials.accountId,
       loginData.credentials.password,
     );
 
-    if (apiResponse.status() === HTTP_STATUS_CODE.OK) {
-      try {
-        await loginPage.verifyLoginSuccess(
-          loginData.credentials.textLoginSuccess,
-        );
-      } catch (e) {
-        console.warn("Retrying UI login in Case 51 after transient delay...");
-        await page.waitForTimeout(loginData.timeouts.uiSettle);
-        await page.context().clearCookies();
-        await page
-          .evaluate(() => {
-            localStorage.clear();
-            sessionStorage.clear();
-          })
-          .catch(() => {});
-        await loginPage.goto();
-        await loginPage.login(
-          loginData.credentials.accountId,
-          loginData.credentials.password,
-        );
-        await loginPage.verifyLoginSuccess(
-          loginData.credentials.textLoginSuccess,
-        );
-      }
-    } else {
-      await expect(loginPage.toastErrorMsg).toBeVisible();
-    }
+    await verifyLoginOutcomeWithRetry(
+      page,
+      loginPage,
+      apiResponse.status(),
+      loginData.credentials.accountId,
+      loginData.credentials.password,
+      "Case 51",
+    );
   });
 
   test("Case 52: Login fails with wrong password", async ({
-    page,
     authAPI,
     loginPage,
   }) => {
-    await page.waitForTimeout(loginData.timeouts.uiSettle);
+    await cooldown(loginData.timeouts.uiSettle);
     const wrongPassword = generateRandomString(10, true, true);
 
     const [apiResponse] = await Promise.all([
@@ -146,21 +124,17 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       }),
       loginPage.goto(),
     ]);
-    expect([
-      HTTP_STATUS_CODE.UNAUTHORIZED,
-      HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-    ]).toContain(apiResponse.status());
+    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
 
     await loginPage.login(loginData.credentials.account, wrongPassword);
     await expect(loginPage.anyAuthErrorMsg).toBeVisible();
   });
 
   test("Case 53: Login fails with wrong email", async ({
-    page,
     authAPI,
     loginPage,
   }) => {
-    await page.waitForTimeout(loginData.timeouts.uiSettle);
+    await cooldown(loginData.timeouts.uiSettle);
     const wrongEmail = generateRandomEmail(true);
 
     const [apiResponse] = await Promise.all([
@@ -170,21 +144,17 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       }),
       loginPage.goto(),
     ]);
-    expect([
-      HTTP_STATUS_CODE.UNAUTHORIZED,
-      HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-    ]).toContain(apiResponse.status());
+    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
 
     await loginPage.login(wrongEmail, loginData.credentials.password);
     await expect(loginPage.anyAuthErrorMsg).toBeVisible();
   });
 
   test("Case 54: Login fails with both wrong email and password", async ({
-    page,
     authAPI,
     loginPage,
   }) => {
-    await page.waitForTimeout(loginData.timeouts.uiSettle);
+    await cooldown(loginData.timeouts.uiSettle);
     const wrongEmail = generateRandomEmail(true);
     const wrongPassword = generateRandomString(10, true, true);
 
@@ -196,10 +166,7 @@ test.describe("E2E Login Suite: Full UI + API Integration", () => {
       }),
       loginPage.goto(),
     ]);
-    expect([
-      HTTP_STATUS_CODE.UNAUTHORIZED,
-      HTTP_STATUS_CODE.TOO_MANY_REQUESTS,
-    ]).toContain(apiResponse.status());
+    expect(apiResponse.status()).toBe(HTTP_STATUS_CODE.UNAUTHORIZED);
 
     await loginPage.login(wrongEmail, wrongPassword);
     await expect(loginPage.anyAuthErrorMsg).toBeVisible();

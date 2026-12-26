@@ -1,6 +1,6 @@
 import { test, expect } from '../../../src/fixtures/baseTest.js';
-import { AA000Page, LoginPage } from '../../../src/pages/login/AA000Page.js';
-import { aa000Data, loginData } from '../../../src/test-data/login/aa000Data.js';
+import { LoginPage } from '../../../src/pages/login/AA000Page.js';
+import { loginData } from '../../../src/test-data/login/aa000Data.js';
 
 /**
  * UI LOGIN SUITE
@@ -36,8 +36,8 @@ test.describe.serial('UI Login Suite: DOM UI Interaction Checks', () => {
     if (!sharedPage.url().includes(loginData.url)) {
       await loginPage.goto();
     } else {
-      await loginPage.accountInput.fill("").catch(() => {});
-      await loginPage.passwordInput.fill("").catch(() => {});
+      await loginPage.accountInput.clear().catch(() => {});
+      await loginPage.passwordInput.clear().catch(() => {});
     }
   });
 
