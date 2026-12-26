@@ -1,20 +1,18 @@
-/**
- * Test Data & Selectors cho màn hình AF100 — Gift Manage: Gift List (ギフト一覧)
- * Nguồn Spec: Google Sheet AF100 + AF500
- */
-import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { COMMON_MESSAGES, COMMON_LABELS, COMMON_PAGINATION } from "../common/commonMessages.js";
+import { UI_ROUTES } from "../../config/endpoint.js";
+import { generateRandomNumber, generateRandomString } from "../../utils/helpers.js";
 
 export const af100Data = {
   routes: {
-    giftList: "/gifts",
-    giftCreate: "/gifts/create",
+    giftList: UI_ROUTES.GIFT.LIST,
+    giftCreate: UI_ROUTES.GIFT.CREATE,
     buildGiftListQuery: (params = {}) => {
       const qs = new URLSearchParams(params).toString();
-      return qs ? `/gifts?${qs}` : "/gifts";
+      return qs ? `${UI_ROUTES.GIFT.LIST}?${qs}` : UI_ROUTES.GIFT.LIST;
     },
   },
   paginationConfig: {
-    defaultPageSize: 10,
+    defaultPageSize: COMMON_PAGINATION.defaultItemsPerPage,
   },
   timeouts: {
     pageLoad: 15000,
@@ -23,7 +21,7 @@ export const af100Data = {
     suiteTimeout: 90000,
   },
   selectors: {
-    sidebarMenu: "a[href='/gifts'][data-sidebar='menu-button']",
+    sidebarMenu: `a[href='${UI_ROUTES.GIFT.LIST}'][data-sidebar='menu-button']`,
     breadcrumb: "nav[aria-label='breadcrumb'], .breadcrumb",
     breadcrumbHome: "nav[aria-label='breadcrumb'] a, .breadcrumb a",
     searchInput: "input[placeholder*='ギフト名']",
@@ -42,10 +40,10 @@ export const af100Data = {
     tableHeaders: "thead th",
     tableRows: "tbody tr",
     tableCell: "td",
-    editButton: "button[aria-label*='編集'], a[href*='/gifts/']",
-    deleteButton: "button[aria-label*='削除']",
+    editButton: `button[aria-label*='編集'], a[href*='${UI_ROUTES.GIFT.LIST}/']`,
+    deleteButton: `button[aria-label*='${COMMON_LABELS.delete}']`,
     deleteModal: "[role='dialog'], [role='alertdialog']",
-    emptyState: "text=一致する検索結果はありません",
+    emptyState: `text=${COMMON_MESSAGES.CMMSG47}`,
     paginationContainer: "nav[aria-label='pagination']",
     columns: {
       id: 0,
@@ -68,18 +66,18 @@ export const af100Data = {
     tabTitle: "商品管理｜ギフト管理",
     sidebarParent: "ギフト管理",
     sidebarItem: "ギフト一覧",
-    btnSearch: "検索",
-    btnClear: "クリア",
-    btnCreate: "新規登録",
+    btnSearch: COMMON_LABELS.search,
+    btnClear: COMMON_LABELS.clear,
+    btnCreate: COMMON_LABELS.create,
     defaultCategory: "全てカテゴリー",
     defaultStatus: "全てステータス",
     defaultAnimationType: "全て演出種類",
-    emptyState: "一致する検索結果はありません",
+    emptyState: COMMON_MESSAGES.CMMSG47,
     paginationPrev: "<<前",
     paginationNext: "次>>",
     paginationFirst: "<<",
     paginationLast: ">>",
-    modalCancel: "キャンセル",
+    modalCancel: COMMON_LABELS.cancel,
     priceHeader: "値段",
     validStatuses: ["公開", "非公開"],
     validAnimationTypes: ["通常演出", "シャッター演出", "継続演出"],
@@ -101,8 +99,16 @@ export const af100Data = {
     { tcId: "[AF100-13]", title: "Nhập chữ Nhật (ハート)", value: "ハート" },
     { tcId: "[AF100-14]", title: "Nhập chữ Latin (Heart)", value: "Heart" },
     { tcId: "[AF100-15]", title: "Nhập số (1000)", value: "1000" },
-    { tcId: "[AF100-16]", title: "Nhập ký tự đặc biệt (!@#$%)", value: "!@#$%" },
-    { tcId: "[AF100-17]", title: "Nhập khoảng trắng đầu/cuối (  Star  )", value: "  Star  " },
+    {
+      tcId: "[AF100-16]",
+      title: "Nhập ký tự đặc biệt (!@#$%)",
+      value: "!@#$%",
+    },
+    {
+      tcId: "[AF100-17]",
+      title: "Nhập khoảng trắng đầu/cuối (  Star  )",
+      value: "  Star  ",
+    },
   ],
   statusOptions: [
     { tcId: "[AF100-30]", label: "公開", value: "public" },
@@ -115,15 +121,33 @@ export const af100Data = {
     { tcId: "[AF100-36]", label: "継続演出", value: "continuous" },
   ],
   paginationTamperingCases: [
-    { tcId: "[AF100-76]", title: "URL Tampering ?page=-1", query: { page: "-1" } },
-    { tcId: "[AF100-77]", title: "URL Tampering ?page=99999", query: { page: "99999" } },
-    { tcId: "[AF100-78]", title: "URL Tampering ?page=abc", query: { page: "abc" } },
+    {
+      tcId: "[AF100-76]",
+      title: "URL Tampering ?page=<negative>",
+      query: { page: String(-generateRandomNumber(1, 100)) },
+    },
+    {
+      tcId: "[AF100-77]",
+      title: "URL Tampering ?page=<out_of_range>",
+      query: { page: String(generateRandomNumber(90000, 999999)) },
+    },
+    {
+      tcId: "[AF100-78]",
+      title: "URL Tampering ?page=<non_numeric>",
+      query: { page: generateRandomString(5) },
+    },
   ],
   sampleKeywords: {
-    deepLinkKeyword: "Heart",
+    get deepLinkKeyword() {
+      return `Gift_${generateRandomString(5)}`;
+    },
     deepLinkStatus: "public",
-    reloadKeyword: "Star",
-    pasteKeyword: "Star",
+    get reloadKeyword() {
+      return `Reload_${generateRandomString(5)}`;
+    },
+    get pasteKeyword() {
+      return `Paste_${generateRandomString(5)}`;
+    },
   },
   dynamicHelpers: {
     nonExistentKeyword: () => `NoGift_${Date.now()}`,

@@ -3,12 +3,17 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
-import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
 import { AGENCY_COMMON } from "../common/agencyCommonData.js";
+import { generateRandomString, generateRandomNumber, generateRandomEmail } from "../../utils/helpers.js";
+
+const generateRandomDigits = (length) =>
+  Array.from({ length }, () => generateRandomNumber(0, 9)).join("");
 
 export const ad301Data = {
   routes: {
     detail: (agencyId = 1) => `/agencies/detail/${agencyId}?tab=detail`,
+    detailUrlRegex: (agencyId = 1) => new RegExp(`/agencies/detail/${agencyId}`),
     revenueTabRegex: /agencies\/detail\/\d+.*tab=revenue/,
     buildQuery: (params = {}) => {
       const searchParams = new URLSearchParams();
@@ -63,18 +68,18 @@ export const ad301Data = {
     contactPhoneLabel: "電話番号",
     contactEmailLabel: "メールアドレス",
     statusLabel: "ステータス",
-    btnSave: "保存",
-    btnDelete: "削除",
+    btnSave: COMMON_LABELS.save,
+    btnDelete: COMMON_LABELS.delete,
     btnChangePassword: "パスワード変更",
     btnSelectImage: "画像を選択",
     btnSelectImageRegex: /画像(を選択|をアップロード|アップロード)/,
     statusActive: "利用中",
     statusInactive: "停止中",
-    modalConfirmDelete: "削除",
+    modalConfirmDelete: COMMON_LABELS.delete,
     modalConfirmDeleteRegex: /削除/,
     modalConfirmStatus: "停止する",
     modalConfirmStatusRegex: /停止|確認/,
-    modalCancel: "キャンセル",
+    modalCancel: COMMON_LABELS.cancel,
     modalCancelRegex: /キャンセル/,
   },
 
@@ -119,21 +124,25 @@ export const ad301Data = {
     updatedContactName: "佐藤 健太郎",
     code: "ad301test01",
     contactName: "佐藤 健",
-    contactPhone: "09087654321",
-    contactEmail: "ad301_owner@example.com",
-    newValidEmail: "new_owner_ad301@example.com",
+    contactPhone: `090${generateRandomDigits(8)}`,
+    contactEmail: generateRandomEmail(true),
+    newValidEmail: generateRandomEmail(true),
     newPasswordValid: "Password123!",
-    shortCode: "ab",
+    shortCode: generateRandomString(2, true).toLowerCase(),
     spaceCode: "ag 01",
-    minContactName: "A",
-    validPhone: "09088887777",
-    minPhone: "01234",
-    maxPhone: "09012345678901234567",
-    shortPhone: "0123",
+    minContactName: generateRandomString(1),
+    validPhone: `090${generateRandomDigits(8)}`,
+    minPhone: generateRandomDigits(5),
+    maxPhone: generateRandomDigits(20),
+    shortPhone: generateRandomDigits(4),
     invalidEmail: "invalid-email",
   },
   statusValues: {
     active: "1",
     inactive: "2",
+  },
+  attributes: {
+    tabState: "data-state",
+    activeState: "active",
   },
 };

@@ -7,6 +7,16 @@ import { AF300GiftDetailPage } from "../../../src/pages/gift/AF300Page.js";
 import { buildGiftPayload } from "../../../src/test-data/gift/apiAf200Data.js";
 import { af300Data } from "../../../src/test-data/gift/af300Data.js";
 
+async function resolveSeededGiftId(seedRes, listApi, giftName) {
+  const seedBody = await seedRes.json();
+  const directId = seedBody.id || seedBody.data?.id;
+  if (directId) return directId;
+
+  const searchRes = await listApi.getGiftList({ queryParams: { keyword: giftName } });
+  const searchBody = await searchRes.json();
+  return searchBody.data?.[0]?.id;
+}
+
 test.describe("E2E AF300: Gift Lifecycle (Seed API -> Edit UI -> Verify GET -> Cleanup Delete)", () => {
   test("[AF300-E2E-01]: Seed gift via API -> Open AF300 & edit Coin price -> Verify API -> Delete Cleanup", async ({
     page,
@@ -17,27 +27,21 @@ test.describe("E2E AF300: Gift Lifecycle (Seed API -> Edit UI -> Verify GET -> C
     const detailApi = new AF300GiftDetailAPI(authenticatedRequest);
     const payload = buildGiftPayload();
     const seedRes = await createApi.createGift({ payload });
-    expect([200, 201]).toContain(seedRes.status());
-    const seedBody = await seedRes.json();
-    let giftId = seedBody.id || seedBody.data?.id;
-    if (!giftId) {
-      const searchRes = await listApi.getGiftList({ queryParams: { keyword: payload.name } });
-      const searchBody = await searchRes.json();
-      giftId = searchBody.data?.[0]?.id;
-    }
+    expect(seedRes.status()).toBe(HTTP_STATUS_CODE.CREATED);
 
-    if (giftId) {
-      const detailPage = new AF300GiftDetailPage(page);
-      await detailPage.goto(giftId);
-      const upd = af300Data.buildUpdateData();
-      await detailPage.nameInput.fill(upd.name);
-      await detailPage.clickSave();
+    const giftId = await resolveSeededGiftId(seedRes, listApi, payload.name);
+    test.skip(!giftId, "Không tìm thấy gift tạm vừa tạo");
 
-      const getRes = await detailApi.getGiftDetail(giftId);
-      expect(getRes.status()).toBe(HTTP_STATUS_CODE.OK);
+    const detailPage = new AF300GiftDetailPage(page);
+    await detailPage.goto(giftId);
+    const upd = af300Data.buildUpdateData();
+    await detailPage.nameInput.fill(upd.name);
+    await detailPage.clickSave();
 
-      const delRes = await detailApi.deleteGift(giftId);
-      expect([200, 204]).toContain(delRes.status());
-    }
+    const getRes = await detailApi.getGiftDetail(giftId);
+    expect(getRes.status()).toBe(HTTP_STATUS_CODE.OK);
+
+    const delRes = await detailApi.deleteGift(giftId);
+    expect(delRes.status()).toBe(HTTP_STATUS_CODE.OK);
   });
 });

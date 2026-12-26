@@ -139,5 +139,47 @@ export const zeroHardcodePlugin = {
         };
       },
     },
+
+    /**
+     * Core Rule 3: Disallow asserting HTTP status against an array (e.g., expect([400, 422]).toContain(res.status())).
+     */
+    "no-array-status-assertion": {
+      meta: {
+        type: "problem",
+        docs: {
+          description: "Disallow asserting HTTP status with .toContain(res.status()); require exact single status via .toBe().",
+        },
+        schema: [],
+      },
+      create(context) {
+        return {
+          CallExpression(node) {
+            if (
+              node.callee.type !== "MemberExpression" ||
+              node.callee.computed ||
+              node.callee.property.name !== "toContain"
+            ) {
+              return;
+            }
+
+            const statusArg = node.arguments[0];
+            const isStatusCall =
+              statusArg &&
+              statusArg.type === "CallExpression" &&
+              statusArg.callee.type === "MemberExpression" &&
+              !statusArg.callee.computed &&
+              statusArg.callee.property.name === "status";
+
+            if (isStatusCall) {
+              context.report({
+                node,
+                message:
+                  "Do not assert HTTP status against an array with .toContain(res.status()). Use expect(res.status()).toBe(expectedStatus) for a single exact status code.",
+              });
+            }
+          },
+        };
+      },
+    },
   },
 };

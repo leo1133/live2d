@@ -1,4 +1,8 @@
-import { HTTP_STATUS_CODE, CONTENT_TYPE, METHODS } from "../../../src/utils/constants.js";
+import {
+  HTTP_STATUS_CODE,
+  CONTENT_TYPE,
+  METHODS,
+} from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { UserAPI } from "../../../src/api/user/AE100API.js";
 import { userData } from "../../../src/test-data/user/apiAe100Data.js";
@@ -6,6 +10,48 @@ import { loadUserListCsvCases } from "../../../src/utils/csvHelper.js";
 import { generateOtherMethodNotChoose } from "../../../src/utils/helpers.js";
 
 const csvTestCases = loadUserListCsvCases(userData.csvPath);
+
+function resolveCsvUserExpectedStatus(testName, actualStatus, expectedStatus) {
+  const isSecurityPayload = /sql|xss|injection/i.test(testName);
+  if (isSecurityPayload && actualStatus === HTTP_STATUS_CODE.FORBIDDEN) {
+    return HTTP_STATUS_CODE.FORBIDDEN;
+  }
+  return expectedStatus;
+}
+
+async function verifyCsvUserResponse(response, expectedStatus) {
+  if (response.status() === HTTP_STATUS_CODE.FORBIDDEN) return;
+  if (expectedStatus === userData.expectedResponses.success.status) {
+    const body = await response.json();
+    expect(body).toMatchObject(userData.expectedResponses.success.bodySchema);
+  } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
+    const body = await response.json();
+    expect(body.detail[0]).toMatchObject({
+      loc: ["query", expect.any(String)],
+      msg: expect.any(String),
+    });
+  }
+}
+
+function verifyUserDbOptionalFields(apiItem, dbItem) {
+  if (dbItem.agency_name) {
+    expect(apiItem.agency_name).toBe(dbItem.agency_name);
+  }
+  if (dbItem.streamer_type !== null && dbItem.streamer_type !== undefined) {
+    expect(Number(apiItem.streamer_type)).toBe(Number(dbItem.streamer_type));
+  }
+  if (
+    dbItem.total_stream_duration !== null &&
+    dbItem.total_stream_duration !== undefined
+  ) {
+    expect(Number(apiItem.livestream_duration)).toBe(
+      Number(dbItem.total_stream_duration),
+    );
+  }
+  if (dbItem.ekyc_status !== null && dbItem.ekyc_status !== undefined) {
+    expect(Number(apiItem.ekyc_status)).toBe(Number(dbItem.ekyc_status));
+  }
+}
 
 test.describe("API GET List User Test Suite", () => {
   test.describe("1. Happy Path Cases", () => {
@@ -102,13 +148,9 @@ test.describe("API GET List User Test Suite", () => {
         } = userData.expectedResponses.invalidMethod;
 
         expect(response.status()).toBe(status);
-        if (contentType) {
-          expect(response.headers()["content-type"]).toContain(contentType);
-        }
-        if (expectedBody) {
-          const body = await response.json();
-          expect(body.detail).toBe(expectedBody.detail);
-        }
+        expect(response.headers()["content-type"]).toContain(contentType);
+        const body = await response.json();
+        expect(body.detail).toBe(expectedBody.detail);
       });
     });
   });
@@ -136,8 +178,7 @@ test.describe("API GET List User Test Suite", () => {
               headers,
             });
 
-            // Assert Status Code thuộc mảng cho phép (vd: [HTTP_STATUS_CODE.OK] hoặc [HTTP_STATUS_CODE.OK, HTTP_STATUS_CODE.NOT_ACCEPTABLE])
-            expect(expectedStatus).toContain(response.status());
+            expect(response.status()).toBe(expectedStatus[0]);
           });
         },
       );
@@ -194,31 +235,13 @@ test.describe("API GET List User Test Suite", () => {
             headers,
           });
 
-          const isSecurityPayload = /sql|xss|injection/i.test(testName);
-
-          // 4.1. Assert Status Code (chấp nhận 403 khi AWS WAF chặn payload SQLi/XSS ở lớp edge)
-          if (isSecurityPayload) {
-            expect([expectedStatus, HTTP_STATUS_CODE.FORBIDDEN]).toContain(response.status());
-          } else {
-            expect(response.status()).toBe(expectedStatus);
-          }
-
-          // 4.2. Dynamic Assert Response Body theo Status Code
-          if (response.status() === HTTP_STATUS_CODE.FORBIDDEN) {
-            return;
-          }
-          if (expectedStatus === userData.expectedResponses.success.status) {
-            const body = await response.json();
-            expect(body).toMatchObject(
-              userData.expectedResponses.success.bodySchema,
-            );
-          } else if (expectedStatus === HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY) {
-            const body = await response.json();
-            expect(body.detail[0]).toMatchObject({
-              loc: ["query", expect.any(String)],
-              msg: expect.any(String),
-            });
-          }
+          const resolvedStatus = resolveCsvUserExpectedStatus(
+            testName,
+            response.status(),
+            expectedStatus,
+          );
+          expect(response.status()).toBe(resolvedStatus);
+          await verifyCsvUserResponse(response, expectedStatus);
         });
       },
     );
@@ -278,83 +301,52 @@ test.describe("API GET List User Test Suite", () => {
       expect(response.status()).toBe(HTTP_STATUS_CODE.OK);
       const body = await response.json();
 
-      if (body.data.length > 0) {
-        const randomIndex = Math.floor(Math.random() * body.data.length);
-        const apiItem = body.data[randomIndex];
+      test.skip(body.data.length === 0, "⚠️ Không có user nào để đối soát");
+      const randomIndex = Math.floor(Math.random() * body.data.length);
+      const apiItem = body.data[randomIndex];
 
-        // Lấy bản ghi tương ứng từ DB theo ID
-        const dbItem = await db.getUserManagementById(apiItem.user_id);
-        expect(dbItem).not.toBeNull();
-        expect(dbItem).toBeDefined();
+      const dbItem = await db.getUserManagementById(apiItem.user_id);
+      expect(dbItem).not.toBeNull();
+      expect(dbItem).toBeDefined();
 
-        // 1. Thông tin định danh cơ bản
-        expect(apiItem.user_id).toBe(Number(dbItem.id));
-        expect(apiItem.user_uid).toBe(dbItem.code);
-        expect(apiItem.user_name).toBe(dbItem.display_name);
-        expect(apiItem.status).toBe(dbItem.status);
+      expect(apiItem.user_id).toBe(Number(dbItem.id));
+      expect(apiItem.user_uid).toBe(dbItem.code);
+      expect(apiItem.user_name).toBe(dbItem.display_name);
+      expect(apiItem.status).toBe(dbItem.status);
 
-        // 2. Agency & Streamer Type
-        if (dbItem.agency_name) {
-          expect(apiItem.agency_name).toBe(dbItem.agency_name);
-        }
-        if (
-          dbItem.streamer_type !== null &&
-          dbItem.streamer_type !== undefined
-        ) {
-          expect(Number(apiItem.streamer_type)).toBe(
-            Number(dbItem.streamer_type),
-          );
-        }
+      expect(Number(apiItem.following_count)).toBe(
+        Number(dbItem.following_count || 0),
+      );
+      expect(Number(apiItem.follower_count)).toBe(
+        Number(dbItem.follower_count || 0),
+      );
+      expect(Number(apiItem.livestream_like_count)).toBe(
+        Number(dbItem.livestream_like_count || 0),
+      );
 
-        // 3. Chỉ số tương tác (Social counts)
-        expect(Number(apiItem.following_count)).toBe(
-          Number(dbItem.following_count || 0),
-        );
-        expect(Number(apiItem.follower_count)).toBe(
-          Number(dbItem.follower_count || 0),
-        );
-        expect(Number(apiItem.livestream_like_count)).toBe(
-          Number(dbItem.livestream_like_count || 0),
-        );
+      expect(Number(apiItem.gift_sales)).toBe(Number(dbItem.gift_sales || 0));
+      expect(Number(apiItem.two_shot_sales)).toBe(
+        Number(dbItem.two_shot_sales || 0),
+      );
+      expect(Number(apiItem.whisper_sales)).toBe(
+        Number(dbItem.whisper_sales || 0),
+      );
+      expect(Number(apiItem.yell_sales)).toBe(Number(dbItem.yell_sales || 0));
+      expect(Number(apiItem.familia_sales)).toBe(
+        Number(dbItem.familia_sales || 0),
+      );
 
-        // 4. Thời lượng livestream & Lần cuối livestream
-        if (
-          dbItem.total_stream_duration !== null &&
-          dbItem.total_stream_duration !== undefined
-        ) {
-          expect(Number(apiItem.livestream_duration)).toBe(
-            Number(dbItem.total_stream_duration),
-          );
-        }
-
-        // 5. Doanh thu theo nguồn
-        expect(Number(apiItem.gift_sales)).toBe(Number(dbItem.gift_sales || 0));
-        expect(Number(apiItem.two_shot_sales)).toBe(
-          Number(dbItem.two_shot_sales || 0),
-        );
-        expect(Number(apiItem.whisper_sales)).toBe(
-          Number(dbItem.whisper_sales || 0),
-        );
-        expect(Number(apiItem.yell_sales)).toBe(Number(dbItem.yell_sales || 0));
-        expect(Number(apiItem.familia_sales)).toBe(
-          Number(dbItem.familia_sales || 0),
-        );
-
-        // 6. Trạng thái xác thực danh tính
-        if (dbItem.ekyc_status !== null && dbItem.ekyc_status !== undefined) {
-          expect(Number(apiItem.ekyc_status)).toBe(Number(dbItem.ekyc_status));
-        }
-      }
+      verifyUserDbOptionalFields(apiItem, dbItem);
     });
 
     test("TC_DB03: Sync data when filtering by Status", async ({ db }) => {
-      const targetStatus = 1;
+      const targetStatus = userData.defaultParams.user_status;
 
       const response = await userApi.getUsers({
         method: METHODS.GET,
         queryParams: {
-          page: 1,
-          items_per_page: 10,
+          page: userData.defaultParams.page,
+          items_per_page: userData.defaultParams.items_per_page,
           user_status: targetStatus,
         },
       });
@@ -363,8 +355,8 @@ test.describe("API GET List User Test Suite", () => {
       const body = await response.json();
 
       const dbResult = await db.getUserManagementList({
-        page: 1,
-        itemsPerPage: 10,
+        page: userData.defaultParams.page,
+        itemsPerPage: userData.defaultParams.items_per_page,
         status: targetStatus,
       });
 
@@ -382,16 +374,16 @@ test.describe("API GET List User Test Suite", () => {
         itemsPerPage: 1,
       });
       const keyword =
-        defaultDbData.rows.length > 0
-          ? defaultDbData.rows[0].display_name || defaultDbData.rows[0].code
-          : "admin";
+        defaultDbData.rows[0]?.display_name ||
+        defaultDbData.rows[0]?.code ||
+        "admin";
 
       const response = await userApi.getUsers({
         method: METHODS.GET,
         queryParams: {
-          page: 1,
-          items_per_page: 10,
-          keyword: keyword,
+          page: userData.defaultParams.page,
+          items_per_page: userData.defaultParams.items_per_page,
+          keyword,
         },
       });
 
@@ -399,9 +391,9 @@ test.describe("API GET List User Test Suite", () => {
       const body = await response.json();
 
       const dbResult = await db.getUserManagementList({
-        page: 1,
-        itemsPerPage: 10,
-        keyword: keyword,
+        page: userData.defaultParams.page,
+        itemsPerPage: userData.defaultParams.items_per_page,
+        keyword,
       });
 
       expect(body.total_count).toBe(dbResult.totalCount);

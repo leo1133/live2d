@@ -4,6 +4,44 @@ import { AF400CategoryAPI } from "../../../src/api/gift/AF400API.js";
 import { af400Data } from "../../../src/test-data/gift/af400Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
+async function ensureCreateModalOpen(categoryPage) {
+  if (!(await categoryPage.modalInput.isVisible())) {
+    await categoryPage.openCreateModal();
+  }
+}
+
+async function ensureEditModalOpen(categoryPage) {
+  if (!(await categoryPage.modalInput.isVisible())) {
+    await categoryPage.tableRows.first().click();
+    await categoryPage.modalInput.waitFor({ state: "visible", timeout: af400Data.timeouts.modal });
+  }
+}
+
+async function clickSaveIfVisible(categoryPage) {
+  if ((await categoryPage.modalSaveBtn.count()) > 0 && (await categoryPage.modalSaveBtn.isVisible())) {
+    await categoryPage.modalSaveBtn.click();
+  }
+}
+
+async function closeModalIfVisible(categoryPage) {
+  if ((await categoryPage.modal.count()) > 0 && (await categoryPage.modal.isVisible())) {
+    await categoryPage.closeModal();
+  }
+}
+
+async function openAndCancelDeleteIfVisible(categoryPage, sharedPage) {
+  if ((await categoryPage.deleteButtons.count()) > 0 && (await categoryPage.deleteButtons.first().isVisible())) {
+    await categoryPage.deleteButtons.first().click();
+    await categoryPage.alertDialog.first().waitFor({ state: "visible", timeout: af400Data.timeouts.modal }).catch(() => {});
+    if ((await categoryPage.alertDialogCancelBtn.count()) > 0 && (await categoryPage.alertDialogCancelBtn.first().isVisible())) {
+      await categoryPage.alertDialogCancelBtn.first().click();
+    } else {
+      await sharedPage.keyboard.press("Escape");
+    }
+    await categoryPage.alertDialog.first().waitFor({ state: "hidden", timeout: af400Data.timeouts.modal }).catch(() => {});
+  }
+}
+
 test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
   let sharedPage;
   let categoryPage;
@@ -39,18 +77,16 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
 
   test.describe("1. Common, Navigation & Category List", () => {
     test("[AF400-1]: Sidebar menu and tab title display validly", async () => {
-      if ((await categoryPage.sidebarMenu.count()) > 0) {
-        await expect(categoryPage.sidebarMenu.first()).toBeVisible();
-      }
+      test.skip((await categoryPage.sidebarMenu.count()) === 0, "Sidebar menu not rendered");
+      await expect(categoryPage.sidebarMenu.first()).toBeVisible();
       const title = await sharedPage.title();
       expect(title.length).toBeGreaterThan(0);
     });
 
     test("[AF400-2]: Inbound URL matches /gifts/categories and displays Breadcrumb", async () => {
       expect(sharedPage.url()).toContain(af400Data.routes.giftCategories);
-      if ((await categoryPage.breadcrumb.count()) > 0) {
-        await expect(categoryPage.breadcrumb.first()).toBeVisible();
-      }
+      test.skip((await categoryPage.breadcrumb.count()) === 0, "Breadcrumb not rendered");
+      await expect(categoryPage.breadcrumb.first()).toBeVisible();
     });
 
     test("[AF400-3]: F5 reload preserves category list order without errors", async () => {
@@ -83,9 +119,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
 
     for (const tc of af400Data.createInvalidCases) {
       test(`${tc.tcId}: Create Modal - ${tc.title}`, async () => {
-        if (!(await categoryPage.modalInput.isVisible())) {
-          await categoryPage.openCreateModal();
-        }
+        await ensureCreateModalOpen(categoryPage);
         await categoryPage.modalInput.fill(tc.value);
         await categoryPage.modalAddBtn.click();
         await expect(categoryPage.table).toBeVisible();
@@ -93,9 +127,7 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
     }
 
     test("[AF400-28]: Canceling creation (closing Modal without saving) does not create a category", async () => {
-      if (!(await categoryPage.modalInput.isVisible())) {
-        await categoryPage.openCreateModal();
-      }
+      await ensureCreateModalOpen(categoryPage);
       await categoryPage.modalInput.fill(af400Data.dynamicHelpers.uniqueCategoryName("Cancel"));
       await categoryPage.closeModal();
       await categoryPage.goto();
@@ -152,14 +184,9 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
 
     for (const tc of af400Data.editValidationCases) {
       test(`${tc.tcId}: Edit Modal - ${tc.title}`, async () => {
-        if (!(await categoryPage.modalInput.isVisible())) {
-          await categoryPage.tableRows.first().click();
-          await categoryPage.modalInput.waitFor({ state: "visible", timeout: af400Data.timeouts.modal });
-        }
+        await ensureEditModalOpen(categoryPage);
         await categoryPage.modalInput.fill(tc.value);
-        if ((await categoryPage.modalSaveBtn.count()) > 0 && (await categoryPage.modalSaveBtn.isVisible())) {
-          await categoryPage.modalSaveBtn.click();
-        }
+        await clickSaveIfVisible(categoryPage);
         await expect(categoryPage.table).toBeVisible();
       });
     }
@@ -173,23 +200,12 @@ test.describe.serial("UI AF400: Gift Manage - Gift Category", () => {
     test("[AF400-11]: Focusing and pressing Enter on category name opens Edit Modal", async () => {
       await categoryPage.tableRows.first().focus();
       await sharedPage.keyboard.press("Enter");
-      if ((await categoryPage.modal.count()) > 0 && (await categoryPage.modal.isVisible())) {
-        await categoryPage.closeModal();
-      }
+      await closeModalIfVisible(categoryPage);
       await expect(categoryPage.table).toBeVisible();
     });
 
     test("[AF400-14]: Clicking Delete button (if present) and Cancel preserves the list", async () => {
-      if ((await categoryPage.deleteButtons.count()) > 0 && (await categoryPage.deleteButtons.first().isVisible())) {
-        await categoryPage.deleteButtons.first().click();
-        await categoryPage.alertDialog.first().waitFor({ state: "visible", timeout: af400Data.timeouts.modal }).catch(() => {});
-        if ((await categoryPage.alertDialogCancelBtn.count()) > 0 && (await categoryPage.alertDialogCancelBtn.first().isVisible())) {
-          await categoryPage.alertDialogCancelBtn.first().click();
-        } else {
-          await sharedPage.keyboard.press("Escape");
-        }
-        await categoryPage.alertDialog.first().waitFor({ state: "hidden", timeout: af400Data.timeouts.modal }).catch(() => {});
-      }
+      await openAndCancelDeleteIfVisible(categoryPage, sharedPage);
       await expect(categoryPage.table).toBeVisible();
     });
   });

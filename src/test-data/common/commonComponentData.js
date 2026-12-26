@@ -3,6 +3,8 @@
  * Tuân thủ Guardrail #9: Zero Raw Selectors trong Component/POM.
  */
 
+import { COMMON_MESSAGES, COMMON_LABELS, COMMON_PAGINATION } from "./commonMessages.js";
+
 export const commonComponentData = {
   timeouts: {
     visibility: 5000,
@@ -12,10 +14,10 @@ export const commonComponentData = {
   pagination: {
     selectors: {
       container: 'nav[data-slot="pagination"], nav[aria-label="pagination" i], .pagination',
-      prevButton: 'button[aria-label="前のページへ"], button[aria-label="Previous Page"], button:has-text("<<前"), button:has-text("前へ")',
-      nextButton: 'button[aria-label="次のページへ"], button[aria-label="Next Page"], button:has-text("次>>"), button:has-text("次へ")',
-      firstButton: 'button[aria-label="最初のページへ"], button[aria-label="First Page"]',
-      lastButton: 'button[aria-label="最後のページへ"], button[aria-label="Last Page"]',
+      prevButton: `button[aria-label="${COMMON_PAGINATION.prevPage}"], button[aria-label="Previous Page"], button:has-text("<<前"), button:has-text("前へ")`,
+      nextButton: `button[aria-label="${COMMON_PAGINATION.nextPage}"], button[aria-label="Next Page"], button:has-text("次>>"), button:has-text("次へ")`,
+      firstButton: `button[aria-label="${COMMON_PAGINATION.firstPage}"], button[aria-label="First Page"]`,
+      lastButton: `button[aria-label="${COMMON_PAGINATION.lastPage}"], button[aria-label="Last Page"]`,
       activePage: 'button[aria-current="page"], button[data-active="true"], .active',
     },
   },
@@ -30,9 +32,9 @@ export const commonComponentData = {
   confirmModal: {
     selectors: {
       dialog: '[role="dialog"], [role="alertdialog"], .modal',
-      confirmButton: 'button:has-text("削除"), button:has-text("確認"), button:has-text("OK"), button:has-text("はい"), button:has-text("変更")',
-      cancelButton: 'button:has-text("キャンセル"), button:has-text("Cancel"), button:has-text("いいえ")',
-      closeButton: 'button[aria-label="Close"], button[aria-label="閉じる"]',
+      confirmButton: `button:has-text("${COMMON_LABELS.delete}"), button:has-text("確認"), button:has-text("OK"), button:has-text("はい"), button:has-text("変更")`,
+      cancelButton: `button:has-text("${COMMON_LABELS.cancel}"), button:has-text("Cancel"), button:has-text("いいえ")`,
+      closeButton: `button[aria-label="Close"], button[aria-label="${COMMON_LABELS.close}"]`,
     },
   },
 
@@ -44,7 +46,7 @@ export const commonComponentData = {
       cell: "td",
       emptyState: '[data-testid="empty-state"], .empty-state',
     },
-    emptyText: "一致する検索結果はありません。",
+    emptyText: COMMON_MESSAGES.CMMSG47,
   },
 
   toast: {
@@ -73,9 +75,9 @@ export const commonComponentData = {
   searchFilterBar: {
     selectors: {
       searchInput: 'input[type="search"], input[type="text"][name="q"], input[name="keyword"]',
-      clearIcon: 'button[aria-label*="clear" i], button[aria-label*="クリア"], [data-testid="clear-search"]',
-      searchButton: 'button:has-text("検索"), button:has-text("Search")',
-      clearButton: 'button:has-text("クリア"), button:has-text("Clear")',
+      clearIcon: `button[aria-label*="clear" i], button[aria-label*="${COMMON_LABELS.clear}"], [data-testid="clear-search"]`,
+      searchButton: `button:has-text("${COMMON_LABELS.search}"), button:has-text("Search")`,
+      clearButton: `button:has-text("${COMMON_LABELS.clear}"), button:has-text("Clear")`,
     },
   },
 
@@ -83,7 +85,7 @@ export const commonComponentData = {
     selectors: {
       fileInput: 'input[type="file"]',
       previewImage: 'img[src^="blob:"], img[src^="data:"], [data-testid="upload-preview"] img',
-      removeButton: 'button[aria-label*="remove" i], button[aria-label*="削除"], [data-testid="remove-file"]',
+      removeButton: `button[aria-label*="remove" i], button[aria-label*="${COMMON_LABELS.delete}"], [data-testid="remove-file"]`,
     },
   },
 

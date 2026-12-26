@@ -1,4 +1,4 @@
-import { HTTP_STATUS_CODE } from "../../../src/utils/constants.js";
+import { HTTP_STATUS_CODE, METHODS } from "../../../src/utils/constants.js";
 import { test, expect } from "../../../src/fixtures/baseTest.js";
 import { AF200GiftCreatePage } from "../../../src/pages/gift/AF200Page.js";
 import { AF100GiftListAPI } from "../../../src/api/gift/AF100API.js";
@@ -17,10 +17,12 @@ test.describe("E2E AF200: Gift Create -> Verify API & DB Persistence (Closed-Loo
     await createPage.fillForm(formData);
 
     const [res] = await Promise.all([
-      page.waitForResponse((r) => r.url().includes(ENDPOINTS.GIFT.CREATE) && r.request().method() === "POST"),
+      page.waitForResponse(
+        (r) => r.url().includes(ENDPOINTS.GIFT.CREATE) && r.request().method() === METHODS.POST,
+      ),
       createPage.clickSave(),
     ]);
-    expect([200, 201]).toContain(res.status());
+    expect(res.status()).toBe(HTTP_STATUS_CODE.CREATED);
 
     const listApi = new AF100GiftListAPI(authenticatedRequest);
     const detailApi = new AF300GiftDetailAPI(authenticatedRequest);
@@ -28,9 +30,9 @@ test.describe("E2E AF200: Gift Create -> Verify API & DB Persistence (Closed-Loo
     expect(listRes.status()).toBe(HTTP_STATUS_CODE.OK);
     const listBody = await listRes.json().catch(() => ({}));
     const createdGift = (listBody.data || []).find((g) => g.name === formData.name);
-    if (createdGift?.id) {
-      const delRes = await detailApi.deleteGift(createdGift.id);
-      expect([200, 204]).toContain(delRes.status());
-    }
+
+    test.skip(!createdGift?.id, "Không tìm thấy gift tạm vừa tạo để dọn dẹp");
+    const delRes = await detailApi.deleteGift(createdGift.id);
+    expect(delRes.status()).toBe(HTTP_STATUS_CODE.OK);
   });
 });

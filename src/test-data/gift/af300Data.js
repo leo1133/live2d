@@ -2,10 +2,15 @@
  * Test Data & Selectors cho màn hình AF300 — Gift Manage: Gift Update / Delete (ギフト更新・削除)
  * Nguồn Spec: Google Sheet AF300 + AF500 + CMR50
  */
+import { UI_ROUTES } from "../../config/endpoint.js";
+import { COMMON_LABELS } from "../common/commonMessages.js";
+import { generateRandomNumber } from "../../utils/helpers.js";
+import { af200Data } from "./af200Data.js";
+
 export const af300Data = {
   routes: {
-    giftList: "/gifts",
-    giftDetail: (id) => `/gifts/detail/${id}`,
+    giftList: UI_ROUTES.GIFT.LIST,
+    giftDetail: UI_ROUTES.GIFT.DETAIL,
   },
   timeouts: {
     pageLoad: 15000,
@@ -16,7 +21,7 @@ export const af300Data = {
   selectors: {
     pageRoot: "main, body",
     breadcrumb: "nav[aria-label='breadcrumb'], .breadcrumb",
-    breadcrumbGiftList: "nav[aria-label='breadcrumb'] a[href*='/gifts'], .breadcrumb a[href*='/gifts']",
+    breadcrumbGiftList: `nav[aria-label='breadcrumb'] a[href*='${UI_ROUTES.GIFT.LIST}'], .breadcrumb a[href*='${UI_ROUTES.GIFT.LIST}']`,
     animationTypeRadio: (val) => `#animation_type-${val}`,
     nameInput: "input[placeholder='ギフト名を入力してください']",
     fileInputs: "input[type='file']",
@@ -32,39 +37,23 @@ export const af300Data = {
     addCategoryBtn: "[data-testid='add-category-popover-btn']",
     popoverCategoryNameInput: "[data-testid='popover-category-name-input']",
     popoverCategorySubmitBtn: "button:has-text('追加する')",
-    saveBtn: "button:has-text('保存')",
-    cancelBtn: "button:has-text('キャンセル')",
-    deleteBtn: "button:has-text('削除')",
+    saveBtn: `button:has-text('${COMMON_LABELS.save}')`,
+    cancelBtn: `button:has-text('${COMMON_LABELS.cancel}')`,
+    deleteBtn: `button:has-text('${COMMON_LABELS.delete}')`,
     modal: "[role='dialog'], [role='alertdialog']",
-    modalCancelBtn: "[role='dialog'] button:has-text('キャンセル'), [role='alertdialog'] button:has-text('キャンセル')",
+    modalCancelBtn: `[role='dialog'] button:has-text('${COMMON_LABELS.cancel}'), [role='alertdialog'] button:has-text('${COMMON_LABELS.cancel}')`,
     modalOkBtn: "[role='dialog'] button:has-text('OK'), [role='alertdialog'] button:has-text('OK'), [role='dialog'] button:has-text('はい')",
-    previewCloseBtn: "button:has-text('閉じる')",
-    fileDeleteBtn: "button:has-text('削除')",
+    previewCloseBtn: `button:has-text('${COMMON_LABELS.close}')`,
+    fileDeleteBtn: `button:has-text('${COMMON_LABELS.delete}')`,
   },
   labels: {
-    btnSave: "保存",
-    btnCancel: "キャンセル",
-    btnDelete: "削除",
+    btnSave: COMMON_LABELS.save,
+    btnCancel: COMMON_LABELS.cancel,
+    btnDelete: COMMON_LABELS.delete,
   },
-  animationTypes: {
-    normal: "1",
-    shutter: "2",
-    continuous: "3",
-  },
-  assets: {
-    sampleIconPath: "src/test-data/assets/test_banner.png",
-  },
-  fileUploadInvalidPayloads: {
-    emptyPng: { name: "empty.png", mimeType: "image/png", buffer: Buffer.alloc(0) },
-    invalidTxt: { name: "invalid.txt", mimeType: "text/plain", buffer: Buffer.from("plain text") },
-    invalidMp4: { name: "video.mp4", mimeType: "video/mp4", buffer: Buffer.from("fake mp4") },
-    oversizedPng: { name: "oversized.png", mimeType: "image/png", buffer: Buffer.alloc(5 * 1024 * 1024 + 1024, 0) },
-    validGif: {
-      name: "anim.gif",
-      mimeType: "image/gif",
-      buffer: Buffer.from("GIF89a\x01\x00\x01\x00\x80\x00\x00\xff\xff\xff\x00\x00\x00!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;", "binary"),
-    },
-  },
+  animationTypes: af200Data.animationTypes,
+  assets: af200Data.assets,
+  fileUploadInvalidPayloads: af200Data.fileUploadInvalidPayloads,
   nameUpdateCases: [
     { tcId: "[AF300-11]", title: "Sửa tên hợp lệ (新ギフト10)", value: "新ギフト10" },
     { tcId: "[AF300-12]", title: "Biên đúng Max = 10 ký tự", value: "1234567890" },
@@ -93,7 +82,7 @@ export const af300Data = {
   ],
   buildUpdateData: (overrides = {}) => ({
     name: `U${Date.now().toString().slice(-6)}`,
-    price: "300",
+    price: String(generateRandomNumber(100, 9999)),
     ...overrides,
   }),
 };

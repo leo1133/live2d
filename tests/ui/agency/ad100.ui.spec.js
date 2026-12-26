@@ -1,7 +1,14 @@
 import { test, expect } from "../../../src/fixtures/baseTest.js";
-import { AD100Page, AD100AgencyListPage } from "../../../src/pages/agency/AD100Page.js";
+import { AD100AgencyListPage } from "../../../src/pages/agency/AD100Page.js";
 import { ad100Data } from "../../../src/test-data/agency/ad100Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
+
+async function isNextPageEnabled(agencyPage) {
+  return (
+    (await agencyPage.nextPageButton.count()) > 0 &&
+    (await agencyPage.nextPageButton.isEnabled())
+  );
+}
 
 test.describe.serial("UI AD100: Agency List / Search", () => {
   let sharedPage;
@@ -37,9 +44,8 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
   test.describe("1. Common & Navigation", () => {
     // @tc: [AD100-1] - Check hiển thị menu & sidebar
     test("[AD100-1]: Sidebar menu displays completely and highlights active Agency List", async () => {
-      if (await agencyPage.sidebarMenu.count() > 0) {
-        await expect(agencyPage.sidebarMenu).toBeVisible();
-      }
+      test.skip((await agencyPage.sidebarMenu.count()) === 0, "Sidebar menu không hiển thị trên viewport hiện tại");
+      await expect(agencyPage.sidebarMenu).toBeVisible();
     });
 
     // @tc: [AD100-2] - Check điều hướng menu sidebar
@@ -90,9 +96,8 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
     // @tc: [AD100-8] & [AD100-9] - Check Breadcrumbs
     test("[AD100-8][AD100-9]: Verify breadcrumb Agency Management display and no reload on click", async () => {
       await agencyPage.goto();
-      if (await agencyPage.breadcrumb.count() > 0) {
-        await expect(agencyPage.breadcrumb).toBeVisible();
-      }
+      test.skip((await agencyPage.breadcrumb.count()) === 0, "Breadcrumb không hiển thị");
+      await expect(agencyPage.breadcrumb).toBeVisible();
     });
   });
 
@@ -198,9 +203,8 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
 
     // @tc: [AD100-22] - Check hiển thị và giá trị mặc định
     test("[AD100-22]: Status dropdown displays All by default", async () => {
-      if (await agencyPage.statusDropdown.count() > 0) {
-        await expect(agencyPage.statusDropdown).toBeVisible();
-      }
+      test.skip((await agencyPage.statusDropdown.count()) === 0, "Status dropdown không hiển thị");
+      await expect(agencyPage.statusDropdown).toBeVisible();
     });
 
     // @tc: [AD100-24] - Chọn option '利用中' (Active)
@@ -271,18 +275,16 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
 
     // @tc: [AD100-47] - Sort cột 作成日
     test("[AD100-47]: Clicking column header toggles sort order", async () => {
-      if (await agencyPage.tableHeaderCreatedAt.count() > 0) {
-        await agencyPage.clickSortCreatedAt();
-        await expect(agencyPage.table).toBeVisible();
-      }
+      test.skip((await agencyPage.tableHeaderCreatedAt.count()) === 0, "Không có cột CreatedAt để sort");
+      await agencyPage.clickSortCreatedAt();
+      await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-48] - Sort cột 変更日
     test("[AD100-48]: Clicking column header toggles sort order", async () => {
-      if (await agencyPage.tableHeaderUpdatedAt.count() > 0) {
-        await agencyPage.clickSortUpdatedAt();
-        await expect(agencyPage.table).toBeVisible();
-      }
+      test.skip((await agencyPage.tableHeaderUpdatedAt.count()) === 0, "Không có cột UpdatedAt để sort");
+      await agencyPage.clickSortUpdatedAt();
+      await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-49] & [AD100-53] - Data mapping & Công thức doanh thu
@@ -333,9 +335,8 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
     // @tc: [AD100-59] - Viewpoint 1: UI Mặc định phân trang
     test("[AD100-59]: Displays full pagination bar per CMR23 when more than 10 records exist", async () => {
       const rowCount = await agencyPage.getRowCount();
-      if (rowCount >= 10) {
-        await expect(agencyPage.paginationContainer).toBeVisible();
-      }
+      test.skip(rowCount < ad100Data.pagination.defaultItemsPerPage, "Chưa đủ 10 bản ghi để hiển thị thanh phân trang");
+      await expect(agencyPage.paginationContainer).toBeVisible();
     });
 
     // @tc: [AD100-60] - Viewpoint 2: Page Size cố định 10 dòng/trang
@@ -346,22 +347,21 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
 
     // @tc: [AD100-61] & [AD100-62] - Viewpoint 3: Chuyển trang trực tiếp & Next/Prev
     test("[AD100-61][AD100-62]: Page navigation via page numbers and Next/Prev buttons works smoothly", async () => {
-      if (await agencyPage.nextPageButton.count() > 0 && await agencyPage.nextPageButton.isEnabled()) {
-        await agencyPage.nextPageButton.click();
-        await agencyPage.waitForLoadingDetached();
-        await expect(agencyPage.table).toBeVisible();
+      test.skip(!(await isNextPageEnabled(agencyPage)), "Không có trang tiếp theo để chuyển trang");
 
-        await agencyPage.prevPageButton.click();
-        await agencyPage.waitForLoadingDetached();
-        await expect(agencyPage.table).toBeVisible();
-      }
+      await agencyPage.nextPageButton.click();
+      await agencyPage.waitForLoadingDetached();
+      await expect(agencyPage.table).toBeVisible();
+
+      await agencyPage.prevPageButton.click();
+      await agencyPage.waitForLoadingDetached();
+      await expect(agencyPage.table).toBeVisible();
     });
 
     // @tc: [AD100-63] - Viewpoint 4: Disabled tại Trang 1
     test("[AD100-63]: Prev and First buttons are disabled on Page 1", async () => {
-      if (await agencyPage.prevPageButton.count() > 0) {
-        await expect(agencyPage.prevPageButton).toBeDisabled();
-      }
+      test.skip((await agencyPage.prevPageButton.count()) === 0, "Không có nút Prev để kiểm tra");
+      await expect(agencyPage.prevPageButton).toBeDisabled();
     });
 
     // @tc: [AD100-65] - Viewpoint 5: Biên 0 bản ghi (Ẩn phân trang, hiện Empty State)
@@ -369,10 +369,9 @@ test.describe.serial("UI AD100: Agency List / Search", () => {
       await agencyPage.fillSearchKeyword(ad100Data.searchTestData.nonExistentKeyword);
       await agencyPage.clickSearch();
       const count = await agencyPage.getRowCount();
-      if (count === 0) {
-        await expect(agencyPage.emptyStateText).toBeVisible();
-        await expect(agencyPage.paginationContainer).not.toBeVisible();
-      }
+      expect(count).toBe(0);
+      await expect(agencyPage.emptyStateText).toBeVisible();
+      await expect(agencyPage.paginationContainer).toBeHidden();
     });
 
     // @tc: [AD100-68] - Viewpoint 8: Reset về Trang 1 khi search mới

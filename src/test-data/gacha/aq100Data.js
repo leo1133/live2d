@@ -1,13 +1,19 @@
-import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
+import {
+  COMMON_MESSAGES,
+  COMMON_LABELS,
+  COMMON_PAGINATION_LABELS,
+  COMMON_PAGINATION,
+} from "../common/commonMessages.js";
+import { generateRandomString } from "../../utils/helpers.js";
+import { UI_ROUTES } from "../../config/endpoint.js";
 
 export const gachaData = {
-  url: "/gachas/avatar-list",
-  dashboardUrl: "/",
+  url: UI_ROUTES.GACHA.AVATAR_LIST,
+  dashboardUrl: UI_ROUTES.DASHBOARD,
   dashboardUrlRegex: /\/$/,
   formatRangeStart: (start) => `${start}〜`,
-  csvPath: "src/test-data/csv/getListGacha.csv",
   titles: {
-    dashboard: "ダッシュボード",
+    dashboard: COMMON_LABELS.dashboard,
   },
   timeouts: {
     elementVisible: 15000,
@@ -25,8 +31,8 @@ export const gachaData = {
     homeBreadcrumb: "ホーム",
     pageHeading: "アバター一覧",
     modelNameInput: "モデル名",
-    searchButton: "検索",
-    clearButton: "クリア",
+    searchButton: COMMON_LABELS.search,
+    clearButton: COMMON_LABELS.clear,
     loadingMessage: "読み込み中",
     statusColumn: "ステータス",
     idColumn: "ID",
@@ -36,12 +42,9 @@ export const gachaData = {
     limitedLabel: "期間限定",
     normalLabel: "ノーマル",
     initialSettingLabel: "初期設定",
-    firstPage: "最初のページへ",
-    prevPage: "前のページへ",
-    nextPage: "次のページへ",
-    lastPage: "最後のページへ",
+    ...COMMON_PAGINATION_LABELS,
     noDataMessage: COMMON_MESSAGES.CMMSG47,
-    paginationFirstPagePrefix: "中 1〜",
+    paginationFirstPagePrefix: COMMON_PAGINATION.firstPagePrefix,
     formatRangeSuffix: (total) => `〜${total} 件`,
   },
   columnIndices: {
@@ -70,7 +73,9 @@ export const gachaData = {
   },
   testInputs: {
     validModelName: "TestModel",
-    invalidModelName: "NOT_FOUND_NAME",
+    get invalidModelName() {
+      return `NOT_FOUND_${generateRandomString(6, true)}`;
+    },
     specialChars: "@#$%^&*()",
     number: "12345",
     space: "   ",
@@ -87,14 +92,8 @@ export const gachaData = {
     { id: "11", type: "khoảng trắng giữa", val: "Te st" },
   ],
   pagination: {
-    defaultPageSize: 10,
-    summaryLocatorRegex: /全 .* 件中 .* 件を表示/,
-    summaryRegex:
-      /全 (\d{1,3}(?:,\d{3})*) 件中 (\d{1,3}(?:,\d{3})*)〜(\d{1,3}(?:,\d{3})*) 件を表示/,
-    firstPage: "最初のページへ",
-    prevPage: "前のページへ",
-    nextPage: "次のページへ",
-    lastPage: "最後のページへ",
+    defaultPageSize: COMMON_PAGINATION.defaultItemsPerPage,
+    ...COMMON_PAGINATION,
     emptyTextRegex: /^$/,
   },
 };

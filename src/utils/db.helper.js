@@ -13,6 +13,7 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
   port: Number(process.env.DB_PORT),
   connectionTimeoutMillis: 5000,
+  statement_timeout: 10000,
   ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
 });
 
@@ -59,13 +60,6 @@ export class DBHelper {
       email,
     ]);
     return res.rows[0];
-  }
-
-  /**
-   * Dọn dẹp/Xóa data sau khi test
-   */
-  static async deleteUserByEmail(email) {
-    await this.query("DELETE FROM users WHERE email = $1", [email]);
   }
 
   /**

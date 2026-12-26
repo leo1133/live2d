@@ -68,7 +68,7 @@ export class SidebarComponent {
     if (!expanded) {
       await parentLocator.click();
       if (!(await this.isParentExpanded(parentName))) {
-        await this.page.waitForTimeout(300);
+        await this.page.waitForTimeout(menuData.timeouts.uiSettle);
         await parentLocator.click();
       }
     }

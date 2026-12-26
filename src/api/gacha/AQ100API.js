@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 
 export class AQ100API {
   /**
@@ -12,7 +13,7 @@ export class AQ100API {
   /**
    * Gọi API Get List Gacha linh hoạt theo Method, Params và Headers
    */
-  async getGachas({ method = "GET", queryParams = {}, headers = {} }) {
+  async getGachas({ method = METHODS.GET, queryParams = {}, headers = {} }) {
     const options = {
       headers,
       params: queryParams,
@@ -21,13 +22,13 @@ export class AQ100API {
     const httpMethod = method.toUpperCase();
 
     switch (httpMethod) {
-      case "GET":
+      case METHODS.GET:
         return await this.request.get(this.gachaEndpoint, options);
-      case "POST":
+      case METHODS.POST:
         return await this.request.post(this.gachaEndpoint, options);
-      case "PUT":
+      case METHODS.PUT:
         return await this.request.put(this.gachaEndpoint, options);
-      case "DELETE":
+      case METHODS.DELETE:
         return await this.request.delete(this.gachaEndpoint, options);
       default:
         return await this.request.fetch(this.gachaEndpoint, {

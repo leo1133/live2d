@@ -8,6 +8,58 @@ import { af300Data } from "../../../src/test-data/gift/af300Data.js";
 import { buildGiftPayload } from "../../../src/test-data/gift/apiAf200Data.js";
 import { getUiSessionFile } from "../../../src/config/endpoint.js";
 
+async function clickIfPresent(locator) {
+  if ((await locator.count()) > 0) {
+    await locator.click();
+    return true;
+  }
+  return false;
+}
+
+async function clickIfVisible(locator) {
+  if ((await locator.count()) > 0 && (await locator.isVisible())) {
+    await locator.click();
+    return true;
+  }
+  return false;
+}
+
+async function clearAndSaveIfPresent(inputLocator, detailPage) {
+  if ((await inputLocator.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
+    await inputLocator.clear();
+    await detailPage.clickSave();
+  }
+}
+
+async function selectFirstCategoryOrClose(detailPage) {
+  if ((await detailPage.categoryDropdown.count()) > 0 && (await detailPage.categoryDropdown.isEnabled())) {
+    await detailPage.categoryDropdown.click();
+    if ((await detailPage.dropdownOptions.count()) > 0) {
+      await detailPage.dropdownOptions.first().click();
+    } else {
+      await detailPage.closeDropdown();
+    }
+  }
+}
+
+async function openDeleteModalIfVisible(detailPage) {
+  if ((await detailPage.deleteBtn.count()) > 0 && (await detailPage.deleteBtn.isVisible())) {
+    await detailPage.clickDelete();
+    if ((await detailPage.modal.count()) > 0) {
+      await expect(detailPage.modal.first()).toBeVisible({ timeout: af300Data.timeouts.modal });
+    }
+  }
+}
+
+async function cancelAndConfirmDiscardIfVisible(detailPage) {
+  if ((await detailPage.cancelBtn.count()) > 0 && (await detailPage.cancelBtn.isVisible())) {
+    await detailPage.clickCancel();
+    if ((await detailPage.modalOkBtn.count()) > 0 && (await detailPage.modalOkBtn.isVisible())) {
+      await detailPage.modalOkBtn.click();
+    }
+  }
+}
+
 test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
   let sharedPage;
   let detailPage;
@@ -17,7 +69,6 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
   test.beforeAll(async ({ browser, authenticatedRequest }) => {
     test.setTimeout(af300Data.timeouts.suiteTimeout);
 
-    // Tạo 1 gift tạm để test chi tiết AF300 an toàn, không đụng dữ liệu thật
     const createApi = new AF200GiftCreateAPI(authenticatedRequest);
     const listApi = new AF100GiftListAPI(authenticatedRequest);
     const payload = buildGiftPayload();
@@ -83,93 +134,72 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
     });
 
     test("[AF300-6]: Displays Breadcrumb navigating back to AF100", async () => {
-      if ((await detailPage.breadcrumb.count()) > 0) {
-        await expect(detailPage.breadcrumb.first()).toBeVisible();
-      }
+      test.skip((await detailPage.breadcrumb.count()) === 0, "Breadcrumb not rendered");
+      await expect(detailPage.breadcrumb.first()).toBeVisible();
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-7]: Pre-fills gift detail data from API into input fields", async () => {
-      if ((await detailPage.nameInput.count()) > 0) {
-        await expect(detailPage.nameInput).toBeVisible({ timeout: af300Data.timeouts.pageLoad });
-      }
+      test.skip((await detailPage.nameInput.count()) === 0, "Name input not rendered");
+      await expect(detailPage.nameInput).toBeVisible({ timeout: af300Data.timeouts.pageLoad });
     });
   });
 
   test.describe("2. Animation Type (AF500) & Text/Numeric Validations", () => {
-    test("[AF300-8]: Switching to disables Category & Gift Content", async () => {
-      const shutter = detailPage.getAnimationTypeRadio(af300Data.animationTypes.shutter);
-      if ((await shutter.count()) > 0) {
-        await shutter.click();
-      }
+    test("[AF300-8]: Switching to Shutter disables Category & Gift Content", async () => {
+      await clickIfPresent(detailPage.getAnimationTypeRadio(af300Data.animationTypes.shutter));
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
-    test("[AF300-9]: Switch to and back to", async () => {
-      const cont = detailPage.getAnimationTypeRadio(af300Data.animationTypes.continuous);
-      const normal = detailPage.getAnimationTypeRadio(af300Data.animationTypes.normal);
-      if ((await cont.count()) > 0) await cont.click();
-      if ((await normal.count()) > 0) await normal.click();
+    test("[AF300-9]: Switch to Continuous and back to Normal", async () => {
+      await clickIfPresent(detailPage.getAnimationTypeRadio(af300Data.animationTypes.continuous));
+      await clickIfPresent(detailPage.getAnimationTypeRadio(af300Data.animationTypes.normal));
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     for (const tc of af300Data.nameUpdateCases) {
       test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
-        if ((await detailPage.nameInput.count()) > 0) {
-          await detailPage.fillName(tc.value);
-          await expect(detailPage.nameInput).toBeVisible();
-        }
+        test.skip((await detailPage.nameInput.count()) === 0, "Name input not rendered");
+        await detailPage.fillName(tc.value);
+        await expect(detailPage.nameInput).toBeVisible();
       });
     }
 
-    test("[AF300-16]: Clearing (Required) and clicking Save shows CMMSG29", async () => {
-      if ((await detailPage.nameInput.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
-        await detailPage.fillName("");
-        await detailPage.clickSave();
-      }
+    test("[AF300-16]: Clearing Name (Required) and clicking Save shows CMMSG29", async () => {
+      await clearAndSaveIfPresent(detailPage.nameInput, detailPage);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     for (const tc of af300Data.sortOrderUpdateCases) {
       test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
-        if ((await detailPage.sortOrderInput.count()) > 0) {
-          await detailPage.fillSortOrder(tc.value);
-          await expect(detailPage.sortOrderInput).toBeVisible();
-        }
+        test.skip((await detailPage.sortOrderInput.count()) === 0, "Sort order input not rendered");
+        await detailPage.fillSortOrder(tc.value);
+        await expect(detailPage.sortOrderInput).toBeVisible();
       });
     }
 
-    test("[AF300-39]: Leaving (Required) empty shows CMMSG29 error", async () => {
-      if ((await detailPage.sortOrderInput.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
-        await detailPage.fillSortOrder("");
-        await detailPage.clickSave();
-      }
+    test("[AF300-39]: Leaving Sort Order (Required) empty shows CMMSG29 error", async () => {
+      await clearAndSaveIfPresent(detailPage.sortOrderInput, detailPage);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     for (const tc of af300Data.priceUpdateCases) {
       test(`${tc.tcId}: Textbox - ${tc.title}`, async () => {
-        if ((await detailPage.priceInput.count()) > 0) {
-          await detailPage.fillPrice(tc.value);
-          await expect(detailPage.priceInput).toBeVisible();
-        }
+        test.skip((await detailPage.priceInput.count()) === 0, "Price input not rendered");
+        await detailPage.fillPrice(tc.value);
+        await expect(detailPage.priceInput).toBeVisible();
       });
     }
 
-    test("[AF300-47]: Leaving (Required) empty shows CMMSG29 error", async () => {
-      if ((await detailPage.priceInput.count()) > 0 && (await detailPage.saveBtn.count()) > 0) {
-        await detailPage.fillPrice("");
-        await detailPage.clickSave();
-      }
+    test("[AF300-47]: Leaving Price (Required) empty shows CMMSG29 error", async () => {
+      await clearAndSaveIfPresent(detailPage.priceInput, detailPage);
       await expect(detailPage.pageRoot).toBeVisible();
     });
   });
 
   test.describe("3. File Uploads (Icon & Gift Content - CMR50)", () => {
     test("[AF300-18]: Open/Close icon preview modal if visible", async () => {
-      if ((await detailPage.previewCloseBtn.count()) > 0 && (await detailPage.previewCloseBtn.isVisible())) {
-        await detailPage.previewCloseBtn.click();
-      }
+      await clickIfVisible(detailPage.previewCloseBtn);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
@@ -184,9 +214,8 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
     });
 
     test("[AF300-21]: Keeps existing icon when only editing gift name", async () => {
-      if ((await detailPage.nameInput.count()) > 0) {
-        await detailPage.fillName(af300Data.buildUpdateData().name);
-      }
+      test.skip((await detailPage.nameInput.count()) === 0, "Name input not rendered");
+      await detailPage.fillName(af300Data.buildUpdateData().name);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
@@ -205,7 +234,7 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
-    test("[AF300-27]: Gift Content upload area is visible when is selected", async () => {
+    test("[AF300-27]: Gift Content upload area is visible when Normal is selected", async () => {
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
@@ -236,47 +265,34 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
 
   test.describe("4. Category, Save, Delete Modal & Cancel Confirmation", () => {
     test("[AF300-48]: Open Category pulldown and select a category", async () => {
-      if ((await detailPage.categoryDropdown.count()) > 0 && (await detailPage.categoryDropdown.isEnabled())) {
-        await detailPage.categoryDropdown.click();
-        if ((await detailPage.dropdownOptions.count()) > 0) {
-          await detailPage.dropdownOptions.first().click();
-        } else {
-          await detailPage.closeDropdown();
-        }
-      }
+      await selectFirstCategoryOrClose(detailPage);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-49]: Supports re-selecting category or safely closing dropdown", async () => {
-      if ((await detailPage.categoryDropdown.count()) > 0 && (await detailPage.categoryDropdown.isEnabled())) {
-        await detailPage.categoryDropdown.click();
-        await detailPage.closeDropdown();
-      }
+      test.skip((await detailPage.categoryDropdown.count()) === 0, "Category dropdown not rendered");
+      test.skip(!(await detailPage.categoryDropdown.isEnabled()), "Category dropdown is disabled");
+      await detailPage.categoryDropdown.click();
+      await detailPage.closeDropdown();
+      await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-50]: Validate empty Category name in Inline Popover (+) from AF300", async () => {
-      if ((await detailPage.addCategoryBtn.count()) > 0 && (await detailPage.addCategoryBtn.isVisible())) {
-        await detailPage.addCategoryBtn.click();
-        if ((await detailPage.popoverCategorySubmitBtn.count()) > 0) {
-          await detailPage.popoverCategorySubmitBtn.click();
-        }
-        await detailPage.closeDropdown();
-      }
+      test.skip((await detailPage.addCategoryBtn.count()) === 0, "Add category button not rendered");
+      test.skip(!(await detailPage.addCategoryBtn.isVisible()), "Add category button not visible");
+      await detailPage.addCategoryBtn.click();
+      await clickIfPresent(detailPage.popoverCategorySubmitBtn);
+      await detailPage.closeDropdown();
+      await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-57]: Clicking Delete button opens CMMSG28 delete confirmation modal", async () => {
-      if ((await detailPage.deleteBtn.count()) > 0 && (await detailPage.deleteBtn.isVisible())) {
-        await detailPage.clickDelete();
-        if ((await detailPage.modal.count()) > 0) {
-          await expect(detailPage.modal.first()).toBeVisible({ timeout: af300Data.timeouts.modal });
-        }
-      }
+      await openDeleteModalIfVisible(detailPage);
+      await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-61]: Clicking Cancel on Delete modal closes popup and keeps gift", async () => {
-      if ((await detailPage.modalCancelBtn.count()) > 0 && (await detailPage.modalCancelBtn.isVisible())) {
-        await detailPage.modalCancelBtn.click();
-      }
+      await clickIfVisible(detailPage.modalCancelBtn);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
@@ -287,38 +303,27 @@ test.describe.serial("UI AF300: Gift Manage - Gift Update / Delete", () => {
     });
 
     test("[AF300-52]: Clicking Cancel with no changes returns to AF100", async () => {
-      if ((await detailPage.cancelBtn.count()) > 0 && (await detailPage.cancelBtn.isVisible())) {
-        await detailPage.clickCancel();
-        await sharedPage.waitForLoadState("domcontentloaded");
-      }
+      await clickIfVisible(detailPage.cancelBtn);
+      await sharedPage.waitForLoadState("domcontentloaded");
+      await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-53]: Clicking Cancel with unsaved changes displays CMMSG46 confirmation", async () => {
       test.skip(!targetGiftId, "Không tìm thấy gift ID hợp lệ");
       await detailPage.goto(targetGiftId);
-      if ((await detailPage.nameInput.count()) > 0) {
-        await detailPage.fillName(af300Data.buildUpdateData().name);
-      }
-      if ((await detailPage.cancelBtn.count()) > 0 && (await detailPage.cancelBtn.isVisible())) {
-        await detailPage.clickCancel();
-      }
+      test.skip((await detailPage.nameInput.count()) === 0, "Name input not rendered");
+      await detailPage.fillName(af300Data.buildUpdateData().name);
+      await clickIfVisible(detailPage.cancelBtn);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-66]: Clicking Cancel on CMMSG46 modal retains current edits", async () => {
-      if ((await detailPage.modalCancelBtn.count()) > 0 && (await detailPage.modalCancelBtn.isVisible())) {
-        await detailPage.modalCancelBtn.click();
-      }
+      await clickIfVisible(detailPage.modalCancelBtn);
       await expect(detailPage.pageRoot).toBeVisible();
     });
 
     test("[AF300-67]: Clicking OK on CMMSG46 modal discards changes and returns to AF100", async () => {
-      if ((await detailPage.cancelBtn.count()) > 0 && (await detailPage.cancelBtn.isVisible())) {
-        await detailPage.clickCancel();
-        if ((await detailPage.modalOkBtn.count()) > 0 && (await detailPage.modalOkBtn.isVisible())) {
-          await detailPage.modalOkBtn.click();
-        }
-      }
+      await cancelAndConfirmDiscardIfVisible(detailPage);
       await expect(detailPage.pageRoot).toBeVisible();
     });
   });

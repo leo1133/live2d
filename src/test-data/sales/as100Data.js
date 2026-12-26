@@ -1,4 +1,6 @@
-import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { ENDPOINTS, UI_ROUTES } from "../../config/endpoint.js";
+import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
+import { generateRandomNumber, generateRandomString } from "../../utils/helpers.js";
 
 /**
  * Centralized Test Data, Selectors, Dynamic Helpers & DDT Matrices for AS100 + Modal AS101
@@ -45,33 +47,43 @@ export function getPrevMonthRangeJst() {
 
 export const as100Data = {
   endpoints: {
-    dashboard: "/sales-dashboard",
-    storeFees: "/sales-dashboard/store-fees",
-    storeFeeByPlatform: (platform) => `/sales-dashboard/store-fees/${platform}`,
-    storeTransactions: "/sales-dashboard/store-transactions",
-    bulkUpdateStoreFees: "/sales-dashboard/store-transactions/fees",
-    exportCsv: "/sales-dashboard/export.csv",
+    dashboard: ENDPOINTS.SALES_DASHBOARD.GET_DASHBOARD,
+    storeFees: ENDPOINTS.SALES_DASHBOARD.GET_STORE_FEES,
+    storeFeeByPlatform: ENDPOINTS.SALES_DASHBOARD.UPDATE_STORE_FEE,
+    storeTransactions: ENDPOINTS.SALES_DASHBOARD.GET_STORE_TRANSACTIONS,
+    bulkUpdateStoreFees: ENDPOINTS.SALES_DASHBOARD.BULK_UPDATE_STORE_FEES,
+    exportCsv: ENDPOINTS.SALES_DASHBOARD.EXPORT_CSV,
   },
 
   routes: {
-    dashboard: "/sales/analysis-dashboard",
+    dashboard: UI_ROUTES.SALES_DASHBOARD.ANALYSIS,
     homeUrlRegex: /\/$/,
     batchTimestampRegex: /\d{4}\/\d{2}\/\d{2}\s\d{2}:\d{2}:\d{2}/,
-    e2eModalRate: "12",
-    sampleStreamerKeyword: "Liver_01@#",
-    sampleUserId: "999999",
-    nonExistentUserKeyword: "NON_EXISTENT_USER_ZZZ999",
-    defaultModalRate: "10",
-    signIn: "/sign-in",
-    userDetail: (id) => `/users/${id}`,
-    streamArchive: (id) => `/streams/ended/${id}`,
+    get e2eModalRate() {
+      return String(generateRandomNumber(1, 50));
+    },
+    get sampleStreamerKeyword() {
+      return `Liver_${generateRandomString(4, true)}@#`;
+    },
+    get sampleUserId() {
+      return String(generateRandomNumber(900000, 9999999));
+    },
+    get nonExistentUserKeyword() {
+      return `NON_EXISTENT_USER_${generateRandomString(6, true)}`;
+    },
+    get defaultModalRate() {
+      return String(generateRandomNumber(1, 50));
+    },
+    signIn: UI_ROUTES.AUTH.SIGN_IN,
+    userDetail: UI_ROUTES.USER.DETAIL,
+    streamArchive: UI_ROUTES.STREAM.ENDED,
     buildDashboardQuery: (params = {}) => {
       const qs = new URLSearchParams();
       for (const [k, v] of Object.entries(params)) {
         if (v !== undefined && v !== null) qs.set(k, String(v));
       }
       const str = qs.toString();
-      return str ? `/sales/analysis-dashboard?${str}` : "/sales/analysis-dashboard";
+      return str ? `${UI_ROUTES.SALES_DASHBOARD.ANALYSIS}?${str}` : UI_ROUTES.SALES_DASHBOARD.ANALYSIS;
     },
   },
 
@@ -155,12 +167,12 @@ export const as100Data = {
     headerStartDateTime: "開始日時",
     headerEndDateTime: "終了日時",
     breadcrumbHome: "ホーム",
-    btnSearch: "検索",
-    btnClear: "クリア",
+    btnSearch: COMMON_LABELS.search,
+    btnClear: COMMON_LABELS.clear,
     btnBulkStoreFee: "まとめストア手数料変更",
     btnCsvExport: "CSV出力",
     btnUpdate: "変更",
-    btnCancel: "キャンセル",
+    btnCancel: COMMON_LABELS.cancel,
     btnPrevPage: "<<前",
     btnNextPage: "次>>",
     presets: ["昨日", "今日", "今週", "今月", "先月"],
@@ -212,10 +224,10 @@ export const as100Data = {
 
   // Search Box Input Validation Matrix (AS100-024 .. AS100-032)
   searchInputMatrix: [
-    { tcId: "AS100-024", desc: "Chữ cái & tiếng Nhật", value: "Nga テスト" },
-    { tcId: "AS100-025", desc: "Chữ số", value: "123456" },
-    { tcId: "AS100-026", desc: "Ký tự đặc biệt & Emoji", value: "@#%_テスト😊" },
-    { tcId: "AS100-027", desc: "Khoảng trắng đầu/cuối", value: "  456  " },
+    { tcId: "AS100-024", desc: "Chữ cái & tiếng Nhật", value: `${generateRandomString(4)} テスト` },
+    { tcId: "AS100-025", desc: "Chữ số", value: String(generateRandomNumber(100000, 999999)) },
+    { tcId: "AS100-026", desc: "Ký tự đặc biệt & Emoji", value: `${generateRandomString(4, false, true)}_テスト😊` },
+    { tcId: "AS100-027", desc: "Khoảng trắng đầu/cuối", value: `  ${generateRandomNumber(100, 999)}  ` },
     { tcId: "AS100-032-XSS", desc: "Chống XSS", value: "<script>alert(1)</script>" },
     { tcId: "AS100-032-SQLI", desc: "Chống SQL Injection", value: "' OR '1'='1" },
   ],
@@ -229,14 +241,14 @@ export const as100Data = {
     { tcId: "AS100-175", platform: "APPLE", rate: -0.01, valid: false, expectedMsg: "CMMSG41" },
     { tcId: "AS100-176", platform: "GOOGLE", rate: 100.01, valid: false, expectedMsg: "CMMSG42" },
     { tcId: "AS100-177", platform: "GMO", rate: 10.1234567, valid: false, expectedMsg: "CMMSG42" },
-    { tcId: "AS100-178", platform: "APPLE", rate: "abc@#", valid: false, expectedMsg: "CMMSG29" },
+    { tcId: "AS100-178", platform: "APPLE", rate: generateRandomString(5, false, true), valid: false, expectedMsg: "CMMSG29" },
   ],
 
   // URL Tampering Matrix (AS100-163 .. AS100-165)
   urlTamperingMatrix: [
-    { tcId: "AS100-163", query: { page: -1 }, desc: "page âm (-1)" },
-    { tcId: "AS100-164", query: { page: 99999 }, desc: "page vượt giới hạn (99999)" },
-    { tcId: "AS100-165", query: { page: "abc" }, desc: "page dạng chữ (abc)" },
+    { tcId: "AS100-163", query: { page: -generateRandomNumber(1, 100) }, desc: "page âm" },
+    { tcId: "AS100-164", query: { page: generateRandomNumber(90000, 999999) }, desc: "page vượt giới hạn" },
+    { tcId: "AS100-165", query: { page: generateRandomString(5) }, desc: "page dạng chữ" },
     { tcId: "AS100-014", query: { user_keyword: "" }, desc: "user_keyword rỗng trên URL" },
   ],
 
@@ -315,41 +327,5 @@ export const as100Data = {
     { tcId: "AS100-196", rate: "-1", expectedMsg: "CMMSG41", desc: "Nhập % < 0" },
     { tcId: "AS100-197", rate: "100.5", expectedMsg: "CMMSG42", desc: "Nhập % > 100" },
     { tcId: "AS100-197B", rate: "10.1234567", expectedMsg: "CMMSG42", desc: "Nhập > 6 số lẻ" },
-  ],
-
-  // API Auth, Enum & Store Fee Negative DDT
-  apiAuthNegativeMatrix: [
-    { tcId: "AS100-API-01", desc: "Không kèm Header", headers: {} },
-    { tcId: "AS100-API-02", desc: "Thiếu Authorization", headers: { Accept: "application/json" } },
-    { tcId: "AS100-API-03", desc: "Token sai định dạng JWT", headers: { Authorization: "Bearer invalid.jwt.token" } },
-    { tcId: "AS100-API-04", desc: "Token hết hạn", headers: { Authorization: "Bearer expired.jwt.placeholder" } },
-    { tcId: "AS100-API-05", desc: "Token bị sửa chữ ký", headers: { Authorization: "Bearer tampered.jwt.signature" } },
-  ],
-  apiInvalidParamMatrix: [
-    { tcId: "AS100-API-23A", desc: "streamer_category = 0", params: { streamer_category: 0 } },
-    { tcId: "AS100-API-23B", desc: "streamer_category = 99", params: { streamer_category: 99 } },
-    { tcId: "AS100-API-25A", desc: "service_type = 0", params: { service_type: 0 } },
-    { tcId: "AS100-API-25B", desc: "service_type = 20", params: { service_type: 20 } },
-    { tcId: "AS100-API-33A", desc: "sort_by không hợp lệ", params: { sort_by: "invalid_col" } },
-    { tcId: "AS100-API-33B", desc: "sort_order không hợp lệ", params: { sort_order: "random" } },
-    { tcId: "AS100-API-35A", desc: "page = 0", params: { page: 0 } },
-    { tcId: "AS100-API-35B", desc: "items_per_page = 101", params: { items_per_page: 101 } },
-    { tcId: "AS100-API-15A", desc: "start_date không tồn tại", params: { start_date: "2026-02-31" } },
-    { tcId: "AS100-API-15B", desc: "end_date sai format", params: { end_date: "2026/11/30" } },
-  ],
-  apiStoreFeeBoundaryValidMatrix: [
-    { tcId: "AS100-API-39A", platform: "GMO", rate: 0 },
-    { tcId: "AS100-API-39B", platform: "GMO", rate: 0.000001 },
-    { tcId: "AS100-API-39C", platform: "GMO", rate: 30.123456 },
-    { tcId: "AS100-API-39D", platform: "GMO", rate: 100 },
-  ],
-  apiStoreFeeNegativeMatrix: [
-    { tcId: "AS100-API-40", platform: "APPLE", payload: { rate: -0.01 }, desc: "rate âm (-0.01)" },
-    { tcId: "AS100-API-41", platform: "GOOGLE", payload: { rate: 100.000001 }, desc: "rate > 100" },
-    { tcId: "AS100-API-42", platform: "APPLE", payload: { rate: 10.1234567 }, desc: "rate > 6 chữ số thập phân" },
-    { tcId: "AS100-API-43A", platform: "APPLE", payload: { rate: null }, desc: "rate = null" },
-    { tcId: "AS100-API-43B", platform: "APPLE", payload: {}, desc: "thiếu field rate" },
-    { tcId: "AS100-API-43C", platform: "APPLE", payload: { rate: "abc" }, desc: "rate dạng chuỗi" },
-    { tcId: "AS100-API-44", platform: "STRIPE", payload: { rate: 10 }, desc: "platform không tồn tại" },
   ],
 };

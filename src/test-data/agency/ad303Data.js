@@ -4,8 +4,13 @@
  * Áp dụng nguyên tắc Zero-Hardcoding (Rule 05 Section 5.4) & Ranh giới đỏ số 9
  */
 
-import { COMMON_MESSAGES } from "../common/commonMessages.js";
+import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
 import { AGENCY_COMMON } from "../common/agencyCommonData.js";
+import { formatDate } from "../../utils/helpers.js";
+
+const now = new Date();
+const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
 
 export const ad303Data = {
   routes: {
@@ -79,15 +84,15 @@ export const ad303Data = {
     tabDetail: "詳細",
     tabLiverList: "ライバー一覧",
     tabRevenue: "売上",
-    btnSearch: "検索",
-    btnClear: "クリア",
+    btnSearch: COMMON_LABELS.search,
+    btnClear: COMMON_LABELS.clear,
     btnExportCsv: "CSVエクスポート",
     btnAddReward: "報酬を追加",
     btnEditReward: "編集",
-    btnDeleteReward: "削除",
+    btnDeleteReward: COMMON_LABELS.delete,
     btnDownloadPdf: "支払明細書ダウンロード",
-    btnSave: "保存",
-    btnCancel: "キャンセル",
+    btnSave: COMMON_LABELS.save,
+    btnCancel: COMMON_LABELS.cancel,
     rewardModalTitle: "報酬",
     pdfModalTitle: "支払明細書",
     cardCashBalance: "出金可能残高 (円)",
@@ -124,9 +129,9 @@ export const ad303Data = {
 
   sampleData: {
     agencyId: 1,
-    defaultStartDate: "2026/01/01",
-    defaultEndDate: "2026/01/31",
-    rewardMonth: "2026/01",
+    defaultStartDate: formatDate(firstDayOfMonth, "YYYY/MM/DD"),
+    defaultEndDate: formatDate(lastDayOfMonth, "YYYY/MM/DD"),
+    rewardMonth: formatDate(firstDayOfMonth, "YYYY/MM/DD").slice(0, 7),
     rewardAmount: "500000",
     rewardNote: "1月分成果報酬",
   },

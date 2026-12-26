@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import { HTTP_STATUS_CODE, CONTENT_TYPE } from "../../utils/constants.js";
 
 /**
@@ -7,6 +8,8 @@ export const COMMON_API_ERROR_MESSAGES = {
   UNAUTHORIZED: "Not authenticated",
   FORBIDDEN: "Permission denied",
   METHOD_NOT_ALLOWED: "Method Not Allowed",
+  INVALID_BOOLEAN: "value is not a valid boolean",
+  INVALID_ENUM: "value is not a valid enumeration member",
 };
 
 /**
@@ -27,6 +30,84 @@ export const testTokens = {
     );
   },
 };
+
+/**
+ * Reusable invalid Authorization header for negative auth test cases
+ */
+export const invalidAuthHeader = {
+  Authorization: `Bearer ${testTokens.invalidToken}`,
+};
+
+/**
+ * Common Content-Type negative test cases for APIs accepting JSON body
+ */
+export const commonContentTypeTestCases = [
+  {
+    vpId: "CT-005",
+    title: "Non-JSON Content-Type (text/plain) returns 415, 422, or 400",
+    useAuth: true,
+    payload: "plain text body",
+    headers: { "Content-Type": CONTENT_TYPE.TEXT_PLAIN },
+    expectedStatuses: [
+      HTTP_STATUS_CODE.UNSUPPORTED_MEDIA_TYPE,
+      HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
+      HTTP_STATUS_CODE.BAD_REQUEST,
+    ],
+  },
+  {
+    vpId: "CT-006",
+    title: "XML Content-Type (application/xml) returns 415, 422, or 400",
+    useAuth: true,
+    payload: "<xml></xml>",
+    headers: { "Content-Type": CONTENT_TYPE.XML },
+    expectedStatuses: [
+      HTTP_STATUS_CODE.UNSUPPORTED_MEDIA_TYPE,
+      HTTP_STATUS_CODE.UNPROCESSABLE_ENTITY,
+      HTTP_STATUS_CODE.BAD_REQUEST,
+    ],
+  },
+];
+
+/**
+ * Reusable Header & Auth test matrix (Missing Auth, Invalid Token, Unsupported Accept, Non-JSON Content-Type)
+ * @param {string} idPrefix Tiền tố mã TC (VD: "AD100-API")
+ */
+export const createHeaderAuthCases = (idPrefix = "COMMON-API") => [
+  {
+    id: `[${idPrefix}-AUTH-01]`,
+    vpId: "AUTH-001",
+    title: "Missing Authorization header returns 401 Unauthorized",
+    useAuth: false,
+    payload: {},
+    headers: { "Content-Type": CONTENT_TYPE.JSON },
+    expectedStatuses: [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN],
+  },
+  {
+    id: `[${idPrefix}-AUTH-02]`,
+    vpId: "AUTH-007",
+    title: "Malformed JWT token returns 401",
+    useAuth: false,
+    payload: {},
+    headers: invalidAuthHeader,
+    expectedStatuses: [HTTP_STATUS_CODE.UNAUTHORIZED, HTTP_STATUS_CODE.FORBIDDEN],
+  },
+  {
+    id: `[${idPrefix}-ACC-01]`,
+    vpId: "ACC-006",
+    title: "Unsupported Accept header (text/xml) returns 406 or 400",
+    useAuth: true,
+    payload: {},
+    headers: { Accept: "text/xml" },
+    expectedStatuses: [
+      HTTP_STATUS_CODE.NOT_ACCEPTABLE,
+      HTTP_STATUS_CODE.BAD_REQUEST,
+    ],
+  },
+  {
+    id: `[${idPrefix}-CT-01]`,
+    ...commonContentTypeTestCases[0],
+  },
+];
 
 /**
  * Common Accept header test cases
@@ -120,4 +201,14 @@ export const commonExpectedResponses = {
     contentType: CONTENT_TYPE.JSON,
     body: { detail: COMMON_API_ERROR_MESSAGES.METHOD_NOT_ALLOWED },
   },
+};
+
+/**
+ * Common pagination response schema for List APIs
+ */
+export const commonPaginationSchema = {
+  page: expect.any(Number),
+  items_per_page: expect.any(Number),
+  total_count: expect.any(Number),
+  data: expect.any(Array),
 };

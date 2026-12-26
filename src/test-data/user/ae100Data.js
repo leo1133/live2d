@@ -1,13 +1,18 @@
-import { COMMON_MESSAGES, COMMON_LABELS } from "../common/commonMessages.js";
+import { UI_ROUTES } from "../../config/endpoint.js";
+import {
+  COMMON_MESSAGES,
+  COMMON_LABELS,
+  COMMON_PAGINATION,
+} from "../common/commonMessages.js";
+import { generateRandomString } from "../../utils/helpers.js";
 
 export const userData = {
-  url: "/users",
-  dashboardUrl: "/",
+  url: UI_ROUTES.USER.LIST,
+  dashboardUrl: UI_ROUTES.DASHBOARD,
   dashboardUrlRegex: /\/$/,
   secondPageRangePrefix: "11〜",
-  csvPath: "src/test-data/csv/getListUser.csv",
   titles: {
-    dashboard: "ダッシュボード",
+    dashboard: COMMON_LABELS.dashboard,
   },
   timeouts: {
     elementVisible: 15000,
@@ -33,7 +38,7 @@ export const userData = {
       affiliation: 1,
       liverType: 2,
     },
-    paginationSummary: 'p:has-text("件を表示")',
+    paginationSummary: `p:has-text("${COMMON_PAGINATION.summaryText}")`,
   },
   labels: {
     menuLink: "利用者管理",
@@ -45,8 +50,8 @@ export const userData = {
     statusFilter: "全ステータス",
     affiliationFilter: "全ての所属状態",
     liverTypeFilter: "すべて(ライバー種類)",
-    searchButton: "検索",
-    clearButton: "クリア",
+    searchButton: COMMON_LABELS.search,
+    clearButton: COMMON_LABELS.clear,
     loadingMessage: "読み込み中",
     noDataMessage: COMMON_MESSAGES.CMMSG47,
   },
@@ -62,43 +67,41 @@ export const userData = {
     liverType: ["すべて(ライバー種類)", "Vライバー", "2.5次元V"],
   },
   pagination: {
-    defaultItemsPerPage: 10,
-    firstPage: "最初のページへ",
-    prevPage: "前のページへ",
-    nextPage: "次のページへ",
-    lastPage: "最後のページへ",
-    summaryText: "件を表示",
-    firstPagePrefix: "中 1〜",
-    page1ButtonRegex: /1ページへ移動|^1$/,
-    page2ButtonRegex: /2ページへ移動|^2$/,
-    summaryRegex: /全\s*([\d,]+)\s*件中\s*([\d,]+)〜([\d,]+)\s*件を表示/,
+    ...COMMON_PAGINATION,
+    page1ButtonRegex: COMMON_PAGINATION.pageButtonRegex(1),
+    page2ButtonRegex: COMMON_PAGINATION.pageButtonRegex(2),
   },
-  tableHeaders: [
-    "ユーザーID",
-    "ユーザー名",
-    "事務所ID",
-    "事務所名",
-    "ライバー種類",
-    "フォロー",
-    "フォロワー",
-    "ファミリアメンバー",
-    "いいね数",
-    "ポイント売上",
-    "+4",
-    "ファミリア売上",
-    "合計売上",
-    "合計配信時間",
-    "+6",
-    "ステータス",
-    "所属状態",
-    "配信権限",
-    "登録日時",
-    "最終ログイン日時",
-    "最終配信日時",
-    "本人確認状況",
-    "OCRデータ",
-    "操作",
-  ],
+  table: {
+    columns: {
+      userId: "ユーザーID",
+      userName: "ユーザー名",
+      agencyId: "事務所ID",
+      agencyName: "事務所名",
+      liverType: "ライバー種類",
+      following: "フォロー",
+      followers: "フォロワー",
+      familiaMembers: "ファミリアメンバー",
+      likes: "いいね数",
+      pointSales: "ポイント売上",
+      expandGroup1: "+4",
+      familiaSales: "ファミリア売上",
+      totalSales: "合計売上",
+      totalStreamTime: "合計配信時間",
+      expandGroup2: "+6",
+      status: "ステータス",
+      affiliationStatus: "所属状態",
+      streamPermission: "配信権限",
+      registeredAt: "登録日時",
+      lastLoginAt: "最終ログイン日時",
+      lastStreamAt: "最終配信日時",
+      kycStatus: "本人確認状況",
+      ocrData: "OCRデータ",
+      actions: "操作",
+    },
+  },
+  get tableHeaders() {
+    return Object.values(this.table.columns);
+  },
   tableExpandGroups: {
     group1: {
       toggleBtn: "+4",
@@ -114,7 +117,7 @@ export const userData = {
     { desc: "chữ hoa", input: "ADMIN", expectData: true },
     { desc: "chữ thường", input: "admin", expectData: true },
     { desc: "số", input: "12345", expectData: true },
-    { desc: "ký tự đặc biệt", input: "âaaaaaaaaa", expectData: false },
+    { desc: "ký tự đặc biệt", input: generateRandomString(6, false, true), expectData: false },
     { desc: "gần đúng theo tên", input: "adm", expectData: true },
     {
       desc: "chính xác theo tên",
@@ -123,13 +126,19 @@ export const userData = {
     },
     { desc: "gần đúng theo ID", input: "12", expectData: true },
     { desc: "chính xác theo ID", input: "123", expectData: true },
-    { desc: "không có trong DB", input: "NOT_FOUND_999", expectData: false },
+    { desc: "không có trong DB", input: `NOT_FOUND_${generateRandomString(6, true)}`, expectData: false },
   ],
   testKeywords: {
     validAdmin: "admin",
-    notFoundPulldown: "NOT_FOUND_9999",
-    notFoundForPagination: "NOT_FOUND_NO_DATA_9999",
-    notFoundForTable: "NOT_FOUND_FOR_TABLE_TEST_999",
+    get notFoundPulldown() {
+      return `NOT_FOUND_${generateRandomString(6, true)}`;
+    },
+    get notFoundForPagination() {
+      return `NOT_FOUND_NO_DATA_${generateRandomString(6, true)}`;
+    },
+    get notFoundForTable() {
+      return `NOT_FOUND_TABLE_${generateRandomString(6, true)}`;
+    },
   },
 };
 

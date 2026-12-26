@@ -90,3 +90,38 @@ export const ENDPOINTS = {
     EXPORT_CSV: "/sales-dashboard/export.csv",
   },
 };
+
+export const UI_ROUTES = {
+  DASHBOARD: "/",
+  AUTH: {
+    SIGN_IN: "/sign-in",
+    FORGOT_PASSWORD: "/forgot-password",
+  },
+  AGENCY: {
+    LIST: "/agencies",
+    CREATE: "/agencies/create",
+    DETAIL: (id) => `/agencies/${id}`,
+  },
+  USER: {
+    LIST: "/users",
+    DETAIL: (id) => `/users/${id}`,
+  },
+  GIFT: {
+    LIST: "/gifts",
+    CREATE: "/gifts/create",
+    DETAIL: (id) => `/gifts/detail/${id}`,
+    EDIT: (id) => `/gifts/${id}/edit`,
+    CATEGORIES: "/gifts/categories",
+  },
+  GACHA: {
+    AVATAR_LIST: "/gachas/avatar-list",
+    LIMITED_DETAIL: (modelId) => `/gachas/detail/${modelId}/limited`,
+  },
+  STREAM: {
+    ENDED: (id) => `/streams/ended/${id}`,
+  },
+  SALES_DASHBOARD: {
+    INDEX: "/sales-dashboard",
+    ANALYSIS: "/sales/analysis-dashboard",
+  },
+};

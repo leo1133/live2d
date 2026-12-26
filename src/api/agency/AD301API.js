@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 
 /**
  * API Client đóng gói các thao tác gọi dịch vụ Agency của màn hình AD301
@@ -17,7 +18,7 @@ export class AD301API {
   /**
    * Lấy chi tiết thông tin Agency (GET /agency/{id}/)
    */
-  async getAgencyDetail(agencyId, { method = "GET", headers = {}, queryParams = {} } = {}) {
+  async getAgencyDetail(agencyId, { method = METHODS.GET, headers = {}, queryParams = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.DETAIL(agencyId);
     return await this.request.fetch(endpoint, {
       method,
@@ -29,7 +30,7 @@ export class AD301API {
   /**
    * Cập nhật thông tin Agency (PATCH /agency/{id}/)
    */
-  async updateAgency(agencyId, { method = "PATCH", payload = {}, headers = {} } = {}) {
+  async updateAgency(agencyId, { method = METHODS.PATCH, payload = {}, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.UPDATE(agencyId);
     const options = {
       headers,
@@ -38,11 +39,11 @@ export class AD301API {
 
     const httpMethod = method.toUpperCase();
     switch (httpMethod) {
-      case "PATCH":
+      case METHODS.PATCH:
         return await this.request.patch(endpoint, options);
-      case "PUT":
+      case METHODS.PUT:
         return await this.request.put(endpoint, options);
-      case "POST":
+      case METHODS.POST:
         return await this.request.post(endpoint, options);
       default:
         return await this.request.fetch(endpoint, { ...options, method: httpMethod });
@@ -52,7 +53,7 @@ export class AD301API {
   /**
    * Xóa Agency (DELETE /agency/{id}/)
    */
-  async deleteAgency(agencyId, { method = "DELETE", headers = {} } = {}) {
+  async deleteAgency(agencyId, { method = METHODS.DELETE, headers = {} } = {}) {
     const endpoint = this.baseUrl + ENDPOINTS.AGENCY.DELETE(agencyId);
     return await this.request.fetch(endpoint, {
       method,

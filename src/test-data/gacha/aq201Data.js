@@ -1,7 +1,10 @@
+import { COMMON_LABELS, COMMON_PAGINATION } from "../common/commonMessages.js";
+import { UI_ROUTES } from "../../config/endpoint.js";
+
 export const gachaLimitedData = {
   urls: {
-    avatarList: "/gachas/avatar-list",
-    detailPage: (modelId) => `/gachas/detail/${modelId}/limited`,
+    avatarList: UI_ROUTES.GACHA.AVATAR_LIST,
+    detailPage: UI_ROUTES.GACHA.LIMITED_DETAIL,
   },
   assets: {
     testBannerPath: "src/test-data/assets/test_banner.png",
@@ -29,12 +32,12 @@ export const gachaLimitedData = {
     softPityLabel: "仮天井設定 *",
     giftHardPityLabel: "ギフトガチャ天井設定 *",
     giftSoftPityLabel: "ギフトガチャ仮天井設定 *",
-    saveButtonText: "保存",
+    saveButtonText: COMMON_LABELS.save,
   },
   itemRegistration: {
-    newItemButtonText: "新規登録",
-    cancelButtonText: "キャンセル",
-    saveButtonText: "登録",
+    newItemButtonText: COMMON_LABELS.create,
+    cancelButtonText: COMMON_LABELS.cancel,
+    saveButtonText: COMMON_LABELS.register,
   },
   table: {
     columns: {
@@ -50,12 +53,12 @@ export const gachaLimitedData = {
       edit: /を編集/,
       delete: /を削除/,
     },
-    closeButtonText: "閉じる",
+    closeButtonText: COMMON_LABELS.close,
     colorTabTitle: "色変更",
-    cancelButtonText: "キャンセル",
+    cancelButtonText: COMMON_LABELS.cancel,
   },
   pagination: {
-    summaryRegex: /全 .* 件中 .* 件を表示/,
+    summaryRegex: COMMON_PAGINATION.summaryLocatorRegex,
     prevPageText: "前",
     nextPageText: "次",
     jumpPageText: "ページへ移動",

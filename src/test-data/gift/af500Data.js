@@ -2,11 +2,15 @@
  * Test Data & Selectors cho AF500 — GIFT Animation Type (演出種類)
  * Nguồn Spec: Google Sheet AF500
  */
+import { UI_ROUTES } from "../../config/endpoint.js";
+import { COMMON_LABELS } from "../common/commonMessages.js";
+import { generateRandomNumber } from "../../utils/helpers.js";
+
 export const af500Data = {
   routes: {
-    giftList: "/gifts",
-    giftCreate: "/gifts/create",
-    giftDetail: (id) => `/gifts/detail/${id}`,
+    giftList: UI_ROUTES.GIFT.LIST,
+    giftCreate: UI_ROUTES.GIFT.CREATE,
+    giftDetail: UI_ROUTES.GIFT.DETAIL,
   },
   timeouts: {
     pageLoad: 15000,
@@ -34,8 +38,8 @@ export const af500Data = {
     dropdownOptions: "[role='option']",
     table: "table",
     tableRows: "tbody tr",
-    searchBtn: "button:has-text('検索')",
-    clearBtn: "button:has-text('クリア')",
+    searchBtn: `button:has-text('${COMMON_LABELS.search}')`,
+    clearBtn: `button:has-text('${COMMON_LABELS.clear}')`,
   },
   labels: {
     defaultAnimationType: "全て演出種類",
@@ -47,7 +51,9 @@ export const af500Data = {
     shutter: 2,
     continuous: 3,
   },
-  samplePrice: "350",
+  get samplePrice() {
+    return String(generateRandomNumber(100, 9999));
+  },
   shutterPrices: ["5000", "10000"],
   continuousPrices: ["1000", "3000", "5000", "10000"],
   filterCases: [

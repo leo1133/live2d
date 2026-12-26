@@ -44,9 +44,9 @@ const CONTENT_TYPE = {
   JSON: "application/json",
   URL_ENCODED: "application/x-www-form-urlencoded",
   TEXT_PLAIN: "text/plain",
+  TEXT_XML: "text/xml",
   XML: "application/xml",
-
-}
+};
 export {
   CHARACTERS_LETTERS,
   CHARACTERS_NUMBERS,

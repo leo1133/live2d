@@ -1,4 +1,5 @@
 import { ENDPOINTS, getApiBaseUrl } from "../../config/endpoint.js";
+import { METHODS } from "../../utils/constants.js";
 import { DataDiscovery } from "../../utils/dataDiscovery.js";
 
 export class AQ201API {
@@ -13,7 +14,7 @@ export class AQ201API {
   /**
    * Helper dispatch HTTP request
    */
-  async _request(url, { method = "GET", queryParams = {}, headers = {}, data } = {}) {
+  async _request(url, { method = METHODS.GET, queryParams = {}, headers = {}, data } = {}) {
     const options = {
       headers,
       params: queryParams,
@@ -24,15 +25,15 @@ export class AQ201API {
 
     const httpMethod = method.toUpperCase();
     switch (httpMethod) {
-      case "GET":
+      case METHODS.GET:
         return await this.request.get(url, options);
-      case "POST":
+      case METHODS.POST:
         return await this.request.post(url, options);
-      case "PUT":
+      case METHODS.PUT:
         return await this.request.put(url, options);
-      case "PATCH":
+      case METHODS.PATCH:
         return await this.request.patch(url, options);
-      case "DELETE":
+      case METHODS.DELETE:
         return await this.request.delete(url, options);
       default:
         return await this.request.fetch(url, {
@@ -45,7 +46,7 @@ export class AQ201API {
   /**
    * Lấy chi tiết Limited Gacha Package theo modelId (mặc định type = 2)
    */
-  async getPackageDetail({ modelId, queryParams = { type: 2 }, headers = {}, method = "GET", data } = {}) {
+  async getPackageDetail({ modelId, queryParams = { type: 2 }, headers = {}, method = METHODS.GET, data } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.PACKAGE_DETAIL(modelId)}`;
     return await this._request(url, { method, queryParams, headers, data });
   }
@@ -53,7 +54,7 @@ export class AQ201API {
   /**
    * Lấy danh sách Items của Package theo packageId
    */
-  async getPackageItems({ packageId, queryParams = { page: 1, items_per_page: 10 }, headers = {}, method = "GET", data } = {}) {
+  async getPackageItems({ packageId, queryParams = { page: 1, items_per_page: 10 }, headers = {}, method = METHODS.GET, data } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.PACKAGE_ITEMS(packageId)}`;
     return await this._request(url, { method, queryParams, headers, data });
   }
@@ -61,7 +62,7 @@ export class AQ201API {
   /**
    * Cập nhật thông số Pity cho Package
    */
-  async updatePity({ packageId, payload, headers = {}, method = "PATCH" } = {}) {
+  async updatePity({ packageId, payload, headers = {}, method = METHODS.PATCH } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.UPDATE_PITY(packageId)}`;
     return await this._request(url, { method, headers, data: payload });
   }
@@ -69,7 +70,7 @@ export class AQ201API {
   /**
    * Cập nhật ảnh Banner cho Package
    */
-  async updatePackageImage({ packageId, payload, headers = {}, method = "PATCH" } = {}) {
+  async updatePackageImage({ packageId, payload, headers = {}, method = METHODS.PATCH } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.UPDATE_IMAGE(packageId)}`;
     return await this._request(url, { method, headers, data: payload });
   }
@@ -77,7 +78,7 @@ export class AQ201API {
   /**
    * Lấy thông tin chi tiết của Item
    */
-  async getItem({ itemId, headers = {}, method = "GET" } = {}) {
+  async getItem({ itemId, headers = {}, method = METHODS.GET } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.ITEM(itemId)}`;
     return await this._request(url, { method, headers });
   }
@@ -85,7 +86,7 @@ export class AQ201API {
   /**
    * Cập nhật cấu hình của Item
    */
-  async updateItem({ itemId, payload, headers = {}, method = "PATCH" } = {}) {
+  async updateItem({ itemId, payload, headers = {}, method = METHODS.PATCH } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.ITEM(itemId)}`;
     return await this._request(url, { method, headers, data: payload });
   }
@@ -93,7 +94,7 @@ export class AQ201API {
   /**
    * Xóa Item khỏi Package
    */
-  async deleteItem({ itemId, headers = {}, method = "DELETE" } = {}) {
+  async deleteItem({ itemId, headers = {}, method = METHODS.DELETE } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.ITEM(itemId)}`;
     return await this._request(url, { method, headers });
   }
@@ -101,7 +102,7 @@ export class AQ201API {
   /**
    * Đăng ký mới Item vào Package
    */
-  async createItem({ payload, headers = {}, method = "POST" } = {}) {
+  async createItem({ payload, headers = {}, method = METHODS.POST } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.CREATE_ITEM}`;
     return await this._request(url, { method, headers, data: payload });
   }
@@ -109,7 +110,7 @@ export class AQ201API {
   /**
    * Lấy danh sách Sub-model phục vụ chọn gacha item
    */
-  async getSubModelList({ packageId, queryParams = { type: 2 }, headers = {}, method = "GET" } = {}) {
+  async getSubModelList({ packageId, queryParams = { type: 2 }, headers = {}, method = METHODS.GET } = {}) {
     const url = `${this.baseUrl}${ENDPOINTS.GACHA_LIMITED.SUB_MODEL_LIST(packageId)}`;
     return await this._request(url, { method, queryParams, headers });
   }
